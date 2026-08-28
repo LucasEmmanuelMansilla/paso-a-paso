@@ -21,6 +21,7 @@ object AppBlocker {
       return
     }
     if (LockOverlayWindow.isShowing() && packageName == lastPackage) {
+      LockOverlayWindow.updateProgress(context)
       return
     }
     val elapsed = SystemClock.elapsedRealtime()
@@ -37,10 +38,12 @@ object AppBlocker {
     val label = labelFor(context, packageName)
     sendHome(context, accessibility)
     notifyBlocked(context, label)
-    if (Settings.canDrawOverlays(context)) {
-      LockOverlayWindow.show(context, packageName, label, policy)
+    val overlayShown =
+      Settings.canDrawOverlays(context) &&
+        LockOverlayWindow.show(context, packageName, label, policy)
+    if (!overlayShown) {
+      LockActivity.show(context, packageName, label)
     }
-    LockActivity.show(context, packageName, label)
   }
 
   fun dismissOverlay() {

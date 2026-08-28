@@ -16,21 +16,12 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
 import com.saludapp.R
-import com.saludapp.blocking.AppBlocker
-import com.saludapp.blocking.ForegroundApp
+import com.saludapp.blocking.LockOverlayWindow
 
 class StepCounterService : Service(), SensorEventListener {
   private var sensorManager: SensorManager? = null
   private var usingDetector = false
   private val handler = Handler(Looper.getMainLooper())
-  private val poll = object : Runnable {
-    override fun run() {
-      ForegroundApp.current(this@StepCounterService)?.let { pkg ->
-        AppBlocker.consider(this@StepCounterService, pkg)
-      }
-      handler.postDelayed(this, 1200)
-    }
-  }
 
   override fun onCreate() {
     super.onCreate()
@@ -40,6 +31,7 @@ class StepCounterService : Service(), SensorEventListener {
       .setContentText(getString(R.string.steps_notification))
       .setSmallIcon(R.mipmap.ic_launcher)
       .setOngoing(true)
+      .setSilent(true)
       .build()
     if (Build.VERSION.SDK_INT >= 34) {
       startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
@@ -51,6 +43,7 @@ class StepCounterService : Service(), SensorEventListener {
     val detector = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
     when {
       counter != null -> {
+        usingDetector = false
         sensorManager?.registerListener(this, counter, SensorManager.SENSOR_DELAY_NORMAL)
       }
       detector != null -> {
@@ -58,7 +51,6 @@ class StepCounterService : Service(), SensorEventListener {
         sensorManager?.registerListener(this, detector, SensorManager.SENSOR_DELAY_NORMAL)
       }
     }
-    handler.post(poll)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -66,18 +58,23 @@ class StepCounterService : Service(), SensorEventListener {
   }
 
   override fun onSensorChanged(event: SensorEvent?) {
-    val value = event?.values?.firstOrNull() ?: return
-    if (usingDetector || event.sensor?.type == Sensor.TYPE_STEP_DETECTOR) {
-      StepStore.recordDetectorStep(this)
-    } else {
-      StepStore.recordCounter(this, value)
+    val sensorType = event?.sensor?.type ?: return
+    val value = event.values?.firstOrNull() ?: return
+    when {
+      sensorType == Sensor.TYPE_STEP_DETECTOR || usingDetector -> {
+        StepStore.recordDetectorStep(this)
+      }
+      sensorType == Sensor.TYPE_STEP_COUNTER -> {
+        StepStore.recordCounter(this, value)
+      }
+      else -> return
     }
+    handler.post { LockOverlayWindow.updateProgress(this) }
   }
 
   override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
   override fun onDestroy() {
-    handler.removeCallbacks(poll)
     sensorManager?.unregisterListener(this)
     super.onDestroy()
   }
@@ -89,9 +86,13 @@ class StepCounterService : Service(), SensorEventListener {
       return
     }
     val manager = getSystemService(NotificationManager::class.java)
-    manager.createNotificationChannel(
-      NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW),
+    val channel = NotificationChannel(
+      CHANNEL,
+      getString(R.string.steps_channel),
+      NotificationManager.IMPORTANCE_LOW,
     )
+    channel.description = getString(R.string.steps_notification)
+    manager.createNotificationChannel(channel)
   }
 
   companion object {

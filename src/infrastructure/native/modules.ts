@@ -30,7 +30,6 @@ type NativeMap = {
     openAccessibilitySettings: () => Promise<void>;
     openNotificationSettings: () => Promise<void>;
     openExactAlarmSettings: () => Promise<void>;
-    requestIgnoreBatteryOptimizations: () => Promise<void>;
     syncPolicy: (json: string) => Promise<void>;
     dismissLock: () => Promise<void>;
     goHome: () => Promise<void>;

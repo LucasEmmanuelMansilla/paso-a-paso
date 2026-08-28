@@ -1,6 +1,10 @@
 import { MINUTE_MS } from '../domain/defaults';
 import { consumeCredits } from '../domain/creditLedger';
-import { createSession } from '../domain/unlockSession';
+import {
+  createSession,
+  isSessionActive,
+  sessionRemainingMs,
+} from '../domain/unlockSession';
 import { enabledByPriority } from '../domain/priorityAllocation';
 import type { Clock } from '../domain/clock';
 import type { BlockedApp, CreditLedger, UnlockSession } from '../domain/models';
@@ -16,10 +20,15 @@ export function startUnlock(params: {
   if (spent.grantedMs <= 0) {
     return { ledger: spent.ledger, sessions: params.sessions, grantedMs: 0 };
   }
+
+  const existing = params.sessions.find(
+    item => item.appId === params.app.id && isSessionActive(item, params.clock),
+  );
+  const remainingMs = existing ? sessionRemainingMs(existing, params.clock) : 0;
   const session = createSession({
     appId: params.app.id,
     packageName: params.app.packageName,
-    durationMs: spent.grantedMs,
+    durationMs: remainingMs + spent.grantedMs,
     clock: params.clock,
   });
   const others = params.sessions.filter(item => item.appId !== params.app.id);

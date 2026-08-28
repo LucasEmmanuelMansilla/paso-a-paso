@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Chip, GhostButton, Muted, PrimaryButton, Title } from '../../components/ui';
+import { AccessibilityDisclosureModal } from '../../components/AccessibilityDisclosure';
 import { enableSystem } from '../../application/runtime';
 import { areRequiredPermissionsGranted, permissionChecklist } from '../../domain/setupGate';
 import { nativeActivity, nativeAppBlock } from '../../infrastructure/native/modules';
@@ -17,6 +18,7 @@ export function SetupPermissionsScreen() {
   const nativeAvailable = Boolean(nativeAppBlock);
   const checklist = permissionChecklist(permissions);
   const canContinue = areRequiredPermissionsGranted(permissions, nativeAvailable);
+  const [a11yOpen, setA11yOpen] = useState(false);
 
   const reload = () => {
     if (!nativeAppBlock) {
@@ -33,6 +35,13 @@ export function SetupPermissionsScreen() {
     nativeActivity?.requestPermissions().then(() => reload());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const confirmThen = (title: string, body: string, action: () => void) => {
+    Alert.alert(title, body, [
+      { text: t('runtime.later'), style: 'cancel' },
+      { text: t('disclosure.continue'), onPress: action },
+    ]);
+  };
 
   return (
     <SetupFrame
@@ -53,28 +62,46 @@ export function SetupPermissionsScreen() {
           />
         </>
       }>
+      <AccessibilityDisclosureModal
+        visible={a11yOpen}
+        onDecline={() => setA11yOpen(false)}
+        onAccept={() => {
+          setA11yOpen(false);
+          nativeAppBlock?.openAccessibilitySettings();
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <PermissionCard
           title={t('settings.motion')}
+          body={t('disclosure.motionBody')}
           granted={checklist.motion}
-          onPress={() => {
-            nativeActivity?.requestPermissions().then(() => reload());
-          }}
+          onPress={() => nativeActivity?.requestPermissions().then(() => reload())}
         />
         <PermissionCard
           title={t('settings.overlay')}
+          body={t('disclosure.overlayBody')}
           granted={checklist.overlay}
-          onPress={() => nativeAppBlock?.openOverlaySettings()}
+          onPress={() =>
+            confirmThen(t('disclosure.overlayTitle'), t('disclosure.overlayBody'), () =>
+              nativeAppBlock?.openOverlaySettings(),
+            )
+          }
         />
         <PermissionCard
           title={t('settings.usage')}
+          body={t('disclosure.usageBody')}
           granted={checklist.usageStats}
-          onPress={() => nativeAppBlock?.openUsageAccessSettings()}
+          onPress={() =>
+            confirmThen(t('disclosure.usageTitle'), t('disclosure.usageBody'), () =>
+              nativeAppBlock?.openUsageAccessSettings(),
+            )
+          }
         />
         <PermissionCard
           title={t('settings.accessibility')}
+          body={t('disclosure.a11yCard')}
           granted={checklist.accessibility}
-          onPress={() => nativeAppBlock?.openAccessibilitySettings()}
+          onPress={() => setA11yOpen(true)}
         />
         <GhostButton label={t('settings.refresh')} onPress={reload} />
       </ScrollView>
@@ -84,10 +111,12 @@ export function SetupPermissionsScreen() {
 
 function PermissionCard({
   title,
+  body,
   granted,
   onPress,
 }: {
   title: string;
+  body: string;
   granted: boolean;
   onPress: () => void;
 }) {
@@ -100,6 +129,7 @@ function PermissionCard({
           tone={granted ? 'accent' : 'warn'}
         />
       </View>
+      <Muted>{body}</Muted>
       {!granted ? <GhostButton label={t('setup.openSettings')} onPress={onPress} /> : null}
     </Card>
   );

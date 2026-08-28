@@ -56,6 +56,7 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
     map.putDouble("wallMs", (data["wallMs"] as Long).toDouble())
     map.putString("source", "sensor")
     map.putString("recordingMethod", "automatic")
+    map.putString("sensorType", data["sensorType"] as String)
     map.putBoolean("sensorAvailable", data["sensorAvailable"] as Boolean)
     if (!(data["sensorAvailable"] as Boolean)) {
       map.putDouble("elapsedMs", SystemClock.elapsedRealtime().toDouble())

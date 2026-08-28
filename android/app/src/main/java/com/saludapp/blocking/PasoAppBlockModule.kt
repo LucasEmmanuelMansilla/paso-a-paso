@@ -130,14 +130,6 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun requestIgnoreBatteryOptimizations(promise: Promise) {
-    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    reactContext.startActivity(intent)
-    promise.resolve(true)
-  }
-
-  @ReactMethod
   fun syncPolicy(json: String, promise: Promise) {
     PolicyStore.saveJson(reactContext, json)
     try {

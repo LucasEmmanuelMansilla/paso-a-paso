@@ -20,7 +20,7 @@ export const es = {
     appsSelected: '{count} seleccionadas',
     permsTitle: 'Concede los permisos',
     permsBody:
-      'Paso a Paso no puede funcionar sin accesibilidad, superposición, acceso de uso y actividad física. Ábrelos, actívalos y vuelve aquí.',
+      'Paso a Paso necesita accesibilidad, superposición, acceso de uso y actividad física. Cada permiso se explica antes de abrirlo. El de accesibilidad tiene una pantalla propia, porque Google Play lo exige por separado.',
     permsContinue: 'Empezar a usar Paso a Paso',
     permsNeedAll: 'Concede todos los permisos para continuar.',
     grant: 'Conceder',
@@ -102,6 +102,7 @@ export const es = {
     pick: 'Seleccionar aplicaciones',
     noCreditsTitle: 'Sin créditos',
     noCreditsBody: 'Camina un poco más para desbloquear esta app.',
+    sessionExtended: 'Se ha sumado tiempo a la sesión que ya estaba activa.',
   },
   picker: {
     title: 'Elegir apps',
@@ -141,14 +142,16 @@ export const es = {
     overlay: 'Superposición',
     usage: 'Uso de apps',
     motion: 'Actividad física',
+    alarms: 'Alarmas exactas',
     openAccessibility: 'Abrir accesibilidad',
     openOverlay: 'Abrir overlay',
     openUsage: 'Abrir acceso de uso',
     openAlarms: 'Alarmas exactas',
+    openPrivacy: 'Leer política de privacidad',
     refresh: 'Actualizar estado',
     privacy: 'Privacidad',
     privacyBody:
-      'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste.',
+      'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
     emergency: 'Desbloqueo de emergencia',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergencyBody:
@@ -178,7 +181,69 @@ export const es = {
     permTitle: 'Permisos para bloquear apps',
     permBody:
       'Paso a Paso necesita Accesibilidad, superposición y acceso de uso para interceptar las apps que elegiste.',
+    permBodyOverlayUsage:
+      'La superposición muestra el candado de Paso a Paso sobre las apps que tú elegiste. El acceso de uso es un respaldo para saber qué app está en primer plano. Ninguno se usa para anuncios ni para historiales de analítica.',
     later: 'Ahora no',
+  },
+  disclosure: {
+    continue: 'Continuar',
+    overlayTitle: 'Mostrar sobre otras apps',
+    overlayBody:
+      'El permiso de superposición permite mostrar la pantalla de bloqueo de Paso a Paso encima de las aplicaciones que tú has seleccionado. No se usa para publicidad ni para contenido ajeno al bloqueo.',
+    usageTitle: 'Acceso de uso',
+    usageBody:
+      'El acceso de uso es un respaldo para saber qué aplicación está en primer plano si el servicio de accesibilidad no emite un evento. No se guarda un historial de uso para analítica ni se envía fuera del teléfono.',
+    motionBody:
+      'La actividad física se usa para contar tus pasos en el dispositivo y convertirlos en créditos de tiempo de desbloqueo. Los datos no salen del teléfono.',
+    alarmsBody:
+      'Las alarmas exactas activan el modo bloqueo a la hora que configuraste, aunque Paso a Paso no esté abierta. Si las deniegas, el horario puede retrasarse unos minutos.',
+    a11yCard:
+      'Solo detecta el paquete de la app en primer plano. No lee contenidos de otras apps. Verás una explicación completa antes de ir a Ajustes.',
+    a11yTitle: 'Uso del servicio de accesibilidad',
+    a11yIntro:
+      'Paso a Paso necesita el servicio de Accesibilidad para una sola función: saber qué aplicación acaba de pasar a primer plano y compararla con la lista que tú mismo has elegido limitar.',
+    a11yDataTitle: 'Qué datos se usan',
+    a11yData:
+      'Únicamente el identificador de paquete (package name) de la aplicación que está en pantalla. No se leen textos, mensajes, fotos, botones, ni el contenido visual de otras apps.',
+    a11yUseTitle: 'Para qué se usa',
+    a11yUse:
+      'Si el paquete está en tu lista de apps bloqueadas, no hay una pausa activa y no existe una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Es una regla fija: si ocurre X, se hace Y. No hay un agente autónomo que decida por ti.',
+    a11yNotTitle: 'Qué no hace',
+    a11yNot:
+      'No lee el contenido de otras apps. No pulsa botones dentro de aplicaciones de terceros. No captura pantallas. No graba audio. No cambia ajustes del sistema. Paso a Paso no es una herramienta de accesibilidad para personas con discapacidad y no se declara como tal.',
+    a11yShareTitle: 'Con quién se comparte',
+    a11yShare:
+      'Ese identificador de paquete no se envía a un servidor ni se usa para publicidad. Permanece en el teléfono para aplicar tu política de bloqueo.',
+    a11yCheck: 'He leído esta explicación y acepto el uso descrito del servicio de accesibilidad.',
+    a11yAccept: 'Entiendo y quiero continuar',
+    a11yDecline: 'Ahora no',
+  },
+  privacy: {
+    title: 'Privacidad',
+    updated: 'Última actualización: 28 de agosto de 2026.',
+    intro:
+      'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
+    dataTitle: 'Datos que trata la app',
+    data:
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales y el estado de los permisos. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
+    a11yTitle: 'Servicio de accesibilidad',
+    a11y:
+      'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
+    usageTitle: 'Acceso de uso',
+    usage:
+      'PACKAGE_USAGE_STATS se consulta como respaldo para el paquete en primer plano. No se construye un historial de uso para analítica, publicidad ni perfiles.',
+    overlayTitle: 'Superposición',
+    overlay:
+      'SYSTEM_ALERT_WINDOW se usa exclusivamente para mostrar el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay anuncios ni overlays ajenos al bloqueo.',
+    healthTitle: 'Actividad física',
+    health:
+      'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. Un servicio en primer plano de tipo health mantiene el conteo con una notificación persistente y visible. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
+    shareTitle: 'Compartir y vender datos',
+    share:
+      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales.',
+    retentionTitle: 'Conservación y control',
+    retention:
+      'Los datos viven en el almacenamiento local del teléfono. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
   },
   weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
 } as const;

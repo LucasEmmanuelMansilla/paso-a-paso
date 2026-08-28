@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Card, Field, GhostButton, Muted, PrimaryButton, Screen, SwitchRow, Title } from '../components/ui';
+import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
 import { useSettingsStore } from '../stores/settingsStore';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { PermissionStatus } from '../infrastructure/activity/types';
@@ -28,10 +30,12 @@ function permLabel(ok: boolean, female = false): string {
 }
 
 export function SettingsScreen() {
+  const navigation = useNavigation();
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
   const setConversion = useSettingsStore(s => s.setConversion);
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
+  const [a11yOpen, setA11yOpen] = useState(false);
 
   const reload = () => {
     nativeAppBlock
@@ -66,6 +70,14 @@ export function SettingsScreen() {
 
   return (
     <Screen>
+      <AccessibilityDisclosureModal
+        visible={a11yOpen}
+        onDecline={() => setA11yOpen(false)}
+        onAccept={() => {
+          setA11yOpen(false);
+          nativeAppBlock?.openAccessibilitySettings();
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Title>{t('settings.title')}</Title>
         <Card>
@@ -110,18 +122,26 @@ export function SettingsScreen() {
           <Muted>
             {t('settings.accessibility')}: {permLabel(permissions.accessibility, true)}
           </Muted>
+          <Muted>{t('disclosure.a11yCard')}</Muted>
           <Muted>
             {t('settings.overlay')}: {permLabel(permissions.overlay)}
           </Muted>
+          <Muted>{t('disclosure.overlayBody')}</Muted>
           <Muted>
             {t('settings.usage')}: {permLabel(permissions.usageStats)}
           </Muted>
+          <Muted>{t('disclosure.usageBody')}</Muted>
           <Muted>
             {t('settings.motion')}: {permLabel(permissions.activityRecognition || permissions.motion, true)}
           </Muted>
+          <Muted>{t('disclosure.motionBody')}</Muted>
+          <Muted>
+            {t('settings.alarms')}: {permLabel(permissions.exactAlarms, true)}
+          </Muted>
+          <Muted>{t('disclosure.alarmsBody')}</Muted>
           <GhostButton
             label={t('settings.openAccessibility')}
-            onPress={() => nativeAppBlock?.openAccessibilitySettings()}
+            onPress={() => setA11yOpen(true)}
           />
           <GhostButton
             label={t('settings.openOverlay')}
@@ -140,6 +160,10 @@ export function SettingsScreen() {
         <Card>
           <Title>{t('settings.privacy')}</Title>
           <Muted>{t('settings.privacyBody')}</Muted>
+          <GhostButton
+            label={t('settings.openPrivacy')}
+            onPress={() => navigation.navigate('Privacy' as never)}
+          />
         </Card>
         <PrimaryButton label={t('settings.emergency')} onPress={emergency} variant="warn" />
       </ScrollView>

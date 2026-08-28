@@ -5,6 +5,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
@@ -14,15 +17,23 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.saludapp.MainActivity
+import com.saludapp.activity.StepStore
+import kotlin.math.max
 
 object LockOverlayWindow {
+  private const val TAG_STEPS = "paso_lock_steps"
+  private const val TAG_HINT = "paso_lock_hint"
+  private const val MIN_UPDATE_MS = 700L
+
+  private val main = Handler(Looper.getMainLooper())
   private var view: View? = null
+  private var lastUpdateElapsed = 0L
 
   fun isShowing(): Boolean = view != null
 
-  fun show(context: Context, packageName: String, appName: String, policy: NativePolicy) {
+  fun show(context: Context, packageName: String, appName: String, policy: NativePolicy): Boolean {
     if (!Settings.canDrawOverlays(context)) {
-      return
+      return false
     }
     val appContext = context.applicationContext
     dismiss()
@@ -31,8 +42,7 @@ object LockOverlayWindow {
       WindowManager.LayoutParams.MATCH_PARENT,
       WindowManager.LayoutParams.MATCH_PARENT,
       overlayType(),
-      WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-        WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+      WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
       PixelFormat.TRANSLUCENT,
     )
     params.gravity = Gravity.CENTER
@@ -41,11 +51,31 @@ object LockOverlayWindow {
         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
     }
     val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    try {
+    return try {
       windowManager.addView(overlay, params)
       view = overlay
+      lastUpdateElapsed = SystemClock.elapsedRealtime()
+      true
     } catch (_: Exception) {
       view = null
+      false
+    }
+  }
+
+  fun updateProgress(context: Context) {
+    if (view == null) {
+      return
+    }
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastUpdateElapsed < MIN_UPDATE_MS) {
+      return
+    }
+    lastUpdateElapsed = now
+    val appContext = context.applicationContext
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+      applyProgress(appContext)
+    } else {
+      main.post { applyProgress(appContext) }
     }
   }
 
@@ -58,6 +88,31 @@ object LockOverlayWindow {
       // Ya no estaba en pantalla.
     }
     view = null
+  }
+
+  private fun applyProgress(context: Context) {
+    val root = view ?: return
+    val policy = PolicyStore.load(context)
+    val copy = copyForDisplay(context, policy)
+    val stepsView = root.findViewWithTag<TextView>(TAG_STEPS) ?: return
+    val hintView = root.findViewWithTag<TextView>(TAG_HINT) ?: return
+    stepsView.text = "Hoy llevas ${copy.first} pasos"
+    hintView.text = copy.second
+  }
+
+  private fun copyForDisplay(context: Context, policy: NativePolicy): Pair<Int, String> {
+    val live = StepStore.stepsToday(context)
+    val snapshot = policy.display.optInt("stepsToday", live)
+    val nextAtSnapshot = policy.display.optInt("stepsForNextUnlock", 0)
+    val gained = max(0, live - snapshot)
+    val next = max(0, nextAtSnapshot - gained)
+    val steps = max(live, snapshot)
+    val hint = if (next > 0) {
+      "Te faltan $next pasos para desbloquear 1 minuto."
+    } else {
+      "Abre Paso para usar créditos o sigue moviéndote."
+    }
+    return steps to hint
   }
 
   private fun overlayType(): Int {
@@ -82,8 +137,7 @@ object LockOverlayWindow {
       setPadding(pad, pad, pad, pad)
       gravity = Gravity.CENTER
     }
-    val steps = policy.display.optInt("stepsToday", 0)
-    val next = policy.display.optInt("stepsForNextUnlock", 0)
+    val copy = copyForDisplay(context, policy)
     root.addView(
       text(context, "BLOQUEADA", 14, Color.parseColor("#D7E6DE")),
     )
@@ -93,15 +147,13 @@ object LockOverlayWindow {
       },
     )
     root.addView(
-      text(context, "Hoy llevas $steps pasos", 18, Color.parseColor("#FFFBF4")),
+      text(context, "Hoy llevas ${copy.first} pasos", 18, Color.parseColor("#FFFBF4")).apply {
+        tag = TAG_STEPS
+      },
     )
-    val hint = if (next > 0) {
-      "Te faltan $next pasos para desbloquear 1 minuto."
-    } else {
-      "Abre Paso para usar créditos o sigue moviéndote."
-    }
     root.addView(
-      text(context, hint, 15, Color.parseColor("#E6DCCF")).apply {
+      text(context, copy.second, 15, Color.parseColor("#E6DCCF")).apply {
+        tag = TAG_HINT
         setPadding(0, dp(context, 8), 0, dp(context, 24))
       },
     )

@@ -7,18 +7,23 @@ import android.view.accessibility.AccessibilityEvent
 
 class AppMonitorService : AccessibilityService() {
   private val handler = Handler(Looper.getMainLooper())
-  private val poll = object : Runnable {
+  private val fallbackPoll = object : Runnable {
     override fun run() {
-      ForegroundApp.current(this@AppMonitorService)?.let { pkg ->
-        AppBlocker.consider(this@AppMonitorService, pkg, this@AppMonitorService)
+      if (ForegroundWatch.shouldPollUsageStats()) {
+        ForegroundApp.current(this@AppMonitorService)?.let { pkg ->
+          AppBlocker.consider(this@AppMonitorService, pkg, this@AppMonitorService)
+        }
       }
-      handler.postDelayed(this, 900)
+      if (LockOverlayWindow.isShowing()) {
+        LockOverlayWindow.updateProgress(this@AppMonitorService)
+      }
+      handler.postDelayed(this, ForegroundWatch.FALLBACK_INTERVAL_MS)
     }
   }
 
   override fun onServiceConnected() {
     super.onServiceConnected()
-    handler.post(poll)
+    handler.post(fallbackPoll)
   }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -32,14 +37,15 @@ class AppMonitorService : AccessibilityService() {
     ) {
       return
     }
-    val pkg = event.packageName?.toString() ?: ForegroundApp.current(this) ?: return
+    ForegroundWatch.onAccessibilityDetection()
+    val pkg = event.packageName?.toString() ?: return
     AppBlocker.consider(this, pkg, this)
   }
 
   override fun onInterrupt() = Unit
 
   override fun onDestroy() {
-    handler.removeCallbacks(poll)
+    handler.removeCallbacks(fallbackPoll)
     super.onDestroy()
   }
 }

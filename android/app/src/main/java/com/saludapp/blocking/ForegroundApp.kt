@@ -4,6 +4,10 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 
+/**
+ * Fallback de Usage Stats: solo consulta los eventos recientes de
+ * ACTIVITY_RESUMED. No persiste historial ni lo envía fuera del dispositivo.
+ */
 object ForegroundApp {
   fun current(context: Context): String? {
     val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager

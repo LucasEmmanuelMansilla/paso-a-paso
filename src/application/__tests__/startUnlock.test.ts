@@ -25,4 +25,24 @@ describe('startUnlock', () => {
     expect(result.ledger.balanceMs).toBe(5 * 60_000);
     expect(result.sessions).toHaveLength(1);
   });
+
+  it('extiende una sesión vigente en lugar de reemplazarla', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    const first = startUnlock({
+      app: instagram,
+      ledger: { ...emptyLedger(clock.dayKey()), balanceMs: 15 * 60_000 },
+      sessions: [],
+      clock,
+    });
+    clock.advance(2 * 60_000);
+    const second = startUnlock({
+      app: instagram,
+      ledger: first.ledger,
+      sessions: first.sessions,
+      clock,
+    });
+    expect(second.grantedMs).toBe(5 * 60_000);
+    expect(second.sessions).toHaveLength(1);
+    expect(second.sessions[0].durationMs).toBe(8 * 60_000);
+  });
 });

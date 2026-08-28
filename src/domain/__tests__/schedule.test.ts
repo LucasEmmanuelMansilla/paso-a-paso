@@ -53,6 +53,23 @@ describe('evaluateSchedule', () => {
     expect(decision.reason).toBe('paused');
   });
 
+  it('prioriza una pausa medida con elapsedRealtime', () => {
+    const clock = new MutableClock(mondayMorning, 5_000);
+    const decision = evaluateSchedule({
+      systemEnabled: true,
+      schedule: {
+        enabled: true,
+        days: defaultWeekSchedule(),
+        pauseUntilWallMs: null,
+        pauseUntilElapsedMs: 8_000,
+        exceptions: [],
+      },
+      clock,
+    });
+    expect(decision.active).toBe(false);
+    expect(decision.reason).toBe('paused');
+  });
+
   it('con el sistema activo y el horario apagado, bloquea siempre', () => {
     const clock = new MutableClock(mondayMorning, 0);
     const decision = evaluateSchedule({

@@ -57,6 +57,7 @@ export type ScheduleConfig = {
   enabled: boolean;
   days: DaySchedule[];
   pauseUntilWallMs: number | null;
+  pauseUntilElapsedMs?: number | null;
   exceptions: ScheduleException[];
 };
 

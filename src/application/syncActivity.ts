@@ -1,5 +1,6 @@
 import { applyActivityToLedger } from '../domain/creditLedger';
 import { validateDistanceDelta, validateStepDelta } from '../domain/activityValidation';
+import { shouldCreditRecordingMethod } from '../domain/productRules';
 import type { Clock } from '../domain/clock';
 import type {
   ActivitySnapshot,
@@ -41,7 +42,7 @@ export function syncActivity(params: {
     config: params.settings.validation,
   });
 
-  const ignoreManual = params.snapshot.recordingMethod === 'manual';
+  const ignoreManual = !shouldCreditRecordingMethod(params.snapshot.recordingMethod);
   const distance = ignoreManual
     ? { acceptedMeters: 0, rejectedMeters: 0 }
     : validateDistanceDelta({

@@ -54,6 +54,7 @@ export const DEFAULT_SCHEDULE: ScheduleConfig = {
   enabled: false,
   days: defaultWeekSchedule(),
   pauseUntilWallMs: null,
+  pauseUntilElapsedMs: null,
   exceptions: [],
 };
 

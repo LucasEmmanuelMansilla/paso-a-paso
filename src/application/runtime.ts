@@ -70,6 +70,7 @@ export async function pushNativePolicy(): Promise<void> {
     stepsToday: useActivityStore.getState().today.steps,
     clock: appClock,
     rules: settings.conversion,
+    pauseUntilElapsedMs: schedule.pauseUntilElapsedMs ?? 0,
   });
   await syncNativePolicy(policy);
 }
@@ -179,14 +180,6 @@ function promptBlockingPermissions(status: PermissionStatus): void {
       },
     });
   }
-  if (!status.accessibility && buttons.length < 2) {
-    buttons.push({
-      text: t('settings.accessibility'),
-      onPress: () => {
-        nativeAppBlock?.openAccessibilitySettings().catch(() => undefined);
-      },
-    });
-  }
   if (buttons.length === 0) {
     return;
   }
@@ -195,7 +188,7 @@ function promptBlockingPermissions(status: PermissionStatus): void {
   }
   Alert.alert(
     t('runtime.permTitle'),
-    blockingPermissionHint(status) ?? t('runtime.permBody'),
+    t('runtime.permBodyOverlayUsage'),
     buttons,
   );
 }

@@ -11,11 +11,6 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 class LockActivity : ReactActivity() {
   override fun getMainComponentName(): String = "LockOverlay"
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    AppBlocker.dismissOverlay()
-  }
-
   override fun createReactActivityDelegate(): ReactActivityDelegate {
     return object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
       override fun getLaunchOptions(): Bundle {
@@ -48,7 +43,7 @@ class LockActivity : ReactActivity() {
       try {
         context.startActivity(intent)
       } catch (_: Exception) {
-        // Si el sistema impide abrir la actividad, el overlay nativo cubre el hueco.
+        // Si el sistema impide abrir la actividad, no hay más fallback visual.
       }
     }
   }

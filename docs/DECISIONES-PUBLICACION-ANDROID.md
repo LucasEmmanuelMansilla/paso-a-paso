@@ -1,0 +1,334 @@
+# Decisiones de publicación en Google Play — Paso a Paso
+
+Este archivo explica **por qué** se tomó cada cambio respecto a la auditoría técnica y a las políticas vigentes de Google Play (User Data, AccessibilityService API, permisos sensibles, Health apps, Foreground Services y Data safety). No sustituye el formulario de Play Console, pero contiene el texto que debe coincidir con el comportamiento real de la app.
+
+Fecha de las decisiones: 28 de agosto de 2026.
+
+---
+
+## 1. Criterio general
+
+No se reescribió la arquitectura. La auditoría lo desaconsejaba y el modelo de producto es defendible en Play:
+
+> El usuario elige qué apps limitar. Paso a Paso detecta si una de esas apps pasa a primer plano y, si no hay sesión vigente, muestra su propio candado. Los pasos generan créditos. Los créditos compran tiempo. Nada de eso requiere leer el contenido de otras apps.
+
+Play no aprueba “que funcione”. Aprueba que el uso de APIs sensibles sea **el mínimo necesario**, esté **explicado dentro de la app**, coincida con **Data safety / declaraciones** y no engañe al usuario.
+
+Por eso las decisiones se agrupan en cuatro frentes:
+
+1. Reducir superficie (permisos, flags, polling, pantallas duplicadas).
+2. Hacer robusto lo que el producto promete (pasos, overlay, política).
+3. Dejar una sola autoridad por tipo de estado (sensor, diario, créditos, política).
+4. Documentar y pedir consentimiento de forma que un revisor de Play pueda grabar el flujo.
+
+---
+
+## 2. Lo que se mantiene y por qué
+
+### 2.1. Lista explícita `blockedPackages`
+
+`NativePolicy.shouldBlock()` solo bloquea paquetes que el usuario añadió. Play mira si una app de “monitoreo” actúa de forma indiscriminada. Una lista opt-in es la justificación más clara de que el usuario controla el alcance.
+
+### 2.2. `canRetrieveWindowContent="false"`
+
+Es la prueba técnica de que Accessibility no se usa para leer UI de terceros. Debe permanecer, y ahora está alineado con:
+
+- la descripción del servicio en `strings.xml`;
+- el disclosure a pantalla completa;
+- la política de privacidad in-app;
+- `isAccessibilityTool="false"`.
+
+### 2.3. Accessibility como mecanismo principal y Usage Stats como respaldo
+
+Play pide usar la API de menor alcance cuando baste. Usage Stats no sustituye del todo a Accessibility: tiene latencia y no entrega el evento en el momento del cambio de ventana. Accessibility sí. Por eso **no** se eliminó Accessibility.
+
+Usage Stats se conservó porque, en algunos fabricantes, los eventos de ventana se pierden. Sin un fallback, el bloqueo deja de ser la funcionalidad declarada. El cambio (sección 4.3) es dejar de usarlo como segundo bucle permanente.
+
+### 2.4. `SYSTEM_ALERT_WINDOW`
+
+Se conservó. El candado tiene que cubrirse sobre la app bloqueada. `LockActivity` no es fiable como único mecanismo: el sistema puede no dejar lanzar una Activity desde segundo plano. El overlay es el medio proporcional al propósito declarado: **mostrar el candado de Paso a Paso**, no anuncios.
+
+### 2.5. `ACTIVITY_RECOGNITION` + FGS `health`
+
+El producto es “pasos → créditos → tiempo”. Ese permiso y el tipo de servicio `health` coinciden con la política de apps de salud/fitness. Se mantiene la notificación persistente, ahora con texto que dice que los datos no salen del teléfono.
+
+### 2.6. `SystemClock.elapsedRealtime()` para sesiones
+
+Un usuario puede cambiar fecha y hora. Las sesiones de desbloqueo no pueden depender del reloj civil. Se mantiene. Las pausas temporales también pueden anclarse a `elapsedRealtime` (`pauseUntilElapsedMs`).
+
+### 2.7. `CreditLedger` como autoridad económica
+
+La UI no calcula saldo por su cuenta. `startUnlock` consume primero y solo entonces crea o extiende sesión. Nunca se concede más tiempo del crédito gastado.
+
+### 2.8. Fallback seguro si el JSON de política está corrupto
+
+`systemEnabled = false` y `lockModeActive = false`. Ante un estado ilegible, no se bloquea el teléfono. Play y el usuario salen ganando: un fallo interno no se convierte en un bloqueo inesperado.
+
+---
+
+## 3. Políticas de Google Play que condicionaron el trabajo
+
+### 3.1. AccessibilityService API (Help Center: uso del API y permisos sensibles)
+
+Reglas aplicadas:
+
+- **No** marcar `isAccessibilityTool="true"`. Play enumera explícitamente las apps de monitoreo, automatización y bienestar como **no** elegibles. Mentir en ese flag es motivo de rechazo o suspensión.
+- Disclosure **dentro de la app**, en el flujo normal, **antes** de abrir Ajustes de accesibilidad.
+- Consentimiento afirmativo (casilla + botón), no un texto escondido en la política de privacidad.
+- El disclosure de Accessibility **no se mezcla** con overlay, usage ni actividad física.
+- El uso debe ser una regla determinista (“si X, entonces Y”), no un agente que decide solo. `GLOBAL_ACTION_HOME` se mantiene porque es exactamente eso: app seleccionada + sin sesión → volver al inicio. Play permite automatización basada en reglas estáticas definidas por el usuario.
+- Hay que completar la declaración en Play Console y subir un vídeo del disclosure.
+
+### 3.2. User Data / Data safety
+
+Todo dato obtenido con permisos restringidos es personal/sensible. La app:
+
+- no vende datos;
+- no los comparte con terceros;
+- los guarda en el dispositivo;
+- explica cada permiso en contexto.
+
+Hay que publicar una URL de política de privacidad (HTML público, no PDF). El texto in-app de `PrivacyScreen` es la fuente de esa URL.
+
+### 3.3. Health apps
+
+`ACTIVITY_RECOGNITION` entra en el formulario de apps de salud. Hay que declarar la función de actividad física / recompensas de bienestar, no “la app no tiene funciones de salud”.
+
+### 3.4. Foreground services
+
+El servicio de pasos usa `foregroundServiceType="health"`. En Play Console hay que declarar ese tipo y el propósito: conteo de pasos para créditos de desbloqueo, con notificación visible. No se inicia si falta el permiso de actividad.
+
+### 3.5. Permisos no usados
+
+Play pregunta por cada permiso del manifiesto. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` no se pedía en la UI (el método nativo abría la pantalla genérica de batería, que **no** requiere ese permiso). Se eliminó para no tener que justificar un privilegio que el producto no usa.
+
+---
+
+## 4. Decisiones técnicas (auditoría → cambio)
+
+### 4.1. Overlay dinámico — prioridad alta
+
+**Problema:** `LockOverlayWindow.show()` copiaba `stepsToday` y `stepsForNextUnlock` y no los volvía a pintar.
+
+**Decisión:** el overlay guarda referencias a los `TextView` y `updateProgress()` recalcula el texto desde `StepStore` (pasos en vivo) y `PolicyStore.display` (cuántos faltan según el último snapshot de JS). El recálculo es:
+
+```
+pasos mostrados  = max(pasos nativos de hoy, snapshot JS)
+faltan           = max(0, faltaban_en_snapshot − (nativos − snapshot))
+```
+
+**Por qué:** el candado es una representación del estado, no una foto. Si el usuario camina con el overlay visible, tiene que ver progreso. Si no, el producto parece roto y el revisor no puede completar el flujo “camina → ves los pasos subir”.
+
+Se limita a ~700 ms para no redibujar cada evento de `TYPE_STEP_DETECTOR`.
+
+### 4.2. Overlay principal, `LockActivity` solo como fallback — prioridad alta
+
+**Problema:** se llamaba a overlay **y** a `LockActivity`. Además, `LockActivity.onCreate()` quitaba el overlay. Dos UIs, comportamiento distinto según OEM.
+
+**Decisión:**
+
+1. Si hay permiso de superposición y `addView` funciona → solo overlay.
+2. Si no → `LockActivity` (UI React Native).
+3. `LockActivity` ya no destruye el overlay al crearse.
+
+**Por qué:** menos componentes en el camino crítico de bloqueo, menos carreras, y una historia única para Play: “el candado es una ventana de Paso a Paso, no una inyección en la app de terceros”.
+
+No se eliminó `LockActivity` del todo. En dispositivos sin overlay concedido, o si `addView` falla, el usuario seguiría viendo la app bloqueada sin explicación. El fallback existe por esa razón concreta, no “por si acaso”.
+
+### 4.3. Unificar detección de primer plano — prioridad alta
+
+**Problema:** Accessibility hacía polling de Usage Stats cada 900 ms **y** `StepCounterService` volvía a consultar Usage Stats cada 1.200 ms.
+
+**Decisión:**
+
+- **Primario:** `TYPE_WINDOW_STATE_CHANGED` en `AppMonitorService`. Ahí se marca el instante en `ForegroundWatch`.
+- **Fallback:** Usage Stats cada 5 s, **solo** si no ha habido evento de accesibilidad en los últimos 4 s.
+- `StepCounterService` **ya no vigila** el primer plano. Solo cuenta pasos y, si el overlay está visible, pide un refresco.
+
+**Por qué:** el polling duplicado gastaba CPU/batería, multiplicaba `consider()` y podía disparar dos bloqueos a la vez. Play y Android miran el abuso de APIs sensibles y el consumo en segundo plano. Un fallback lento cubre OEMs defectuosos sin parecer un scraper de Usage Stats.
+
+También se quitó `typeWindowsChanged` y flags de Accessibility que sugerían inspección de vistas (`flagReportViewIds`, `flagRetrieveInteractiveWindows`, `flagIncludeNotImportantViews`). El servicio ahora pide solo `typeWindowStateChanged` + `flagDefault`. Menos capacidad = declaración más creíble.
+
+Se añadieron `canPerformGestures="false"`, `canTakeScreenshot="false"` y `canRequestFilterKeyEvents="false"` para dejar por escrito que no se pulsan UIs ajenas ni se capturan pantallas.
+
+### 4.4. `FLAG_KEEP_SCREEN_ON`
+
+**Decisión:** se eliminó.
+
+**Por qué:** el candado no necesita forzar la pantalla encendida. Eso parece un overlay agresivo, gasta batería y no está justificado en la ficha.
+
+### 4.5. Conteo `TYPE_STEP_COUNTER` vs `TYPE_STEP_DETECTOR` — crítico
+
+**Problema:** se trataban como el mismo sensor. Un cambio de fuente o un reset del contador hardware podía inflar el diario.
+
+**Decisión:** `StepStore` distingue `counter` y `detector` y **ancla de nuevo** (no acredita delta) cuando:
+
+- es la primera muestra;
+- el contador baja (reset del sensor);
+- cambió el tipo de sensor;
+- `elapsedRealtime` retrocede (reinicio del dispositivo);
+- cambia el día civil (el acumulado de hoy parte de cero).
+
+Tope nativo de 80.000 pasos/día, alineado con la validación JS.
+
+**Por qué:** el producto vende tiempo a cambio de pasos. Un salto de 50.000 → 12 tras un reboot no puede convertirse en créditos. La validación JS ya rechazaba resets; el nativo tiene que hacer lo mismo porque el overlay lee `stepsToday` local.
+
+`TYPE_STEP_COUNTER` sigue siendo preferido: es acumulativo y sobrevive mejor a que el proceso muera. `TYPE_STEP_DETECTOR` es el respaldo en hardware sin contador.
+
+### 4.6. Una fuente de verdad por capa — crítico
+
+| Dato | Autoridad | No es autoridad |
+| --- | --- | --- |
+| Contador crudo del sensor | `StepStore.sensorCounter` | UI, ledger |
+| Pasos de hoy validados | `DailyActivity` (JS, vía `syncActivity`) | `StepStore.stepsToday` |
+| Créditos | `CreditLedger` | pantallas que “estiman” minutos |
+| Política de bloqueo | `PolicyStore` con mutaciones atómicas | JSON tocado desde varios sitios |
+
+`AndroidActivityProvider` envía **`sensorCounter`**, no `stepsToday` nativo, a `syncActivity`. El nativo `stepsToday` solo alimenta el overlay cuando JS no está visible.
+
+**Por qué:** dos diarios de pasos divergen. El overlay puede mostrar un número en vivo ligeramente distinto del diario validado (el nativo no aplica el filtro de ritmos imposibles). Eso es aceptable: el overlay es feedback inmediato; los créditos salen solo de la capa validada.
+
+### 4.7. Actividad manual
+
+**Decisión:** se confirma como regla de producto, no como bug.
+
+`shouldCreditRecordingMethod('manual') === false`
+
+El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pasos y comprarse Instagram.
+
+**Por qué:** Play (salud) y el propio diseño anti-trampa. Si algún día se conecta Health Connect, hay que seguir ignorando `recordingMethod === manual`.
+
+### 4.8. Sesión ya vigente
+
+**Decisión:** **extender**. Si Instagram ya tiene 3 minutos y el usuario compra 5, quedan 8, no se tiran los 3 ni se bloquea el botón.
+
+**Por qué:** había que elegir una sola regla. Impedir la compra es peor UX. Reemplazar desperdicia crédito ya pagado. Extender es coherente con “el ledger es dinero y el tiempo se suma”.
+
+### 4.9. Carreras en `PolicyStore`
+
+**Decisión:** un `synchronized` alrededor de lecturas/escrituras y métodos `setLockMode`, `setBlockedPackages`, `setSession`, `removeSession`, `setPause`. JS sigue pudiendo sustituir el JSON completo (`saveJson`), que es su snapshot de autoridad, pero ya no se pisa un `lockModeActive` nativo a mitad de un `put`.
+
+**Por qué:** el receptor de alarma escribe `lockModeActive` mientras la UI escribe sesiones. Un JSON único sin lock pierde actualizaciones.
+
+### 4.10. Pausas y reloj
+
+`evaluateSchedule` consulta primero `pauseUntilElapsedMs` y después `pauseUntilWallMs`. Las pausas de “N minutos” deben usar elapsed. El horario civil (“a las 08:00”) sigue usando reloj de pared, porque es la hora del día que el usuario configuró.
+
+### 4.11. Permisos del manifiesto
+
+| Permiso | Decisión | Motivo |
+| --- | --- | --- |
+| `ACTIVITY_RECOGNITION` | Mantener | Núcleo: pasos → créditos |
+| `FOREGROUND_SERVICE` / `_HEALTH` | Mantener | Conteo con la app en segundo plano |
+| `POST_NOTIFICATIONS` | Mantener | Obligatorio para el FGS y avisos de horario |
+| `SYSTEM_ALERT_WINDOW` | Mantener | Candado sobre la app elegida |
+| `PACKAGE_USAGE_STATS` | Mantener | Solo fallback de primer plano |
+| `RECEIVE_BOOT_COMPLETED` | Mantener | Rearrancar el contador si el sistema estaba activo |
+| `SCHEDULE_EXACT_ALARM` | Mantener | Activar el modo bloqueo a la hora configurada; si se deniega, el código ya cae a alarma inexacta |
+| `INTERNET` | Mantener | Runtime de React Native; **no** se usa para enviar pasos ni listas de apps |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | **Eliminar** | No había flujo de producto que lo pidiera |
+
+`SCHEDULE_EXACT_ALARM` no se exige en el onboarding. Es opcional: sin él el horario puede retrasarse. Se explica en Ajustes.
+
+`QUERY_ALL_PACKAGES` **no** se añade. El listado usa `MAIN`/`LAUNCHER` y un conjunto finito de paquetes conocidos.
+
+### 4.12. Disclosures in-app
+
+Play exige un disclosure de Accessibility **separado**. Se implementó un modal a pantalla completa con:
+
+- qué dato se usa (package name);
+- para qué;
+- qué no se hace;
+- que no se comparte;
+- casilla de aceptación;
+- botón explícito “Entiendo y quiero continuar”;
+- “Ahora no” si el usuario no consiente.
+
+Solo **después** de aceptar se abre `ACTION_ACCESSIBILITY_SETTINGS`.
+
+Overlay, Usage y movimiento se explican en la tarjeta del permiso y, en setup, con un `Alert` propio **antes** de ir a Ajustes. No van en el mismo modal que Accessibility.
+
+El aviso combinado de `enableSystem()` ya **no** mete Accessibility junto a overlay/uso. Mezclarlos violaría la norma de “no incluir este disclosure con otros de datos sensibles”.
+
+### 4.13. Política de privacidad in-app
+
+Play pide política de privacidad en la ficha **y** texto o enlace dentro de la app. Se añadió `PrivacyScreen` con el mismo contenido que debe publicarse en una URL HTTPS.
+
+---
+
+## 5. Qué hay que hacer todavía en Play Console (manual)
+
+El código no puede enviar el formulario. Al crear la ficha, usar **exactamente** este comportamiento:
+
+### 5.1. Declaración de Accessibility (no es herramienta de accesibilidad)
+
+- ¿Por qué usáis el API? **App functionality**.
+- ¿Recogéis o compartís datos personales con Accessibility? **No** (solo se usa el package name en el dispositivo para aplicar la lista del usuario; no se envía).
+- Vídeo obligatorio: abrir la app → onboarding de permisos → modal de Accessibility completo (hacer scroll lento) → marcar la casilla → Continuar → activar el servicio en Ajustes → volver → elegir Instagram (o similar) → activar bloqueo → abrir esa app → HOME + candado de Paso a Paso. Incluir el flujo de “Ahora no” (cerrar el modal sin conceder).
+
+Texto corto para “feature que requiere Accessibility”:
+
+> Detectar el paquete de la aplicación en primer plano, compararlo con las apps que el usuario eligió limitar y, si corresponde, volver al inicio y mostrar la pantalla de bloqueo de Paso a Paso. El servicio no lee el contenido de otras apps (`canRetrieveWindowContent=false`) y no es una herramienta de accesibilidad (`isAccessibilityTool=false`).
+
+### 5.2. Health apps
+
+Declarar función de **actividad física / fitness / recompensas de bienestar**. No marcar “la app no ofrece funciones de salud”.
+
+Permiso: `ACTIVITY_RECOGNITION` — contar pasos para generar créditos de tiempo de desbloqueo, en beneficio directo del usuario.
+
+### 5.3. Foreground service
+
+Tipo: **health**.  
+Propósito: mantener el sensor de pasos con una notificación permanente mientras el sistema está activo.  
+No se usa para ubicación, micrófono ni cámara.
+
+### 5.4. Data safety (resumen)
+
+| Tipo | Recogido | Compartido | Uso | Cifrado en tránsito | Usuarios pueden borrar |
+| --- | --- | --- | --- | --- | --- |
+| Fitness (pasos) | Sí, en el dispositivo | No | Funcionalidad de la app | N/A (no sale del teléfono) | Sí, borrando datos/desinstalando |
+| Apps instaladas / actividad de apps (paquete en primer plano y lista elegida) | Sí, en el dispositivo | No | Funcionalidad | N/A | Sí |
+| Identificadores del dispositivo | No más allá de lo que el SO usa para permisos | No | — | — | — |
+
+No hay cuenta, no hay publicidad, no hay analítica de terceros.
+
+### 5.5. Política de privacidad (URL)
+
+Publicar el contenido de la pantalla `Privacidad` en una URL HTTPS estable. Pegar esa URL en:
+
+- Play Console → Política de privacidad;
+- Data safety.
+
+### 5.6. Ficha de Play Store (borrador de descripción)
+
+> Paso a Paso te ayuda a usar menos el teléfono moviéndote más. Eliges las apps que quieres limitar y un horario. Cuando llega el momento, esas apps se bloquean. Caminar genera créditos. Los créditos se cambian por minutos de uso.
+>
+> Para detectar la app que acabas de abrir, Paso a Paso usa el servicio de accesibilidad **solo** para leer el nombre del paquete, no el contenido de la pantalla. También pide superposición (para mostrar su propio candado), acceso de uso (como respaldo) y actividad física (para contar pasos). Todo se queda en el teléfono.
+
+Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honestos de que hay un componente de actividad física.
+
+---
+
+## 6. Flujo de extremo a extremo que debe poder demostrarse
+
+1. Instalación.
+2. Horario → apps elegidas por el usuario → permisos con explicación.
+3. Modal de Accessibility, consentimiento, activación en el sistema.
+4. Overlay, Usage Stats y actividad física, cada uno con su texto.
+5. Sistema activo.
+6. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
+7. Caminar → los pasos del candado se actualizan.
+8. Gastar créditos → sesión por esa app → la app se puede usar.
+9. Al expirar, vuelve a bloquearse.
+10. Ningún contenido de Instagram/YouTube/etc. es leído, guardado ni enviado.
+
+Si este vídeo y las declaraciones coinciden con el código, la revisión tiene una base sólida. Si se cambia el uso de Accessibility, hay que volver a enviar el formulario.
+
+---
+
+## 7. Resumen de riesgo residual
+
+- Google puede seguir rechazando Accessibility en apps de bloqueo; la mitigación es honestidad (`isAccessibilityTool=false`), mínimo privilegio y vídeo claro. No hay alternativa pública equivalente.
+- Algunos OEM matan el FGS de salud o retrasan Usage Stats. El fallback lento y `START_STICKY` reducen el problema; no lo eliminan.
+- Falta alojar la política de privacidad y completar Play Console: eso no se puede hacer desde el repositorio.
+- Hay que firmar el AAB de release con un keystore propio (el `build.gradle` de release sigue usando el debug keystore).

@@ -43,6 +43,14 @@ export function evaluateSchedule(params: {
     return { active: true, reason: 'always_on' };
   }
 
+  const nowElapsed = params.clock.elapsedMs();
+  if (
+    params.schedule.pauseUntilElapsedMs != null &&
+    params.schedule.pauseUntilElapsedMs > nowElapsed
+  ) {
+    return { active: false, reason: 'paused' };
+  }
+
   const now = params.clock.wallMs();
   if (
     params.schedule.pauseUntilWallMs != null &&
