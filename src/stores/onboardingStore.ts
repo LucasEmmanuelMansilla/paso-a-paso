@@ -1,0 +1,62 @@
+import { create } from 'zustand';
+import { DEFAULT_SCHEDULE } from '../domain/defaults';
+import type { BlockedApp } from '../domain/models';
+import {
+  EMPTY_ONBOARDING,
+  hydrateOnboarding,
+  type OnboardingProgress,
+  type SetupPermissionStatus,
+} from '../domain/setupGate';
+import { loadJson, persistJson, storageKeys } from '../infrastructure/persistence';
+
+type OnboardingState = {
+  progress: OnboardingProgress;
+  permissions: SetupPermissionStatus | null;
+  permissionsKnown: boolean;
+  setPermissions: (status: SetupPermissionStatus | null, known?: boolean) => void;
+  confirmSchedule: () => void;
+  confirmApps: () => void;
+  confirmPermissions: () => void;
+  unconfirmSchedule: () => void;
+  unconfirmApps: () => void;
+};
+
+function persist(progress: OnboardingProgress): OnboardingProgress {
+  persistJson(storageKeys.onboarding, progress);
+  return progress;
+}
+
+export const useOnboardingStore = create<OnboardingState>(set => ({
+  progress: hydrateOnboarding(
+    loadJson<OnboardingProgress>(storageKeys.onboarding, EMPTY_ONBOARDING),
+    loadJson(storageKeys.schedule, DEFAULT_SCHEDULE),
+    loadJson(storageKeys.apps, [] as BlockedApp[]),
+  ),
+  permissions: null,
+  permissionsKnown: false,
+  setPermissions: (status, known = true) =>
+    set({
+      permissions: status,
+      permissionsKnown: known,
+    }),
+  confirmSchedule: () =>
+    set(state => ({
+      progress: persist({ ...state.progress, scheduleConfirmed: true }),
+    })),
+  confirmApps: () =>
+    set(state => ({
+      progress: persist({ ...state.progress, appsConfirmed: true }),
+    })),
+  confirmPermissions: () =>
+    set(state => ({
+      progress: persist({ ...state.progress, permissionsConfirmed: true }),
+    })),
+  unconfirmSchedule: () =>
+    set(state => ({
+      progress: persist({ ...state.progress, scheduleConfirmed: false }),
+    })),
+  unconfirmApps: () =>
+    set(state => ({
+      progress: persist({ ...state.progress, appsConfirmed: false }),
+    })),
+}));

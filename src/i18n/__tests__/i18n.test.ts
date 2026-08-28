@@ -1,0 +1,17 @@
+import { interpolate, t, weekdayLabel } from '../index';
+
+describe('i18n', () => {
+  it('resuelve claves anidadas en español', () => {
+    expect(t('home.startMoving')).toBe('Empezar a moverme');
+    expect(t('setup.scheduleTitle')).toBe('Elige tu horario de bloqueo');
+  });
+
+  it('interpola variables', () => {
+    expect(interpolate('Hola {name}', { name: 'Ana' })).toBe('Hola Ana');
+    expect(t('setup.step', { current: 1, total: 3 })).toBe('Paso 1 de 3');
+  });
+
+  it('devuelve etiquetas de día', () => {
+    expect(weekdayLabel(1)).toBe('Lunes');
+  });
+});

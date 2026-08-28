@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Paso a Paso</string>
+    <string name="accessibility_service_description">Paso a Paso usa el servicio de accesibilidad únicamente para detectar cuando abres una aplicación que tú mismo has elegido bloquear, y mostrar la pantalla de desbloqueo por movimiento. No lee el contenido de otras apps.</string>
+    <string name="steps_notification">Contando tus pasos para generar créditos de desbloqueo.</string>
+    <string name="lock_soon_title">El modo bloqueo empieza pronto</string>
+    <string name="lock_soon_body">En 15 minutos las apps seleccionadas se restringirán.</string>
+    <string name="lock_now_title">Modo bloqueo activo</string>
+    <string name="lock_now_body">Muévete para ganar tiempo de pantalla.</string>
+</resources>

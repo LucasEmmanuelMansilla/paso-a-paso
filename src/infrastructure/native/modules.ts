@@ -1,0 +1,79 @@
+import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import type { NativeLockPolicy } from '../../domain/models';
+import type { InstalledApp, PermissionStatus } from '../activity/types';
+
+type NativeMap = {
+  PasoClock?: {
+    getElapsedRealtime: () => Promise<number>;
+  };
+  PasoActivity?: {
+    readSnapshot: () => Promise<{
+      steps: number;
+      sensorCounter: number;
+      distanceMeters: number;
+      activeMinutes: number;
+      elapsedMs: number;
+      wallMs: number;
+      source: string;
+      recordingMethod: string;
+      sensorAvailable: boolean;
+    }>;
+    startTracking: () => Promise<void>;
+    stopTracking: () => Promise<void>;
+    requestPermissions: () => Promise<boolean>;
+  };
+  PasoAppBlock?: {
+    getInstalledApps: () => Promise<InstalledApp[]>;
+    getPermissionStatus: () => Promise<PermissionStatus>;
+    openUsageAccessSettings: () => Promise<void>;
+    openOverlaySettings: () => Promise<void>;
+    openAccessibilitySettings: () => Promise<void>;
+    openNotificationSettings: () => Promise<void>;
+    openExactAlarmSettings: () => Promise<void>;
+    requestIgnoreBatteryOptimizations: () => Promise<void>;
+    syncPolicy: (json: string) => Promise<void>;
+    dismissLock: () => Promise<void>;
+    goHome: () => Promise<void>;
+    getBlockingCapability: () => Promise<{
+      supported: boolean;
+      reason: string;
+    }>;
+  };
+  PasoSchedule?: {
+    scheduleExact: (id: number, triggerAtWallMs: number) => Promise<void>;
+    cancel: (id: number) => Promise<void>;
+    cancelAll: () => Promise<void>;
+  };
+};
+
+const native = NativeModules as NativeMap;
+
+export const nativeClock = {
+  async elapsedMs(): Promise<number> {
+    if (!native.PasoClock) {
+      return Date.now();
+    }
+    return native.PasoClock.getElapsedRealtime();
+  },
+};
+
+export const nativeActivity = native.PasoActivity;
+export const nativeAppBlock = native.PasoAppBlock;
+export const nativeSchedule = native.PasoSchedule;
+
+export function activityEvents(): NativeEventEmitter | null {
+  if (!native.PasoActivity) {
+    return null;
+  }
+  return new NativeEventEmitter(native.PasoActivity as never);
+}
+
+export async function syncNativePolicy(policy: NativeLockPolicy): Promise<void> {
+  if (!native.PasoAppBlock) {
+    return;
+  }
+  await native.PasoAppBlock.syncPolicy(JSON.stringify(policy));
+}
+
+export const isAndroid = Platform.OS === 'android';
+export const isIOS = Platform.OS === 'ios';
