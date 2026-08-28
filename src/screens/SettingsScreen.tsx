@@ -10,7 +10,11 @@ import { enableSystem, pushNativePolicy } from '../application/runtime';
 import { consumeCredits } from '../domain/creditLedger';
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
-import { MINUTE_MS } from '../domain/defaults';
+import {
+  clampDailyStepGoal,
+  clampStepsPerCreditMinute,
+  MINUTE_MS,
+} from '../domain/defaults';
 import { t } from '../i18n';
 import { spacing } from '../theme';
 
@@ -99,7 +103,9 @@ export function SettingsScreen() {
             keyboardType="number-pad"
             value={String(settings.conversion.stepsPerCreditMinute)}
             onChangeText={value =>
-              setConversion({ stepsPerCreditMinute: Math.max(1, Number(value) || 1) })
+              setConversion({
+                stepsPerCreditMinute: clampStepsPerCreditMinute(Number(value)),
+              })
             }
           />
           <Muted>{t('settings.metersPerMinute')}</Muted>
@@ -114,7 +120,9 @@ export function SettingsScreen() {
           <Field
             keyboardType="number-pad"
             value={String(settings.dailyStepGoal)}
-            onChangeText={value => patch({ dailyStepGoal: Math.max(500, Number(value) || 500) })}
+            onChangeText={value =>
+              patch({ dailyStepGoal: clampDailyStepGoal(Number(value) || 0) })
+            }
           />
         </Card>
         <Card>

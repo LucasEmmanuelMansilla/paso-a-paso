@@ -1,9 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Muted, PrimaryButton } from '../../components/ui';
-import { isAppsConfigured } from '../../domain/setupGate';
-import { nativeAppBlock } from '../../infrastructure/native/modules';
-import { enableSystem } from '../../application/runtime';
+import { isAppsConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { t } from '../../i18n';
 import { useAppsStore } from '../../stores/appsStore';
 import { useOnboardingStore } from '../../stores/onboardingStore';
@@ -14,16 +12,16 @@ import { SetupFrame } from './SetupFrame';
 export function SetupAppsScreen() {
   const apps = useAppsStore(s => s.apps);
   const confirmApps = useOnboardingStore(s => s.confirmApps);
-  const unconfirmSchedule = useOnboardingStore(s => s.unconfirmSchedule);
+  const unconfirmWelcome = useOnboardingStore(s => s.unconfirmWelcome);
   const canContinue = isAppsConfigured(apps);
   const selected = apps.filter(app => app.enabled).length;
 
   return (
     <SetupFrame
-      step={2}
+      step={SETUP_STEP_INDEX.apps}
       title={t('setup.appsTitle')}
       body={t('setup.appsBody')}
-      onBack={unconfirmSchedule}
+      onBack={unconfirmWelcome}
       footer={
         <>
           <Muted>
@@ -34,12 +32,7 @@ export function SetupAppsScreen() {
           <PrimaryButton
             label={t('setup.appsContinue')}
             disabled={!canContinue}
-            onPress={() => {
-              confirmApps();
-              if (!nativeAppBlock) {
-                enableSystem(true).catch(() => undefined);
-              }
-            }}
+            onPress={confirmApps}
           />
         </>
       }>

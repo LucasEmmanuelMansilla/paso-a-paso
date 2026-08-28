@@ -75,10 +75,17 @@ UI (screens, components)
 
 Los tests de Jest cubren la lógica de negocio sin dispositivo.
 
-## Conversión por defecto
+## Política de privacidad (web)
+
+El HTML público para Google Play está en [`web/index.html`](web/index.html). Es un sitio estático (sin build, sin cookies). Sube la carpeta `web/` a GitHub Pages, Cloudflare Pages o Netlify y pega la URL HTTPS en Play Console.
+
+
+
+El usuario elige cuántos pasos valen 1 minuto y su objetivo diario durante el onboarding. También se pueden cambiar después en Ajustes.
+
+Valores iniciales si aún no ha elegido:
 
 - 100 pasos = 1 min
 - 100 metros = 1 min (1 km = 10 min)
+- Objetivo diario: 6.000 pasos
 - Modo `best_of`: no se suman pasos y distancia del mismo tramo
-
-Los valores se cambian en Ajustes.

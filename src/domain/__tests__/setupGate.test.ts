@@ -1,9 +1,11 @@
 import { DEFAULT_SCHEDULE, defaultWeekSchedule } from '../defaults';
 import type { BlockedApp } from '../models';
+import { clampDailyStepGoal, clampStepsPerCreditMinute } from '../defaults';
 import {
   EMPTY_ONBOARDING,
   EMPTY_PERMISSIONS,
   areRequiredPermissionsGranted,
+  areRuntimePermissionsGranted,
   hydrateOnboarding,
   isAppsConfigured,
   isScheduleConfigured,
@@ -29,12 +31,37 @@ const granted = {
   motion: true,
 };
 
+const runtimeOnly = {
+  ...EMPTY_PERMISSIONS,
+  overlay: true,
+  usageStats: true,
+  activityRecognition: true,
+  motion: true,
+};
+
 const configuredSchedule = { ...DEFAULT_SCHEDULE, enabled: true };
 
 const confirmed = {
+  welcomeConfirmed: true,
   scheduleConfirmed: true,
   appsConfirmed: true,
+  conversionConfirmed: true,
+  runtimePermissionsConfirmed: true,
   permissionsConfirmed: true,
+};
+
+const afterConfig = {
+  welcomeConfirmed: true,
+  scheduleConfirmed: true,
+  appsConfirmed: true,
+  conversionConfirmed: true,
+  runtimePermissionsConfirmed: false,
+  permissionsConfirmed: false,
+};
+
+const beforeConversion = {
+  ...afterConfig,
+  conversionConfirmed: false,
 };
 
 describe('setupGate', () => {
@@ -56,9 +83,10 @@ describe('setupGate', () => {
     expect(isAppsConfigured([sampleApp])).toBe(true);
   });
 
-  it('lista los permisos obligatorios', () => {
+  it('separa permisos de runtime y accesibilidad', () => {
     expect(permissionChecklist(EMPTY_PERMISSIONS).accessibility).toBe(false);
-    expect(permissionChecklist(granted).motion).toBe(true);
+    expect(areRuntimePermissionsGranted(runtimeOnly, true)).toBe(true);
+    expect(areRequiredPermissionsGranted(runtimeOnly, true)).toBe(false);
     expect(areRequiredPermissionsGranted(granted, true)).toBe(true);
     expect(areRequiredPermissionsGranted(EMPTY_PERMISSIONS, true)).toBe(false);
     expect(areRequiredPermissionsGranted(null, false)).toBe(true);
@@ -70,12 +98,14 @@ describe('setupGate', () => {
       { ...DEFAULT_SCHEDULE, enabled: true },
       [sampleApp],
     );
+    expect(hydrated.welcomeConfirmed).toBe(true);
     expect(hydrated.scheduleConfirmed).toBe(true);
     expect(hydrated.appsConfirmed).toBe(true);
+    expect(hydrated.conversionConfirmed).toBe(false);
     expect(hydrated.permissionsConfirmed).toBe(false);
   });
 
-  it('bloquea la app hasta completar horario, apps y permisos', () => {
+  it('pide primero el propósito y las apps, y deja accesibilidad para el final', () => {
     expect(
       nextSetupStep({
         schedule: DEFAULT_SCHEDULE,
@@ -85,13 +115,13 @@ describe('setupGate', () => {
         nativeAvailable: true,
         permissionsKnown: false,
       }),
-    ).toBe('schedule');
+    ).toBe('welcome');
 
     expect(
       nextSetupStep({
-        schedule: configuredSchedule,
+        schedule: DEFAULT_SCHEDULE,
         apps: [],
-        onboarding: { ...confirmed, appsConfirmed: false, permissionsConfirmed: false },
+        onboarding: { ...EMPTY_ONBOARDING, welcomeConfirmed: true },
         permissions: null,
         nativeAvailable: true,
         permissionsKnown: true,
@@ -100,9 +130,42 @@ describe('setupGate', () => {
 
     expect(
       nextSetupStep({
+        schedule: DEFAULT_SCHEDULE,
+        apps: [sampleApp],
+        onboarding: { ...afterConfig, scheduleConfirmed: false, runtimePermissionsConfirmed: false },
+        permissions: null,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBe('schedule');
+
+    expect(
+      nextSetupStep({
         schedule: configuredSchedule,
         apps: [sampleApp],
-        onboarding: { ...confirmed, permissionsConfirmed: false },
+        onboarding: beforeConversion,
+        permissions: EMPTY_PERMISSIONS,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBe('conversion');
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
+        onboarding: beforeConversion,
+        permissions: null,
+        nativeAvailable: false,
+        permissionsKnown: true,
+      }),
+    ).toBe('conversion');
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
+        onboarding: afterConfig,
         permissions: EMPTY_PERMISSIONS,
         nativeAvailable: true,
         permissionsKnown: true,
@@ -113,8 +176,8 @@ describe('setupGate', () => {
       nextSetupStep({
         schedule: configuredSchedule,
         apps: [sampleApp],
-        onboarding: { ...confirmed, permissionsConfirmed: false },
-        permissions: granted,
+        onboarding: afterConfig,
+        permissions: runtimeOnly,
         nativeAvailable: true,
         permissionsKnown: true,
       }),
@@ -124,7 +187,29 @@ describe('setupGate', () => {
       nextSetupStep({
         schedule: configuredSchedule,
         apps: [sampleApp],
-        onboarding: { ...confirmed, permissionsConfirmed: false },
+        onboarding: { ...afterConfig, runtimePermissionsConfirmed: true },
+        permissions: runtimeOnly,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBe('accessibility');
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
+        onboarding: { ...afterConfig, runtimePermissionsConfirmed: true },
+        permissions: granted,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBe('accessibility');
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
+        onboarding: afterConfig,
         permissions: null,
         nativeAvailable: true,
         permissionsKnown: false,
@@ -163,5 +248,35 @@ describe('setupGate', () => {
         permissionsKnown: true,
       }),
     ).toBeNull();
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
+        onboarding: afterConfig,
+        permissions: null,
+        nativeAvailable: false,
+        permissionsKnown: true,
+      }),
+    ).toBeNull();
+  });
+
+  it('no pide de nuevo la conversión a quien ya pasó permisos', () => {
+    const hydrated = hydrateOnboarding(
+      { ...EMPTY_ONBOARDING, runtimePermissionsConfirmed: true },
+      configuredSchedule,
+      [sampleApp],
+    );
+    expect(hydrated.conversionConfirmed).toBe(true);
+    expect(hydrated.runtimePermissionsConfirmed).toBe(true);
+  });
+
+  it('deja que el usuario fije los pasos por minuto y el objetivo diario', () => {
+    expect(clampStepsPerCreditMinute(150)).toBe(150);
+    expect(clampStepsPerCreditMinute(0)).toBe(1);
+    expect(clampStepsPerCreditMinute(Number.NaN)).toBe(1);
+    expect(clampDailyStepGoal(8000)).toBe(8000);
+    expect(clampDailyStepGoal(10)).toBe(500);
+    expect(clampDailyStepGoal(200_000)).toBe(80_000);
   });
 });

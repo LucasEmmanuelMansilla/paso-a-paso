@@ -8,17 +8,41 @@ export type SetupPermissionStatus = {
   motion?: boolean;
 };
 
-export type SetupStep = 'schedule' | 'apps' | 'permissions' | 'loading';
+export type SetupStep =
+  | 'welcome'
+  | 'apps'
+  | 'schedule'
+  | 'conversion'
+  | 'permissions'
+  | 'accessibility'
+  | 'loading';
 
 export type OnboardingProgress = {
+  welcomeConfirmed: boolean;
   scheduleConfirmed: boolean;
   appsConfirmed: boolean;
+  conversionConfirmed: boolean;
+  runtimePermissionsConfirmed: boolean;
   permissionsConfirmed: boolean;
 };
 
+export const SETUP_STEP_INDEX = {
+  welcome: 1,
+  apps: 2,
+  schedule: 3,
+  conversion: 4,
+  permissions: 5,
+  accessibility: 6,
+} as const;
+
+export const SETUP_STEP_TOTAL = 6;
+
 export const EMPTY_ONBOARDING: OnboardingProgress = {
+  welcomeConfirmed: false,
   scheduleConfirmed: false,
   appsConfirmed: false,
+  conversionConfirmed: false,
+  runtimePermissionsConfirmed: false,
   permissionsConfirmed: false,
 };
 
@@ -52,6 +76,20 @@ export function permissionChecklist(status: SetupPermissionStatus | null): {
   };
 }
 
+export function areRuntimePermissionsGranted(
+  status: SetupPermissionStatus | null,
+  nativeAvailable: boolean,
+): boolean {
+  if (!nativeAvailable) {
+    return true;
+  }
+  if (!status) {
+    return false;
+  }
+  const checklist = permissionChecklist(status);
+  return checklist.overlay && checklist.usageStats && checklist.motion;
+}
+
 export function areRequiredPermissionsGranted(
   status: SetupPermissionStatus | null,
   nativeAvailable: boolean,
@@ -64,10 +102,7 @@ export function areRequiredPermissionsGranted(
   }
   const checklist = permissionChecklist(status);
   return (
-    checklist.accessibility &&
-    checklist.overlay &&
-    checklist.usageStats &&
-    checklist.motion
+    areRuntimePermissionsGranted(status, nativeAvailable) && checklist.accessibility
   );
 }
 
@@ -77,9 +112,24 @@ export function hydrateOnboarding(
   apps: BlockedApp[],
 ): OnboardingProgress {
   const base = saved ?? EMPTY_ONBOARDING;
+  const alreadyStarted =
+    Boolean(base.welcomeConfirmed) ||
+    Boolean(base.appsConfirmed) ||
+    Boolean(base.scheduleConfirmed) ||
+    Boolean(base.conversionConfirmed) ||
+    Boolean(base.permissionsConfirmed) ||
+    isAppsConfigured(apps) ||
+    isScheduleConfigured(schedule);
   return {
-    scheduleConfirmed: base.scheduleConfirmed || isScheduleConfigured(schedule),
-    appsConfirmed: base.appsConfirmed || isAppsConfigured(apps),
+    welcomeConfirmed: alreadyStarted,
+    scheduleConfirmed: Boolean(base.scheduleConfirmed) || isScheduleConfigured(schedule),
+    appsConfirmed: Boolean(base.appsConfirmed) || isAppsConfigured(apps),
+    conversionConfirmed:
+      Boolean(base.conversionConfirmed) ||
+      Boolean(base.runtimePermissionsConfirmed) ||
+      Boolean(base.permissionsConfirmed),
+    runtimePermissionsConfirmed:
+      Boolean(base.runtimePermissionsConfirmed) || Boolean(base.permissionsConfirmed),
     permissionsConfirmed: Boolean(base.permissionsConfirmed),
   };
 }
@@ -92,9 +142,8 @@ export function nextSetupStep(params: {
   nativeAvailable: boolean;
   permissionsKnown: boolean;
 }): SetupStep | null {
-  const hasDays = params.schedule.days.some(day => day.enabled);
-  if (!params.onboarding.scheduleConfirmed || !hasDays) {
-    return 'schedule';
+  if (!params.onboarding.welcomeConfirmed) {
+    return 'welcome';
   }
 
   const appsReady = params.onboarding.appsConfirmed && isAppsConfigured(params.apps);
@@ -102,16 +151,35 @@ export function nextSetupStep(params: {
     return 'apps';
   }
 
-  if (params.nativeAvailable && !params.permissionsKnown) {
+  const hasDays = params.schedule.days.some(day => day.enabled);
+  if (!params.onboarding.scheduleConfirmed || !hasDays) {
+    return 'schedule';
+  }
+
+  if (!params.onboarding.conversionConfirmed) {
+    return 'conversion';
+  }
+
+  if (!params.nativeAvailable) {
+    return null;
+  }
+
+  if (!params.permissionsKnown) {
     return params.onboarding.permissionsConfirmed ? null : 'loading';
   }
 
-  if (!areRequiredPermissionsGranted(params.permissions, params.nativeAvailable)) {
+  if (
+    !areRuntimePermissionsGranted(params.permissions, true) ||
+    !params.onboarding.runtimePermissionsConfirmed
+  ) {
     return 'permissions';
   }
 
-  if (params.nativeAvailable && !params.onboarding.permissionsConfirmed) {
-    return 'permissions';
+  if (
+    !permissionChecklist(params.permissions).accessibility ||
+    !params.onboarding.permissionsConfirmed
+  ) {
+    return 'accessibility';
   }
 
   return null;

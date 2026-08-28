@@ -8,6 +8,29 @@ import type {
 
 export const MINUTE_MS = 60_000;
 
+export const MIN_STEPS_PER_CREDIT_MINUTE = 1;
+export const MIN_DAILY_STEP_GOAL = 500;
+export const MAX_DAILY_STEP_GOAL = 80_000;
+
+export const STEP_MINUTE_PRESETS = [50, 100, 150, 200, 300] as const;
+export const DAILY_GOAL_PRESETS = [4000, 6000, 8000, 10_000] as const;
+
+export function clampStepsPerCreditMinute(value: number): number {
+  const parsed = Math.floor(value);
+  if (!Number.isFinite(parsed) || parsed < MIN_STEPS_PER_CREDIT_MINUTE) {
+    return MIN_STEPS_PER_CREDIT_MINUTE;
+  }
+  return parsed;
+}
+
+export function clampDailyStepGoal(value: number): number {
+  const parsed = Math.floor(value);
+  if (!Number.isFinite(parsed)) {
+    return 6000;
+  }
+  return Math.min(MAX_DAILY_STEP_GOAL, Math.max(MIN_DAILY_STEP_GOAL, parsed));
+}
+
 export const DEFAULT_SETTINGS: UserSettings = {
   dailyStepGoal: 6000,
   conversion: {

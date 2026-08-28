@@ -5,6 +5,41 @@ import { GhostButton, Muted, PrimaryButton, Title } from './ui';
 import { t } from '../i18n';
 import { colors, radius, spacing, type } from '../theme';
 
+export function AccessibilityDisclosureCopy() {
+  return (
+    <>
+      <Muted>{t('disclosure.a11yIntro')}</Muted>
+      <Text style={styles.heading}>{t('disclosure.a11yDataTitle')}</Text>
+      <Muted>{t('disclosure.a11yData')}</Muted>
+      <Text style={styles.heading}>{t('disclosure.a11yUseTitle')}</Text>
+      <Muted>{t('disclosure.a11yUse')}</Muted>
+      <Text style={styles.heading}>{t('disclosure.a11yNotTitle')}</Text>
+      <Muted>{t('disclosure.a11yNot')}</Muted>
+      <Text style={styles.heading}>{t('disclosure.a11yShareTitle')}</Text>
+      <Muted>{t('disclosure.a11yShare')}</Muted>
+    </>
+  );
+}
+
+export function AccessibilityConsentRow({
+  checked,
+  onToggle,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onToggle}
+      style={styles.checkRow}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}>
+      <View style={[styles.box, checked ? styles.boxOn : null]} />
+      <Muted style={styles.checkLabel}>{t('disclosure.a11yCheck')}</Muted>
+    </Pressable>
+  );
+}
+
 export function AccessibilityDisclosureModal({
   visible,
   onAccept,
@@ -35,24 +70,9 @@ export function AccessibilityDisclosureModal({
           style={styles.scroll}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator>
-          <Muted>{t('disclosure.a11yIntro')}</Muted>
-          <Text style={styles.heading}>{t('disclosure.a11yDataTitle')}</Text>
-          <Muted>{t('disclosure.a11yData')}</Muted>
-          <Text style={styles.heading}>{t('disclosure.a11yUseTitle')}</Text>
-          <Muted>{t('disclosure.a11yUse')}</Muted>
-          <Text style={styles.heading}>{t('disclosure.a11yNotTitle')}</Text>
-          <Muted>{t('disclosure.a11yNot')}</Muted>
-          <Text style={styles.heading}>{t('disclosure.a11yShareTitle')}</Text>
-          <Muted>{t('disclosure.a11yShare')}</Muted>
+          <AccessibilityDisclosureCopy />
         </ScrollView>
-        <Pressable
-          onPress={() => setChecked(value => !value)}
-          style={styles.checkRow}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked }}>
-          <View style={[styles.box, checked ? styles.boxOn : null]} />
-          <Muted style={styles.checkLabel}>{t('disclosure.a11yCheck')}</Muted>
-        </Pressable>
+        <AccessibilityConsentRow checked={checked} onToggle={() => setChecked(value => !value)} />
         <PrimaryButton
           label={t('disclosure.a11yAccept')}
           disabled={!checked}

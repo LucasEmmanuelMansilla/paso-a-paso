@@ -11,9 +11,13 @@ import { ScheduleScreen } from '../screens/ScheduleScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
+import { SetupAccessibilityScreen } from '../screens/setup/SetupAccessibilityScreen';
+import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
 import { SetupPermissionsScreen } from '../screens/setup/SetupPermissionsScreen';
 import { SetupScheduleScreen } from '../screens/setup/SetupScheduleScreen';
+import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
 import { Muted, Screen } from '../components/ui';
+import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
 import { colors } from '../theme';
 import { t } from '../i18n';
@@ -89,17 +93,30 @@ function SetupLoadingScreen() {
   );
 }
 
-function SetupFlow({ step }: { step: 'schedule' | 'apps' | 'permissions' | 'loading' }) {
+function SetupFlow({
+  step,
+}: {
+  step: SetupStep;
+}) {
   if (step === 'apps') {
     return <SetupAppsScreen />;
+  }
+  if (step === 'schedule') {
+    return <SetupScheduleScreen />;
+  }
+  if (step === 'conversion') {
+    return <SetupConversionScreen />;
   }
   if (step === 'permissions') {
     return <SetupPermissionsScreen />;
   }
+  if (step === 'accessibility') {
+    return <SetupAccessibilityScreen />;
+  }
   if (step === 'loading') {
     return <SetupLoadingScreen />;
   }
-  return <SetupScheduleScreen />;
+  return <SetupWelcomeScreen />;
 }
 
 export function RootNavigator() {
@@ -129,7 +146,7 @@ export function RootNavigator() {
           />
         </Stack.Navigator>
       ) : (
-        <SetupFlow step={gate.step ?? 'schedule'} />
+        <SetupFlow step={gate.step ?? 'welcome'} />
       )}
     </NavigationContainer>
   );

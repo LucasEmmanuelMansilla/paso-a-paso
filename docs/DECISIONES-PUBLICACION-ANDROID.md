@@ -234,25 +234,36 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 
 ### 4.12. Disclosures in-app
 
-Play exige un disclosure de Accessibility **separado**. Se implementó un modal a pantalla completa con:
+Play exige un disclosure de Accessibility **separado** de cualquier otro dato sensible, en el uso normal de la app, con consentimiento afirmativo, **antes** de abrir Ajustes.
 
-- qué dato se usa (package name);
-- para qué;
-- qué no se hace;
-- que no se comparte;
-- casilla de aceptación;
-- botón explícito “Entiendo y quiero continuar”;
-- “Ahora no” si el usuario no consiente.
+No basta un modal en una pantalla que también pide overlay, uso y movimiento. El onboarding dedica el **paso 6 entero** a esa explicación (texto completo, casilla, “Entiendo y quiero continuar”). “Ahora no” vuelve al paso 5; el usuario puede reabrir el disclosure. Eso cubre el vídeo de Play del flujo de rechazo.
 
-Solo **después** de aceptar se abre `ACTION_ACCESSIBILITY_SETTINGS`.
+En Ajustes, si el permiso se revocó, se reutiliza el mismo texto en un modal a pantalla completa.
 
-Overlay, Usage y movimiento se explican en la tarjeta del permiso y, en setup, con un `Alert` propio **antes** de ir a Ajustes. No van en el mismo modal que Accessibility.
-
-El aviso combinado de `enableSystem()` ya **no** mete Accessibility junto a overlay/uso. Mezclarlos violaría la norma de “no incluir este disclosure con otros de datos sensibles”.
+Overlay, Usage y movimiento se piden en el paso 5, cada uno con un `Alert` **antes** del diálogo del sistema. No se dispara `ACTIVITY_RECOGNITION` al entrar en la pantalla.
 
 ### 4.13. Política de privacidad in-app
 
 Play pide política de privacidad en la ficha **y** texto o enlace dentro de la app. Se añadió `PrivacyScreen` con el mismo contenido que debe publicarse en una URL HTTPS.
+
+### 4.14. Orden del onboarding
+
+El flujo anterior (horario → apps → todos los permisos juntos) no era el más defendible:
+
+- Play pide pedir permisos **en contexto**. Sin lista de apps, Accessibility parece vigilancia genérica.
+- El disclosure de Accessibility **no puede ir mezclado** con otros de datos sensibles.
+- Los diálogos runtime no deben saltar solos al abrir una pantalla.
+
+Orden actual:
+
+1. **Propósito** — qué hace la app y que los datos se quedan en el teléfono.
+2. **Apps** — el usuario fija el alcance de lo que se observará.
+3. **Horario** — cuándo se aplica el bloqueo a esa lista.
+4. **Pasos** — el usuario decide cuántos pasos valen 1 minuto y cuál es su objetivo diario. No hay un umbral impuesto.
+5. **Permisos de runtime** — movimiento, superposición, acceso de uso, con explicación previa.
+6. **Accessibility** — pantalla exclusiva, consentimiento, luego Ajustes.
+
+Pedir el horario antes que las apps no viola una cláusula concreta, pero debilita el relato de “solo miramos lo que tú elegiste”. Por eso se invirtió.
 
 ---
 
@@ -264,7 +275,7 @@ El código no puede enviar el formulario. Al crear la ficha, usar **exactamente*
 
 - ¿Por qué usáis el API? **App functionality**.
 - ¿Recogéis o compartís datos personales con Accessibility? **No** (solo se usa el package name en el dispositivo para aplicar la lista del usuario; no se envía).
-- Vídeo obligatorio: abrir la app → onboarding de permisos → modal de Accessibility completo (hacer scroll lento) → marcar la casilla → Continuar → activar el servicio en Ajustes → volver → elegir Instagram (o similar) → activar bloqueo → abrir esa app → HOME + candado de Paso a Paso. Incluir el flujo de “Ahora no” (cerrar el modal sin conceder).
+- Vídeo obligatorio: abrir la app → pantalla de propósito → elegir apps → horario → **elegir cuántos pasos valen un minuto y el objetivo diario** → permisos de runtime (cada `Alert`) → **pantalla completa de Accessibility** (scroll lento de todo el texto) → casilla → Entiendo y continuar → activar el servicio en Ajustes → volver → Empezar a usar. Incluir “Ahora no” en Accessibility (vuelve al paso 5) y reabrir el disclosure.
 
 Texto corto para “feature que requiere Accessibility”:
 
@@ -294,10 +305,12 @@ No hay cuenta, no hay publicidad, no hay analítica de terceros.
 
 ### 5.5. Política de privacidad (URL)
 
-Publicar el contenido de la pantalla `Privacidad` en una URL HTTPS estable. Pegar esa URL en:
+El HTML público está en `web/index.html` (sitio estático, sin cookies ni analítica). Súbelo a cualquier hosting HTTPS (GitHub Pages, Cloudflare Pages, Netlify, etc.) y pega esa URL en:
 
 - Play Console → Política de privacidad;
 - Data safety.
+
+El texto coincide con la pantalla `Privacidad` de la app.
 
 ### 5.6. Ficha de Play Store (borrador de descripción)
 
@@ -311,16 +324,19 @@ Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honest
 
 ## 6. Flujo de extremo a extremo que debe poder demostrarse
 
-1. Instalación.
-2. Horario → apps elegidas por el usuario → permisos con explicación.
-3. Modal de Accessibility, consentimiento, activación en el sistema.
-4. Overlay, Usage Stats y actividad física, cada uno con su texto.
-5. Sistema activo.
-6. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
-7. Caminar → los pasos del candado se actualizan.
-8. Gastar créditos → sesión por esa app → la app se puede usar.
-9. Al expirar, vuelve a bloquearse.
-10. Ningún contenido de Instagram/YouTube/etc. es leído, guardado ni enviado.
+1. Instalación y apertura.
+2. Propósito de la app.
+3. El usuario elige las apps a limitar.
+4. El usuario elige el horario.
+5. El usuario elige cuántos pasos valen 1 minuto y su objetivo diario.
+6. Actividad física, superposición y acceso de uso, cada uno con su texto y consentimiento.
+7. Pantalla exclusiva de Accessibility, consentimiento, activación en el sistema. Si rechaza, no entra a la app y puede repetir el disclosure.
+8. Sistema activo.
+9. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
+10. Caminar → los pasos del candado se actualizan.
+11. Gastar créditos → sesión por esa app → la app se puede usar.
+12. Al expirar, vuelve a bloquearse.
+13. Ningún contenido de Instagram/YouTube/etc. es leído, guardado ni enviado.
 
 Si este vídeo y las declaraciones coinciden con el código, la revisión tiene una base sólida. Si se cambia el uso de Accessibility, hay que volver a enviar el formulario.
 
@@ -330,5 +346,5 @@ Si este vídeo y las declaraciones coinciden con el código, la revisión tiene 
 
 - Google puede seguir rechazando Accessibility en apps de bloqueo; la mitigación es honestidad (`isAccessibilityTool=false`), mínimo privilegio y vídeo claro. No hay alternativa pública equivalente.
 - Algunos OEM matan el FGS de salud o retrasan Usage Stats. El fallback lento y `START_STICKY` reducen el problema; no lo eliminan.
-- Falta alojar la política de privacidad y completar Play Console: eso no se puede hacer desde el repositorio.
+- El HTML de la política está en `web/`; falta publicarlo en una URL HTTPS y completar Play Console.
 - Hay que firmar el AAB de release con un keystore propio (el `build.gradle` de release sigue usando el debug keystore).

@@ -7,22 +7,47 @@ export const es = {
     step: 'Paso {current} de {total}',
     back: 'Atrás',
     loading: 'Comprobando permisos…',
+    welcomeTitle: 'Cómo funciona Paso a Paso',
+    welcomeBody:
+      'Tú eliges qué apps limitar, cuándo y cuántos pasos hacen falta para ganar un minuto. Los permisos sensibles se piden más adelante, uno a uno y con una explicación.',
+    welcomeApps: '1. Eliges las apps. Solo esas entran en la lista de bloqueo.',
+    welcomeSchedule: '2. Eliges el horario. Fuera de ese horario no se bloquea.',
+    welcomeConversion: '3. Eliges cuántos pasos valen un minuto y tu objetivo diario.',
+    welcomePerms:
+      '4. Concedes permisos. Accesibilidad va en una pantalla aparte, como pide Google Play.',
+    welcomePrivacy:
+      'Tus pasos, créditos y lista de apps se quedan en el teléfono. No se envían a un servidor.',
+    welcomeContinue: 'Elegir las apps',
     scheduleTitle: 'Elige tu horario de bloqueo',
     scheduleBody:
-      'Antes de usar Paso a Paso tienes que decidir cuándo se bloquean las apps. Activa el bloqueo automático y deja al menos un día encendido.',
+      'Ahora que ya elegiste las apps, decide cuándo se bloquean. Activa el bloqueo automático y deja al menos un día encendido.',
     scheduleContinue: 'Continuar',
     scheduleNeedDay: 'Activa al menos un día para continuar.',
+    conversionTitle: 'Tú decides cuántos pasos',
+    conversionBody:
+      'No hay un número impuesto. Elige cuántos pasos valen 1 minuto de desbloqueo y cuál es tu objetivo diario. Luego lo puedes cambiar en Ajustes.',
+    conversionStepsLabel: 'Pasos para 1 minuto de desbloqueo',
+    conversionGoalLabel: 'Objetivo diario de pasos',
+    conversionCustom: 'O escribe el número exacto',
+    conversionPreview:
+      'Con tu objetivo de {goal} pasos ganarías unos {minutes} minutos al día.',
+    conversionNeedValue: 'Indica al menos 1 paso por minuto y un objetivo diario.',
+    conversionContinue: 'Continuar',
     appsTitle: 'Elige las apps a bloquear',
     appsBody:
-      'Selecciona al menos una aplicación. Sin apps controladas no puedes usar el resto de la app.',
+      'Selecciona al menos una aplicación. Paso a Paso solo observará y limitará las que tú marques aquí. Sin esa lista no se pide ningún permiso de seguimiento.',
     appsContinue: 'Continuar',
     appsNeedOne: 'Selecciona al menos una app para continuar.',
     appsSelected: '{count} seleccionadas',
-    permsTitle: 'Concede los permisos',
+    permsTitle: 'Permisos para bloquear y contar pasos',
     permsBody:
-      'Paso a Paso necesita accesibilidad, superposición, acceso de uso y actividad física. Cada permiso se explica antes de abrirlo. El de accesibilidad tiene una pantalla propia, porque Google Play lo exige por separado.',
-    permsContinue: 'Empezar a usar Paso a Paso',
-    permsNeedAll: 'Concede todos los permisos para continuar.',
+      'Estos permisos aplican lo que acabas de configurar: el candado sobre las apps elegidas y el conteo de pasos. El servicio de accesibilidad se pide en el siguiente paso, en una pantalla solo para eso.',
+    permsContinue: 'Continuar',
+    permsNeedRuntime: 'Concede actividad física, superposición y acceso de uso para continuar.',
+    a11yBody:
+      'Esta explicación es solo del servicio de accesibilidad. No se mezcla con otros permisos. Léela entera, marca que la aceptas y entonces se abrirán los ajustes del sistema.',
+    a11yNeedGrant: 'Activa el servicio de Paso a Paso en Ajustes y vuelve aquí.',
+    a11yContinue: 'Empezar a usar Paso a Paso',
     grant: 'Conceder',
     openSettings: 'Abrir ajustes',
     granted: 'Listo',
@@ -195,6 +220,7 @@ export const es = {
       'El acceso de uso es un respaldo para saber qué aplicación está en primer plano si el servicio de accesibilidad no emite un evento. No se guarda un historial de uso para analítica ni se envía fuera del teléfono.',
     motionBody:
       'La actividad física se usa para contar tus pasos en el dispositivo y convertirlos en créditos de tiempo de desbloqueo. Los datos no salen del teléfono.',
+    motionTitle: 'Actividad física',
     alarmsBody:
       'Las alarmas exactas activan el modo bloqueo a la hora que configuraste, aunque Paso a Paso no esté abierta. Si las deniegas, el horario puede retrasarse unos minutos.',
     a11yCard:

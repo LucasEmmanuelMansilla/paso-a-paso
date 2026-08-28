@@ -4,6 +4,7 @@ describe('i18n', () => {
   it('resuelve claves anidadas en español', () => {
     expect(t('home.startMoving')).toBe('Empezar a moverme');
     expect(t('setup.scheduleTitle')).toBe('Elige tu horario de bloqueo');
+    expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
   });
 
   it('interpola variables', () => {
