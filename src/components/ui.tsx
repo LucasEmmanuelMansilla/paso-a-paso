@@ -335,6 +335,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     paddingVertical: 16,
     alignItems: 'center',
+    paddingHorizontal: spacing.lg,
   },
   primaryButton: {
     backgroundColor: colors.accent,

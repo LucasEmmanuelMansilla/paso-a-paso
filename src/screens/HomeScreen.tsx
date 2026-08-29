@@ -44,18 +44,41 @@ export function HomeScreen() {
   useEffect(() => {
     home.bootstrap().catch(() => undefined);
     reloadPermissions();
-    const id = setInterval(() => {
+
+    let id: ReturnType<typeof setInterval> | null = null;
+    const poll = () => {
       home.refreshActivity().catch(() => undefined);
       setTick(value => value + 1);
-    }, 8000);
+    };
+    const startPolling = () => {
+      if (id != null) {
+        return;
+      }
+      id = setInterval(poll, 8000);
+    };
+    const stopPolling = () => {
+      if (id == null) {
+        return;
+      }
+      clearInterval(id);
+      id = null;
+    };
+
+    if (AppState.currentState === 'active') {
+      startPolling();
+    }
+
     const appState = AppState.addEventListener('change', state => {
       if (state === 'active') {
-        home.refreshActivity().catch(() => undefined);
+        startPolling();
+        poll();
         reloadPermissions();
+        return;
       }
+      stopPolling();
     });
     return () => {
-      clearInterval(id);
+      stopPolling();
       appState.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
