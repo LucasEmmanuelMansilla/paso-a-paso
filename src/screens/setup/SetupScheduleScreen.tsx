@@ -1,5 +1,7 @@
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { KeyboardScrollView } from '../../components/KeyboardScrollView';
+import { ScheduleForm } from '../../components/ScheduleForm';
 import { Muted, PrimaryButton } from '../../components/ui';
 import { isScheduleConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { nativeAppBlock } from '../../infrastructure/native/modules';
@@ -8,7 +10,6 @@ import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useScheduleStore } from '../../stores/scheduleStore';
 import { spacing } from '../../theme';
-import { ScheduleForm } from '../ScheduleScreen';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupScheduleScreen() {
@@ -38,9 +39,9 @@ export function SetupScheduleScreen() {
           />
         </>
       }>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardScrollView contentContainerStyle={styles.content}>
         <ScheduleForm />
-      </ScrollView>
+      </KeyboardScrollView>
     </SetupFrame>
   );
 }

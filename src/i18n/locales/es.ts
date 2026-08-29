@@ -146,6 +146,7 @@ export const es = {
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:00',
+    invalidRange: 'El inicio tiene que ser anterior al fin.',
     weekdays: {
       0: 'Domingo',
       1: 'Lunes',

@@ -7,6 +7,7 @@ describe('i18n', () => {
     expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
     expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
+    expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
   });
 
   it('interpola variables', () => {

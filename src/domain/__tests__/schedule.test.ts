@@ -1,6 +1,11 @@
 import { MutableClock } from '../clock';
 import { DEFAULT_SCHEDULE, defaultWeekSchedule } from '../defaults';
-import { evaluateSchedule, isWithinDayWindow, nextEndWallMs } from '../schedule';
+import {
+  evaluateSchedule,
+  isValidDayWindowRange,
+  isWithinDayWindow,
+  nextEndWallMs,
+} from '../schedule';
 
 function atLocal(
   year: number,
@@ -96,6 +101,23 @@ describe('evaluateSchedule', () => {
     expect(isWithinDayWindow(23 * 60, 22 * 60, 6 * 60)).toBe(true);
     expect(isWithinDayWindow(3 * 60, 22 * 60, 6 * 60)).toBe(true);
     expect(isWithinDayWindow(12 * 60, 22 * 60, 6 * 60)).toBe(false);
+  });
+});
+
+describe('isValidDayWindowRange', () => {
+  it('acepta un día sin hora de fin', () => {
+    expect(isValidDayWindowRange(8 * 60, null)).toBe(true);
+    expect(isValidDayWindowRange(18 * 60, null)).toBe(true);
+  });
+
+  it('acepta un inicio anterior al fin', () => {
+    expect(isValidDayWindowRange(8 * 60, 17 * 60)).toBe(true);
+    expect(isValidDayWindowRange(17 * 60 - 1, 17 * 60)).toBe(true);
+  });
+
+  it('rechaza un inicio igual o posterior al fin', () => {
+    expect(isValidDayWindowRange(17 * 60, 17 * 60)).toBe(false);
+    expect(isValidDayWindowRange(18 * 60, 17 * 60)).toBe(false);
   });
 });
 

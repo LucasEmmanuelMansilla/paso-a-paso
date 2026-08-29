@@ -14,6 +14,13 @@ export type ScheduleDecision = {
     | 'in_window';
 };
 
+export function isValidDayWindowRange(
+  startMinutes: number,
+  endMinutes: number | null,
+): boolean {
+  return endMinutes == null || startMinutes < endMinutes;
+}
+
 export function isWithinDayWindow(
   minutes: number,
   startMinutes: number,
