@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.saludapp.activity.StepCounterService
-import com.saludapp.blocking.PolicyStore
+import com.saludapp.schedule.PasoAlarms
 
 class BootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -14,9 +14,11 @@ class BootReceiver : BroadcastReceiver() {
     ) {
       return
     }
-    val policy = PolicyStore.load(context)
-    if (policy.systemEnabled) {
-      StepCounterService.start(context)
+    try {
+      PasoAlarms.sync(context)
+      StepCounterService.sync(context)
+    } catch (_: Exception) {
+      // Sin permiso de actividad o restricciones del SO: no hay conteo hasta el próximo arranque.
     }
   }
 }

@@ -119,6 +119,18 @@ export type NativeLockPolicy = {
   blockedPackages: string[];
   sessions: Record<string, number>;
   pauseUntilElapsedMs: number;
+  schedule: {
+    enabled: boolean;
+    days: Array<{
+      weekday: Weekday;
+      enabled: boolean;
+      startMinutes: number;
+      endMinutes: number | null;
+    }>;
+    pauseUntilWallMs: number | null;
+    pauseUntilElapsedMs: number;
+    exceptions: Array<{ dateKey: string; disabled: boolean }>;
+  };
   display: {
     stepsToday: number;
     balanceMinutes: number;

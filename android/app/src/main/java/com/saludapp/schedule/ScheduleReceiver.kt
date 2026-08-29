@@ -8,17 +8,29 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.saludapp.R
+import com.saludapp.activity.StepCounterService
 import com.saludapp.blocking.PolicyStore
 
 class ScheduleReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
-    val id = intent.getIntExtra("alarmId", 1)
-    if (id == 2) {
-      notify(context, context.getString(R.string.lock_soon_title), context.getString(R.string.lock_soon_body))
-      return
+    val id = intent.getIntExtra("alarmId", PasoAlarms.START)
+    when (id) {
+      PasoAlarms.WARNING -> {
+        notify(context, context.getString(R.string.lock_soon_title), context.getString(R.string.lock_soon_body))
+      }
+      PasoAlarms.END -> {
+        val active = ScheduleEvaluator.isLockWindowActive(PolicyStore.load(context))
+        PolicyStore.setLockMode(context, active)
+        StepCounterService.sync(context)
+        PasoAlarms.sync(context)
+      }
+      else -> {
+        PolicyStore.setLockMode(context, true)
+        StepCounterService.sync(context)
+        notify(context, context.getString(R.string.lock_now_title), context.getString(R.string.lock_now_body))
+        PasoAlarms.sync(context)
+      }
     }
-    PolicyStore.setLockMode(context, true)
-    notify(context, context.getString(R.string.lock_now_title), context.getString(R.string.lock_now_body))
   }
 
   private fun notify(context: Context, title: String, body: String) {

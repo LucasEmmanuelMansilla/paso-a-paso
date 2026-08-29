@@ -80,14 +80,22 @@ object LockOverlayWindow {
   }
 
   fun dismiss() {
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+      removeCurrentView()
+    } else {
+      main.post { removeCurrentView() }
+    }
+  }
+
+  private fun removeCurrentView() {
     val current = view ?: return
+    view = null
     try {
       val windowManager = current.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
       windowManager.removeView(current)
     } catch (_: Exception) {
       // Ya no estaba en pantalla.
     }
-    view = null
   }
 
   private fun applyProgress(context: Context) {
@@ -164,10 +172,7 @@ object LockOverlayWindow {
       dismiss()
     })
     root.addView(actionButton(context, "Volver al inicio") {
-      val home = Intent(Intent.ACTION_MAIN)
-      home.addCategory(Intent.CATEGORY_HOME)
-      home.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-      context.startActivity(home)
+      AppBlocker.goToDesktop(context)
     })
     return root
   }

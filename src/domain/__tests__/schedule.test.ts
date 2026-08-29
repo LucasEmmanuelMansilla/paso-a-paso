@@ -1,6 +1,6 @@
 import { MutableClock } from '../clock';
 import { DEFAULT_SCHEDULE, defaultWeekSchedule } from '../defaults';
-import { evaluateSchedule, isWithinDayWindow } from '../schedule';
+import { evaluateSchedule, isWithinDayWindow, nextEndWallMs } from '../schedule';
 
 function atLocal(
   year: number,
@@ -96,5 +96,62 @@ describe('evaluateSchedule', () => {
     expect(isWithinDayWindow(23 * 60, 22 * 60, 6 * 60)).toBe(true);
     expect(isWithinDayWindow(3 * 60, 22 * 60, 6 * 60)).toBe(true);
     expect(isWithinDayWindow(12 * 60, 22 * 60, 6 * 60)).toBe(false);
+  });
+});
+
+describe('nextEndWallMs', () => {
+  const weekdaysOn = defaultWeekSchedule().map(day => ({
+    ...day,
+    startMinutes: 8 * 60,
+    endMinutes: 18 * 60,
+  }));
+  const scheduled = {
+    enabled: true,
+    days: weekdaysOn,
+    pauseUntilWallMs: null,
+    exceptions: [],
+  };
+
+  it('devuelve el fin de la ventana actual si estamos dentro', () => {
+    const clock = new MutableClock(atLocal(2026, 8, 24, 10, 0), 0);
+    expect(nextEndWallMs(scheduled, clock)).toBe(atLocal(2026, 8, 24, 18, 0));
+  });
+
+  it('devuelve el fin de la próxima ventana si ya pasó el horario', () => {
+    const clock = new MutableClock(atLocal(2026, 8, 24, 20, 0), 0);
+    expect(nextEndWallMs(scheduled, clock)).toBe(atLocal(2026, 8, 25, 18, 0));
+  });
+
+  it('no programa un fin si el horario está apagado', () => {
+    const clock = new MutableClock(atLocal(2026, 8, 24, 10, 0), 0);
+    expect(nextEndWallMs(DEFAULT_SCHEDULE, clock)).toBeNull();
+  });
+
+  it('cierra a medianoche si el día no tiene hora de fin', () => {
+    const clock = new MutableClock(atLocal(2026, 8, 24, 10, 0), 0);
+    const openEnded = {
+      enabled: true,
+      days: defaultWeekSchedule(),
+      pauseUntilWallMs: null,
+      exceptions: [],
+    };
+    expect(nextEndWallMs(openEnded, clock)).toBe(atLocal(2026, 8, 25, 0, 0));
+  });
+
+  it('cierra a la mañana siguiente en ventanas que cruzan medianoche', () => {
+    const overnight = {
+      enabled: true,
+      days: defaultWeekSchedule().map(day => ({
+        ...day,
+        startMinutes: 22 * 60,
+        endMinutes: 6 * 60,
+      })),
+      pauseUntilWallMs: null,
+      exceptions: [],
+    };
+    const evening = new MutableClock(atLocal(2026, 8, 24, 23, 0), 0);
+    expect(nextEndWallMs(overnight, evening)).toBe(atLocal(2026, 8, 25, 6, 0));
+    const morning = new MutableClock(atLocal(2026, 8, 25, 3, 0), 0);
+    expect(nextEndWallMs(overnight, morning)).toBe(atLocal(2026, 8, 25, 6, 0));
   });
 });

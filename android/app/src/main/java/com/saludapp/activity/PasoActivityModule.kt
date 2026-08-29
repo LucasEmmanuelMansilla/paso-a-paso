@@ -38,9 +38,7 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun stopTracking(promise: Promise) {
-    reactContext.stopService(
-      android.content.Intent(reactContext, StepCounterService::class.java),
-    )
+    StepCounterService.stop(reactContext)
     promise.resolve(true)
   }
 

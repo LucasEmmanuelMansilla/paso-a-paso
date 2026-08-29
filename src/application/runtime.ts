@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { evaluateSchedule, nextStartWallMs } from '../domain/schedule';
+import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
 import { syncActivity } from '../application/syncActivity';
@@ -71,24 +71,16 @@ export async function pushNativePolicy(): Promise<void> {
     clock: appClock,
     rules: settings.conversion,
     pauseUntilElapsedMs: schedule.pauseUntilElapsedMs ?? 0,
+    schedule,
   });
   await syncNativePolicy(policy);
 }
 
 export async function syncAlarms(): Promise<void> {
-  const schedule = useScheduleStore.getState().schedule;
-  if (!nativeSchedule) {
+  if (!nativeSchedule?.resync) {
     return;
   }
-  await nativeSchedule.cancelAll();
-  const nextStart = nextStartWallMs(schedule, appClock);
-  if (nextStart) {
-    await nativeSchedule.scheduleExact(1, nextStart);
-    const warning = nextStart - 15 * 60_000;
-    if (warning > Date.now()) {
-      await nativeSchedule.scheduleExact(2, warning);
-    }
-  }
+  await nativeSchedule.resync();
 }
 
 export async function bootstrap(): Promise<void> {
@@ -101,10 +93,7 @@ export async function bootstrap(): Promise<void> {
   const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
   useSessionStore.getState().setSessions(sessions);
   try {
-    const granted = await nativeActivity?.requestPermissions();
-    if (granted !== false) {
-      await createActivityProvider().startTracking();
-    }
+    await nativeActivity?.requestPermissions();
     await refreshActivity();
   } catch (error) {
     useActivityStore.getState().setStatus({
@@ -116,6 +105,17 @@ export async function bootstrap(): Promise<void> {
 }
 
 export async function startMoving(): Promise<string> {
+  if (!useSettingsStore.getState().settings.systemEnabled) {
+    return t('runtime.needSystem');
+  }
+  const lock = evaluateSchedule({
+    systemEnabled: true,
+    schedule: useScheduleStore.getState().schedule,
+    clock: appClock,
+  });
+  if (!lock.active) {
+    return t('runtime.needSchedule');
+  }
   const granted = await nativeActivity?.requestPermissions();
   if (granted === false) {
     throw new Error(t('runtime.needMotion'));
@@ -159,6 +159,13 @@ export async function enableSystem(enabled: boolean): Promise<void> {
     }
   }
   await pushNativePolicy();
+  if (enabled) {
+    try {
+      await createActivityProvider().startTracking();
+    } catch {
+      // Sin permiso de actividad el bloqueo sigue; el conteo se reanudará al concederlo.
+    }
+  }
   await syncAlarms();
 }
 

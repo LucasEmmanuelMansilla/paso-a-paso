@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Modal,
   Pressable,
   StyleSheet,
   Switch,
@@ -278,6 +279,67 @@ export function Field({
   );
 }
 
+const markTone = {
+  muted: { border: colors.line, bg: colors.cardHigh },
+  accent: { border: colors.accent, bg: colors.accentSoft },
+  warn: { border: colors.warn, bg: '#3A2A14' },
+} as const;
+
+export function AppModal({
+  visible,
+  onClose,
+  eyebrow,
+  chip,
+  chipTone = 'warn',
+  title,
+  body,
+  actionLabel,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  eyebrow?: string;
+  chip?: string;
+  chipTone?: 'muted' | 'accent' | 'warn';
+  title: string;
+  body: string;
+  actionLabel: string;
+}) {
+  const mark = markTone[chipTone];
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onClose}>
+      <View style={styles.modalRoot}>
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+        />
+        <View style={styles.modalDialog} accessibilityViewIsModal>
+          <Card>
+            {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+            <View
+              style={[
+                styles.modalMark,
+                { borderColor: mark.border, backgroundColor: mark.bg },
+              ]}>
+              <Text style={[styles.modalMarkLabel, { color: mark.border }]}>0</Text>
+            </View>
+            {chip ? <Chip label={chip} tone={chipTone} /> : null}
+            <Title>{title}</Title>
+            <Muted>{body}</Muted>
+            <PrimaryButton label={actionLabel} onPress={onClose} />
+          </Card>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -386,5 +448,31 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.45,
+  },
+  modalRoot: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(7, 10, 8, 0.82)',
+  },
+  modalDialog: {
+    zIndex: 1,
+  },
+  modalMark: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 8,
+  },
+  modalMarkLabel: {
+    ...type.subtitle,
+    fontWeight: '800',
   },
 });

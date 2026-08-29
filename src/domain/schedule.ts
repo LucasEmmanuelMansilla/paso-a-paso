@@ -104,3 +104,53 @@ export function nextStartWallMs(schedule: ScheduleConfig, clock: Clock): number 
   }
   return null;
 }
+
+export function nextEndWallMs(schedule: ScheduleConfig, clock: Clock): number | null {
+  if (!schedule.enabled) {
+    return null;
+  }
+  const now = clock.wallMs();
+  const currentEnd = endOfCurrentWindow(schedule, now);
+  if (currentEnd != null && currentEnd > now) {
+    return currentEnd;
+  }
+  const nextStart = nextStartWallMs(schedule, clock);
+  if (nextStart == null) {
+    return null;
+  }
+  const upcomingEnd = endOfCurrentWindow(schedule, nextStart);
+  return upcomingEnd != null && upcomingEnd > now ? upcomingEnd : null;
+}
+
+function endOfCurrentWindow(schedule: ScheduleConfig, atMs: number): number | null {
+  const weekday = weekdayFromWall(atMs);
+  const day = schedule.days.find(item => item.weekday === weekday);
+  if (!day?.enabled) {
+    return null;
+  }
+  const minutes = minutesSinceMidnight(atMs);
+  if (!isWithinDayWindow(minutes, day.startMinutes, day.endMinutes)) {
+    return null;
+  }
+  const midnight = new Date(atMs);
+  midnight.setHours(0, 0, 0, 0);
+  if (day.endMinutes == null || day.startMinutes === day.endMinutes) {
+    const end = new Date(midnight);
+    end.setDate(end.getDate() + 1);
+    return end.getTime();
+  }
+  if (day.startMinutes < day.endMinutes) {
+    const end = new Date(midnight);
+    end.setHours(Math.floor(day.endMinutes / 60), day.endMinutes % 60, 0, 0);
+    return end.getTime();
+  }
+  if (minutes >= day.startMinutes) {
+    const end = new Date(midnight);
+    end.setDate(end.getDate() + 1);
+    end.setHours(Math.floor(day.endMinutes / 60), day.endMinutes % 60, 0, 0);
+    return end.getTime();
+  }
+  const end = new Date(midnight);
+  end.setHours(Math.floor(day.endMinutes / 60), day.endMinutes % 60, 0, 0);
+  return end.getTime();
+}

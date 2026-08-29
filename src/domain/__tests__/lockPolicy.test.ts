@@ -1,5 +1,5 @@
 import { MutableClock } from '../clock';
-import { DEFAULT_SETTINGS, emptyLedger } from '../defaults';
+import { DEFAULT_SCHEDULE, DEFAULT_SETTINGS, emptyLedger } from '../defaults';
 import { buildNativeLockPolicy } from '../lockPolicy';
 import type { BlockedApp } from '../models';
 
@@ -24,6 +24,7 @@ describe('buildNativeLockPolicy', () => {
       stepsToday: 0,
       clock,
       rules: DEFAULT_SETTINGS.conversion,
+      schedule: DEFAULT_SCHEDULE,
     });
     expect(policy.systemEnabled).toBe(true);
     expect(policy.lockModeActive).toBe(true);

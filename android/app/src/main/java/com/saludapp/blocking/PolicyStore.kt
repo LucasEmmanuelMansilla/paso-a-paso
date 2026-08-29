@@ -1,8 +1,24 @@
 package com.saludapp.blocking
 
 import android.content.Context
+import com.saludapp.schedule.ScheduleEvaluator
 import org.json.JSONArray
 import org.json.JSONObject
+
+data class NativeDaySchedule(
+  val weekday: Int,
+  val enabled: Boolean,
+  val startMinutes: Int,
+  val endMinutes: Int?,
+)
+
+data class NativeSchedule(
+  val enabled: Boolean,
+  val days: List<NativeDaySchedule>,
+  val pauseUntilWallMs: Long,
+  val pauseUntilElapsedMs: Long,
+  val disabledDates: Set<String>,
+)
 
 data class NativePolicy(
   val systemEnabled: Boolean,
@@ -11,9 +27,10 @@ data class NativePolicy(
   val sessions: Map<String, Long>,
   val pauseUntilElapsedMs: Long,
   val display: JSONObject,
+  val schedule: NativeSchedule?,
 ) {
   fun shouldBlock(packageName: String, elapsedRealtime: Long): Boolean {
-    if (!systemEnabled || !lockModeActive) {
+    if (!ScheduleEvaluator.isLockWindowActive(this, System.currentTimeMillis(), elapsedRealtime)) {
       return false
     }
     if (pauseUntilElapsedMs > elapsedRealtime) {
@@ -133,9 +150,52 @@ object PolicyStore {
         sessions = sessions,
         pauseUntilElapsedMs = obj.optLong("pauseUntilElapsedMs", 0),
         display = obj.optJSONObject("display") ?: JSONObject(),
+        schedule = parseSchedule(obj.optJSONObject("schedule")),
       )
     } catch (_: Exception) {
-      NativePolicy(false, false, emptySet(), emptyMap(), 0, JSONObject())
+      NativePolicy(false, false, emptySet(), emptyMap(), 0, JSONObject(), null)
     }
+  }
+
+  private fun parseSchedule(obj: JSONObject?): NativeSchedule? {
+    if (obj == null) {
+      return null
+    }
+    val days = mutableListOf<NativeDaySchedule>()
+    val array = obj.optJSONArray("days") ?: JSONArray()
+    for (i in 0 until array.length()) {
+      val day = array.optJSONObject(i) ?: continue
+      val end = if (!day.has("endMinutes") || day.isNull("endMinutes")) {
+        null
+      } else {
+        day.optInt("endMinutes")
+      }
+      days.add(
+        NativeDaySchedule(
+          weekday = day.optInt("weekday"),
+          enabled = day.optBoolean("enabled", false),
+          startMinutes = day.optInt("startMinutes"),
+          endMinutes = end,
+        ),
+      )
+    }
+    val disabledDates = mutableSetOf<String>()
+    val exceptions = obj.optJSONArray("exceptions") ?: JSONArray()
+    for (i in 0 until exceptions.length()) {
+      val item = exceptions.optJSONObject(i) ?: continue
+      if (item.optBoolean("disabled", false)) {
+        val key = item.optString("dateKey")
+        if (key.isNotBlank()) {
+          disabledDates.add(key)
+        }
+      }
+    }
+    return NativeSchedule(
+      enabled = obj.optBoolean("enabled", false),
+      days = days,
+      pauseUntilWallMs = obj.optLong("pauseUntilWallMs", 0),
+      pauseUntilElapsedMs = obj.optLong("pauseUntilElapsedMs", 0),
+      disabledDates = disabledDates,
+    )
   }
 }

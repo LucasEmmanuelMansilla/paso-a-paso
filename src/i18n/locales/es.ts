@@ -127,6 +127,8 @@ export const es = {
     pick: 'Seleccionar aplicaciones',
     noCreditsTitle: 'Sin créditos',
     noCreditsBody: 'Camina un poco más para desbloquear esta app.',
+    noCreditsChip: 'Saldo vacío',
+    noCreditsCta: 'Seguir caminando',
     sessionExtended: 'Se ha sumado tiempo a la sesión que ya estaba activa.',
   },
   picker: {
@@ -200,6 +202,9 @@ export const es = {
       'Necesitamos el permiso de actividad física para contar tus pasos. Actívalo en Ajustes.',
     movingCredited: 'Pasos registrados. Sigue moviéndote para ganar más minutos.',
     movingReady: 'Ya estamos contando tus pasos. Camina un poco y verás los créditos aquí.',
+    needSystem: 'Activa el sistema para contar pasos en segundo plano.',
+    needSchedule:
+      'El conteo en segundo plano solo está activo dentro del horario de bloqueo.',
     permHint: 'Para bloquear las apps hace falta: {list}.',
     permOverlay: 'mostrar sobre otras apps',
     permUsage: 'uso de apps',
@@ -263,7 +268,7 @@ export const es = {
       'SYSTEM_ALERT_WINDOW se usa exclusivamente para mostrar el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay anuncios ni overlays ajenos al bloqueo.',
     healthTitle: 'Actividad física',
     health:
-      'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. Un servicio en primer plano de tipo health mantiene el conteo con una notificación persistente y visible. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
+      'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. Un servicio en primer plano de tipo health mantiene el conteo con una notificación visible mientras el sistema está activo y, si hay horario, solo dentro de esa ventana. Puedes ocultarla o deslizarla; en ese caso el conteo en segundo plano se detiene hasta que vuelvas a iniciar el seguimiento. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
     shareTitle: 'Compartir y vender datos',
     share:
       'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales.',

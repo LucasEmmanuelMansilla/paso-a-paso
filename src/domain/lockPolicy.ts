@@ -8,6 +8,7 @@ import type {
   ConversionRules,
   CreditLedger,
   NativeLockPolicy,
+  ScheduleConfig,
   UnlockSession,
 } from './models';
 
@@ -75,6 +76,7 @@ export function buildNativeLockPolicy(params: {
   clock: Clock;
   rules: ConversionRules;
   pauseUntilElapsedMs?: number;
+  schedule: ScheduleConfig;
 }): NativeLockPolicy {
   const preview = previewNextUnlock({
     apps: params.apps,
@@ -98,6 +100,21 @@ export function buildNativeLockPolicy(params: {
     blockedPackages: enabledByPriority(params.apps).map(app => app.packageName),
     sessions,
     pauseUntilElapsedMs: params.pauseUntilElapsedMs ?? 0,
+    schedule: {
+      enabled: params.schedule.enabled,
+      days: params.schedule.days.map(day => ({
+        weekday: day.weekday,
+        enabled: day.enabled,
+        startMinutes: day.startMinutes,
+        endMinutes: day.endMinutes,
+      })),
+      pauseUntilWallMs: params.schedule.pauseUntilWallMs,
+      pauseUntilElapsedMs: params.schedule.pauseUntilElapsedMs ?? 0,
+      exceptions: params.schedule.exceptions.map(item => ({
+        dateKey: item.dateKey,
+        disabled: item.disabled,
+      })),
+    },
     display: {
       stepsToday: params.stepsToday,
       balanceMinutes: Math.floor(params.ledger.balanceMs / MINUTE_MS),

@@ -133,7 +133,8 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   fun syncPolicy(json: String, promise: Promise) {
     PolicyStore.saveJson(reactContext, json)
     try {
-      com.saludapp.activity.StepCounterService.start(reactContext)
+      com.saludapp.schedule.PasoAlarms.sync(reactContext)
+      com.saludapp.activity.StepCounterService.sync(reactContext)
     } catch (_: Exception) {
       // El servicio de pasos puede fallar sin permiso; el bloqueo sigue por accesibilidad.
     }
@@ -149,11 +150,7 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun goHome(promise: Promise) {
-    AppBlocker.dismissOverlay()
-    val intent = Intent(Intent.ACTION_MAIN)
-    intent.addCategory(Intent.CATEGORY_HOME)
-    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    reactContext.startActivity(intent)
+    AppBlocker.goToDesktop(reactContext)
     reactContext.currentActivity?.finish()
     promise.resolve(true)
   }

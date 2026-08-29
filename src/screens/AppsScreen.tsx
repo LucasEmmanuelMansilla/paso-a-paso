@@ -1,7 +1,8 @@
-import React from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  AppModal,
   Card,
   Chip,
   Field,
@@ -30,6 +31,7 @@ export function AppsScreen() {
   const apps = useAppsStore(s => s.apps);
   const setApps = useAppsStore(s => s.setApps);
   const upsert = useAppsStore(s => s.upsert);
+  const [noCreditsOpen, setNoCreditsOpen] = useState(false);
 
   const move = (id: string, direction: 'up' | 'down') => {
     setApps(movePriority(apps, id, direction));
@@ -48,7 +50,7 @@ export function AppsScreen() {
     useSessionStore.getState().setSessions(result.sessions);
     await pushNativePolicy();
     if (result.grantedMs <= 0) {
-      Alert.alert(t('apps.noCreditsTitle'), t('apps.noCreditsBody'));
+      setNoCreditsOpen(true);
       return;
     }
     await notify(app.displayName, `${t('lock.unlocked')} ${formatMinutes(result.grantedMs)}`);
@@ -56,6 +58,15 @@ export function AppsScreen() {
 
   return (
     <Screen>
+      <AppModal
+        visible={noCreditsOpen}
+        onClose={() => setNoCreditsOpen(false)}
+        eyebrow={t('home.credits')}
+        chip={t('apps.noCreditsChip')}
+        title={t('apps.noCreditsTitle')}
+        body={t('apps.noCreditsBody')}
+        actionLabel={t('apps.noCreditsCta')}
+      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Title>{t('apps.title')}</Title>
         <Muted>{t('apps.subtitle')}</Muted>

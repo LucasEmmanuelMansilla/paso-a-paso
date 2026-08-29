@@ -10,13 +10,23 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import com.saludapp.R
+import java.lang.ref.WeakReference
 
 object AppBlocker {
   private const val CHANNEL = "paso-lock"
+  private const val USER_HOME_GRACE_MS = 1_500L
   private var lastPackage = ""
   private var lastLockAt = 0L
+  private var suppressUntilElapsed = 0L
+  private var accessibilityRef: WeakReference<AccessibilityService>? = null
 
   fun consider(context: Context, packageName: String, accessibility: AccessibilityService? = null) {
+    if (accessibility != null) {
+      accessibilityRef = WeakReference(accessibility)
+    }
+    if (SystemClock.elapsedRealtime() < suppressUntilElapsed) {
+      return
+    }
     if (packageName.isBlank() || shouldIgnore(context, packageName)) {
       return
     }
@@ -50,9 +60,14 @@ object AppBlocker {
     LockOverlayWindow.dismiss()
   }
 
+  fun goToDesktop(context: Context) {
+    suppressUntilElapsed = SystemClock.elapsedRealtime() + USER_HOME_GRACE_MS
+    sendHome(context, accessibilityRef?.get())
+    dismissOverlay()
+  }
+
   private fun sendHome(context: Context, accessibility: AccessibilityService?) {
-    if (accessibility != null) {
-      accessibility.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+    if (accessibility?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME) == true) {
       return
     }
     val home = Intent(Intent.ACTION_MAIN)

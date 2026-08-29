@@ -42,6 +42,7 @@ type NativeMap = {
     scheduleExact: (id: number, triggerAtWallMs: number) => Promise<void>;
     cancel: (id: number) => Promise<void>;
     cancelAll: () => Promise<void>;
+    resync?: () => Promise<void>;
   };
 };
 

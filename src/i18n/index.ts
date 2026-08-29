@@ -3,11 +3,13 @@ import { es, type Messages } from './locales/es';
 export type Locale = 'es';
 export type MessageKey = string;
 
-const catalogs: Record<Locale, Messages> = { es };
-
 let locale: Locale = 'es';
 
 type Primitive = string | number | boolean;
+
+function catalog(): Messages {
+  return es;
+}
 
 function readPath(source: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((node, part) => {
@@ -31,7 +33,7 @@ export function interpolate(
 }
 
 export function t(key: string, vars?: Record<string, Primitive>): string {
-  const value = readPath(catalogs[locale], key);
+  const value = readPath(catalog(), key);
   if (typeof value !== 'string') {
     return interpolate(key, vars);
   }
@@ -39,7 +41,7 @@ export function t(key: string, vars?: Record<string, Primitive>): string {
 }
 
 export function weekdayLabel(weekday: number): string {
-  const labels = catalogs[locale].weekdays;
+  const labels = catalog().weekdays;
   return labels[weekday] ?? String(weekday);
 }
 
