@@ -5,15 +5,18 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 
 /**
- * Fallback de Usage Stats: solo consulta los eventos recientes de
- * ACTIVITY_RESUMED. No persiste historial ni lo envía fuera del dispositivo.
+ * Fallback de Usage Stats: consulta el último ACTIVITY_RESUMED. No persiste
+ * historial ni lo envía fuera del dispositivo. La recencia de 2 s se evitó
+ * a propósito: si la app lleva abierta un rato no hay un resume reciente.
  */
 object ForegroundApp {
+  private const val LOOKBACK_MS = 60 * 60_000L
+
   fun current(context: Context): String? {
     val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
       ?: return null
     val end = System.currentTimeMillis()
-    val start = end - 15_000
+    val start = end - LOOKBACK_MS
     val events = try {
       manager.queryEvents(start, end)
     } catch (_: SecurityException) {
@@ -22,19 +25,12 @@ object ForegroundApp {
       return null
     }
     var last: String? = null
-    var lastStamp = 0L
     val event = UsageEvents.Event()
     while (events.hasNextEvent()) {
       events.getNextEvent(event)
-      val type = event.eventType
-      val isResume = type == UsageEvents.Event.ACTIVITY_RESUMED
-      if (isResume && !event.packageName.isNullOrBlank()) {
+      if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED && !event.packageName.isNullOrBlank()) {
         last = event.packageName
-        lastStamp = event.timeStamp
       }
-    }
-    if (last == null || System.currentTimeMillis() - lastStamp > 2_000) {
-      return null
     }
     return last
   }

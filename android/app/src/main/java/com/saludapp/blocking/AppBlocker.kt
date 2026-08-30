@@ -56,6 +56,16 @@ object AppBlocker {
     }
   }
 
+  /**
+   * Reaplica la política a la app que sigue en primer plano, sin esperar
+   * a un cambio de ventana. Usa el último paquete visto por accesibilidad
+   * o, si aún no hay ninguno, Usage Stats.
+   */
+  fun enforceForeground(context: Context, accessibility: AccessibilityService? = null) {
+    val pkg = ForegroundWatch.lastUserPackage() ?: ForegroundApp.current(context) ?: return
+    consider(context, pkg, accessibility ?: accessibilityRef?.get())
+  }
+
   fun dismissOverlay() {
     LockOverlayWindow.dismiss()
   }

@@ -21,6 +21,30 @@ export function isValidDayWindowRange(
   return endMinutes == null || startMinutes < endMinutes;
 }
 
+export function schedulesEqual(left: ScheduleConfig, right: ScheduleConfig): boolean {
+  return snapshotSchedule(left) === snapshotSchedule(right);
+}
+
+function snapshotSchedule(schedule: ScheduleConfig): string {
+  return JSON.stringify({
+    enabled: schedule.enabled,
+    pauseUntilWallMs: schedule.pauseUntilWallMs,
+    pauseUntilElapsedMs: schedule.pauseUntilElapsedMs ?? null,
+    days: [...schedule.days]
+      .sort((a, b) => a.weekday - b.weekday)
+      .map(day => ({
+        weekday: day.weekday,
+        enabled: day.enabled,
+        startMinutes: day.startMinutes,
+        endMinutes: day.endMinutes,
+      })),
+    exceptions: schedule.exceptions.map(item => ({
+      dateKey: item.dateKey,
+      disabled: item.disabled,
+    })),
+  });
+}
+
 export function isWithinDayWindow(
   minutes: number,
   startMinutes: number,

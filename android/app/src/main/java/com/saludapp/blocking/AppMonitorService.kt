@@ -9,11 +9,7 @@ class AppMonitorService : AccessibilityService() {
   private val handler = Handler(Looper.getMainLooper())
   private val fallbackPoll = object : Runnable {
     override fun run() {
-      if (ForegroundWatch.shouldPollUsageStats()) {
-        ForegroundApp.current(this@AppMonitorService)?.let { pkg ->
-          AppBlocker.consider(this@AppMonitorService, pkg, this@AppMonitorService)
-        }
-      }
+      AppBlocker.enforceForeground(this@AppMonitorService, this@AppMonitorService)
       if (LockOverlayWindow.isShowing()) {
         LockOverlayWindow.updateProgress(this@AppMonitorService)
       }
@@ -37,8 +33,8 @@ class AppMonitorService : AccessibilityService() {
     ) {
       return
     }
-    ForegroundWatch.onAccessibilityDetection()
     val pkg = event.packageName?.toString() ?: return
+    ForegroundWatch.rememberPackage(pkg)
     AppBlocker.consider(this, pkg, this)
   }
 

@@ -1,22 +1,17 @@
 import React from 'react';
 import { TimeField } from './TimeField';
 import { Card, Muted, SwitchRow } from './ui';
-import { pushNativePolicy, syncAlarms } from '../application/runtime';
 import type { DaySchedule, ScheduleConfig } from '../domain/models';
 import { isValidDayWindowRange } from '../domain/schedule';
 import { t, weekdayLabel } from '../i18n';
-import { useScheduleStore } from '../stores/scheduleStore';
 
-export function ScheduleForm() {
-  const schedule = useScheduleStore(s => s.schedule);
-  const setSchedule = useScheduleStore(s => s.setSchedule);
-
-  const commit = (next: ScheduleConfig) => {
-    setSchedule(next);
-    pushNativePolicy().catch(() => undefined);
-    syncAlarms().catch(() => undefined);
-  };
-
+export function ScheduleForm({
+  schedule,
+  onChange,
+}: {
+  schedule: ScheduleConfig;
+  onChange: (next: ScheduleConfig) => void;
+}) {
   return (
     <>
       <Card>
@@ -24,7 +19,7 @@ export function ScheduleForm() {
           title={t('schedule.auto')}
           subtitle={t('schedule.autoHint')}
           value={schedule.enabled}
-          onValueChange={enabled => commit({ ...schedule, enabled })}
+          onValueChange={enabled => onChange({ ...schedule, enabled })}
         />
       </Card>
       {schedule.days
@@ -35,7 +30,7 @@ export function ScheduleForm() {
             key={day.weekday}
             day={day}
             schedule={schedule}
-            onCommit={commit}
+            onChange={onChange}
           />
         ))}
     </>
@@ -45,14 +40,14 @@ export function ScheduleForm() {
 function DayScheduleCard({
   day,
   schedule,
-  onCommit,
+  onChange,
 }: {
   day: DaySchedule;
   schedule: ScheduleConfig;
-  onCommit: (next: ScheduleConfig) => void;
+  onChange: (next: ScheduleConfig) => void;
 }) {
   const updateDay = (patch: Partial<DaySchedule>) =>
-    onCommit({
+    onChange({
       ...schedule,
       days: schedule.days.map(item =>
         item.weekday === day.weekday ? { ...item, ...patch } : item,

@@ -172,6 +172,11 @@ export function SettingsScreen() {
             label={t('settings.openPrivacy')}
             onPress={() => navigation.navigate('Privacy' as never)}
           />
+          <Muted>{t('settings.termsBody')}</Muted>
+          <GhostButton
+            label={t('settings.openTerms')}
+            onPress={() => navigation.navigate('Terms' as never)}
+          />
         </Card>
         <PrimaryButton label={t('settings.emergency')} onPress={emergency} variant="warn" />
       </ScrollView>

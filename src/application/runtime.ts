@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import type { ScheduleConfig } from '../domain/models';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
@@ -81,6 +82,12 @@ export async function syncAlarms(): Promise<void> {
     return;
   }
   await nativeSchedule.resync();
+}
+
+export function applySchedule(schedule: ScheduleConfig): void {
+  useScheduleStore.getState().setSchedule(schedule);
+  pushNativePolicy().catch(() => undefined);
+  syncAlarms().catch(() => undefined);
 }
 
 export async function bootstrap(): Promise<void> {

@@ -1,29 +1,32 @@
 package com.saludapp.blocking
 
-import android.os.SystemClock
-
 /**
  * Coordina las dos fuentes de primer plano.
  *
- * Accessibility es el mecanismo principal (eventos). Usage Stats es solo
- * un fallback de recuperación cuando el servicio no ha recibido eventos
- * recientes, para no duplicar polling ni consumir batería sin necesidad.
+ * Accessibility es el mecanismo principal (eventos). Se recuerda el último
+ * paquete de una app real para reaplicar el candado cuando expire una
+ * sesión o arranque el horario, aunque no haya un cambio de ventana.
+ * Usage Stats es solo un fallback si aún no hubo ningún evento.
  */
 object ForegroundWatch {
   const val FALLBACK_INTERVAL_MS = 5_000L
-  private const val FALLBACK_AFTER_MS = 4_000L
 
   @Volatile
-  private var lastAccessibilityElapsedMs = 0L
+  private var lastUserPackage: String? = null
 
-  fun onAccessibilityDetection() {
-    lastAccessibilityElapsedMs = SystemClock.elapsedRealtime()
+  fun rememberPackage(packageName: String) {
+    if (packageName.isBlank() || isTransientUi(packageName)) {
+      return
+    }
+    lastUserPackage = packageName
   }
 
-  fun shouldPollUsageStats(): Boolean {
-    if (lastAccessibilityElapsedMs == 0L) {
-      return true
-    }
-    return SystemClock.elapsedRealtime() - lastAccessibilityElapsedMs >= FALLBACK_AFTER_MS
+  fun lastUserPackage(): String? = lastUserPackage
+
+  private fun isTransientUi(packageName: String): Boolean {
+    return packageName.startsWith("com.android.systemui") ||
+      packageName.contains("inputmethod") ||
+      packageName == "com.google.android.permissioncontroller" ||
+      packageName == "com.android.permissioncontroller"
   }
 }

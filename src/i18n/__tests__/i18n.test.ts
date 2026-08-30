@@ -8,6 +8,8 @@ describe('i18n', () => {
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
     expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
     expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
+    expect(t('schedule.confirm')).toBe('Confirmar cambios');
+    expect(t('terms.title')).toBe('Términos de uso');
   });
 
   it('interpola variables', () => {

@@ -142,11 +142,13 @@ export const es = {
     title: 'Horarios',
     auto: 'Activar bloqueo automáticamente',
     autoHint:
-      'Todos los días, a la hora configurada. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+      'Todos los días, a la hora configurada. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:00',
     invalidRange: 'El inicio tiene que ser anterior al fin.',
+    confirm: 'Confirmar cambios',
+    unconfirmedHint: 'Hasta que confirmes, el bloqueo sigue con el horario anterior.',
     weekdays: {
       0: 'Domingo',
       1: 'Lunes',
@@ -176,10 +178,14 @@ export const es = {
     openUsage: 'Abrir acceso de uso',
     openAlarms: 'Alarmas exactas',
     openPrivacy: 'Leer política de privacidad',
+    openTerms: 'Leer términos de uso',
     refresh: 'Actualizar estado',
     privacy: 'Privacidad',
     privacyBody:
       'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
+    terms: 'Términos de uso',
+    termsBody:
+      'Los términos describen cuándo se aplica el candado, incluido si una app de tu lista sigue abierta cuando se acaba el tiempo canjeado o llega el horario de bloqueo.',
     emergency: 'Desbloqueo de emergencia',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergencyBody:
@@ -223,23 +229,23 @@ export const es = {
       'El permiso de superposición permite mostrar la pantalla de bloqueo de Paso a Paso encima de las aplicaciones que tú has seleccionado. No se usa para publicidad ni para contenido ajeno al bloqueo.',
     usageTitle: 'Acceso de uso',
     usageBody:
-      'El acceso de uso es un respaldo para saber qué aplicación está en primer plano si el servicio de accesibilidad no emite un evento. No se guarda un historial de uso para analítica ni se envía fuera del teléfono.',
+      'El acceso de uso es un respaldo para saber qué aplicación está en primer plano si el servicio de accesibilidad no emite un evento. También sirve para reaplicar el candado si esa app sigue abierta. No se guarda un historial de uso para analítica ni se envía fuera del teléfono.',
     motionBody:
       'La actividad física se usa para contar tus pasos en el dispositivo y convertirlos en créditos de tiempo de desbloqueo. Los datos no salen del teléfono.',
     motionTitle: 'Actividad física',
     alarmsBody:
-      'Las alarmas exactas activan el modo bloqueo a la hora que configuraste, aunque Paso a Paso no esté abierta. Si las deniegas, el horario puede retrasarse unos minutos.',
+      'Las alarmas exactas activan el modo bloqueo a la hora que configuraste y también cuando se acaba el tiempo canjeado con créditos, aunque Paso a Paso no esté abierta. Si las deniegas, el candado puede retrasarse unos minutos.',
     a11yCard:
       'Solo detecta el paquete de la app en primer plano. No lee contenidos de otras apps. Verás una explicación completa antes de ir a Ajustes.',
     a11yTitle: 'Uso del servicio de accesibilidad',
     a11yIntro:
-      'Paso a Paso necesita el servicio de Accesibilidad para una sola función: saber qué aplicación acaba de pasar a primer plano y compararla con la lista que tú mismo has elegido limitar.',
+      'Paso a Paso necesita el servicio de Accesibilidad para una sola función: saber qué aplicación está en primer plano y compararla con la lista que tú mismo has elegido limitar. Eso incluye tanto cuando abres una de esas apps como cuando una de ellas sigue en pantalla y toca volver a bloquearla.',
     a11yDataTitle: 'Qué datos se usan',
     a11yData:
       'Únicamente el identificador de paquete (package name) de la aplicación que está en pantalla. No se leen textos, mensajes, fotos, botones, ni el contenido visual de otras apps.',
     a11yUseTitle: 'Para qué se usa',
     a11yUse:
-      'Si el paquete está en tu lista de apps bloqueadas, no hay una pausa activa y no existe una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Es una regla fija: si ocurre X, se hace Y. No hay un agente autónomo que decida por ti.',
+      'Si el paquete está en tu lista de apps bloqueadas, no hay una pausa activa y no existe una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. La misma regla se aplica si se acaba el tiempo que canjeaste con créditos o si llega la hora de inicio de bloqueo y esa app sigue en primer plano: no hace falta cerrarla y volver a abrirla. Es una regla fija: si ocurre X, se hace Y. No hay un agente autónomo que decida por ti.',
     a11yNotTitle: 'Qué no hace',
     a11yNot:
       'No lee el contenido de otras apps. No pulsa botones dentro de aplicaciones de terceros. No captura pantallas. No graba audio. No cambia ajustes del sistema. Paso a Paso no es una herramienta de accesibilidad para personas con discapacidad y no se declara como tal.',
@@ -252,7 +258,7 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 28 de agosto de 2026.',
+    updated: 'Última actualización: 30 de agosto de 2026.',
     intro:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
@@ -260,10 +266,10 @@ export const es = {
       'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales y el estado de los permisos. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
-      'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
+      'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
     usageTitle: 'Acceso de uso',
     usage:
-      'PACKAGE_USAGE_STATS se consulta como respaldo para el paquete en primer plano. No se construye un historial de uso para analítica, publicidad ni perfiles.',
+      'PACKAGE_USAGE_STATS se consulta como respaldo para el paquete en primer plano, incluso si esa app lleva un rato abierta. No se construye un historial de uso para analítica, publicidad ni perfiles.',
     overlayTitle: 'Superposición',
     overlay:
       'SYSTEM_ALERT_WINDOW se usa exclusivamente para mostrar el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay anuncios ni overlays ajenos al bloqueo.',
@@ -276,6 +282,36 @@ export const es = {
     retentionTitle: 'Conservación y control',
     retention:
       'Los datos viven en el almacenamiento local del teléfono. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
+  },
+  terms: {
+    title: 'Términos de uso',
+    updated: 'Última actualización: 30 de agosto de 2026.',
+    intro:
+      'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
+    serviceTitle: 'Qué hace la app',
+    service:
+      'Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar genera créditos. Los créditos se canjean por minutos de uso. Tú fijas la lista, el horario y cuántos pasos valen un minuto.',
+    lockTitle: 'Cuándo se aplica el candado',
+    lock:
+      'Si una app de tu lista está en primer plano, el horario de bloqueo está activo y no hay una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre al abrir esa app y también si ya la tenías abierta: cuando se acaba el tiempo canjeado con créditos, o cuando llega la hora de inicio de bloqueo que configuraste. No hace falta cerrar la app y volver a entrar para que el candado se aplique.',
+    methodTitle: 'Cómo se hace, sin leer otras apps',
+    method:
+      'Para saber qué app está en pantalla se usa el identificador de paquete, no el contenido. El servicio de accesibilidad no recupera textos, mensajes, fotos ni botones de terceros (canRetrieveWindowContent está desactivado). La superposición muestra solo el candado de Paso a Paso. El acceso de uso es un respaldo del paquete en primer plano. Las alarmas del sistema avisan al reloj de pared y al final de una sesión. No se añaden permisos extra para este rebloqueo.',
+    creditsTitle: 'Créditos y sesiones',
+    credits:
+      'Una sesión dura el tiempo que pagaste con créditos. Cuando ese tiempo termina, la sesión deja de estar vigente y, si sigues dentro de esa app, el candado se reaplica. Puedes extender una sesión vigente gastando más créditos.',
+    controlTitle: 'Tu control',
+    control:
+      'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición, acceso de uso y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos.',
+    emergencyTitle: 'Desbloqueo de emergencia',
+    emergency:
+      'En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de saldo, o los crea si no hay créditos. Está pensado para un acceso puntual, no para sustituir el horario.',
+    notA11yTitle: 'No es una herramienta de accesibilidad',
+    notA11y:
+      'Paso a Paso no es una ayuda para personas con discapacidad y no se declara como tal. El servicio de accesibilidad solo aplica la regla de bloqueo que tú configuraste.',
+    acceptTitle: 'Aceptación',
+    accept:
+      'Si no estás de acuerdo con estos términos, no actives el sistema o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
   },
   weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
 } as const;

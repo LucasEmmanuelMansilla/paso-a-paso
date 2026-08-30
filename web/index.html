@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Política de privacidad de Paso a Paso. Los datos se quedan en el teléfono: no hay cuenta, no se venden ni se envían a un servidor."
+      content="Política de privacidad y términos de uso de Paso a Paso. Los datos se quedan en el teléfono: no hay cuenta, no se venden ni se envían a un servidor."
     />
     <meta name="robots" content="index,follow" />
-    <title>Política de privacidad · Paso a Paso</title>
+    <title>Privacidad y términos · Paso a Paso</title>
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <style>
@@ -36,7 +36,8 @@
 
       section,
       #inicio,
-      #politica {
+      #politica,
+      #terminos {
         scroll-margin-top: 5rem;
       }
 
@@ -269,7 +270,9 @@
           Paso a Paso
         </a>
         <nav>
-          <a href="#politica">Política de privacidad</a>
+          <a href="#politica">Privacidad</a>
+          ·
+          <a href="#terminos">Términos de uso</a>
         </nav>
       </div>
     </header>
@@ -277,14 +280,14 @@
     <main class="wrap" id="inicio">
       <div class="hero">
         <p class="kicker">Aplicación Android · com.saludapp</p>
-        <h1>Política de privacidad</h1>
-        <p class="meta">Última actualización: 28 de agosto de 2026.</p>
+        <h1>Privacidad y términos de uso</h1>
+        <p class="meta">Última actualización: 30 de agosto de 2026.</p>
         <p>
           Paso a Paso es una app de bienestar digital. Convierte actividad física
           —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges
-          limitar. Esta política describe qué datos se usan, para qué y dónde se
-          quedan. El texto coincide con la pantalla de Privacidad dentro de la
-          app.
+          limitar. Esta página publica la política de privacidad y los términos
+          de uso. El texto coincide con las pantallas Privacidad y Términos
+          dentro de la app.
         </p>
       </div>
 
@@ -303,6 +306,7 @@
           <li><a href="#web">Esta página web</a></li>
           <li><a href="#cambios">Cambios</a></li>
           <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#terminos">Términos de uso</a></li>
         </ol>
       </nav>
 
@@ -321,10 +325,13 @@
           <h2>Servicio de accesibilidad</h2>
           <p>
             Se usa solo para leer el paquete de la app en primer plano y
-            compararlo con tu lista. <code>canRetrieveWindowContent</code> está
-            desactivado: la app no puede recuperar el contenido de las ventanas
-            de terceros. No se declara <code>isAccessibilityTool</code> porque
-            Paso a Paso no es una herramienta para personas con discapacidad.
+            compararlo con tu lista. Eso cubre el momento en que abres una app
+            y también el momento en que una app de tu lista sigue en pantalla
+            cuando se acaba el tiempo canjeado o llega el horario de bloqueo.
+            <code>canRetrieveWindowContent</code> está desactivado: la app no
+            puede recuperar el contenido de las ventanas de terceros. No se
+            declara <code>isAccessibilityTool</code> porque Paso a Paso no es
+            una herramienta para personas con discapacidad.
           </p>
           <p>En concreto:</p>
           <ul>
@@ -336,7 +343,9 @@
             <li>
               Si el paquete está en tu lista, no hay una pausa activa y no
               existe una sesión de desbloqueo vigente, Paso a Paso vuelve al
-              inicio y muestra su propia pantalla de bloqueo. Es una regla fija.
+              inicio y muestra su propia pantalla de bloqueo. La misma regla se
+              aplica si se acaba el tiempo canjeado o llega la hora de inicio
+              de bloqueo y esa app sigue en primer plano. Es una regla fija.
             </li>
             <li>
               No pulsa botones dentro de aplicaciones de terceros, no captura
@@ -353,8 +362,9 @@
           <h2>Acceso de uso</h2>
           <p>
             <code>PACKAGE_USAGE_STATS</code> se consulta como respaldo para el
-            paquete en primer plano. No se construye un historial de uso para
-            analítica, publicidad ni perfiles.
+            paquete en primer plano, incluso si esa app lleva un rato abierta.
+            No se construye un historial de uso para analítica, publicidad ni
+            perfiles.
           </p>
         </section>
 
@@ -467,17 +477,19 @@
           <h2>Esta página web</h2>
           <p>
             Este sitio es estático: no usa cookies, no carga analítica de
-            terceros y no recoge formularios. Solo publica esta política para
-            cumplir el requisito de Google Play de una URL HTTPS pública.
+            terceros y no recoge formularios. Solo publica la política de
+            privacidad y los términos de uso para cumplir el requisito de
+            Google Play de una URL HTTPS pública.
           </p>
         </section>
 
         <section id="cambios">
           <h2>Cambios</h2>
           <p>
-            Si cambia el tratamiento de datos, se actualizará esta página y la
-            fecha de «Última actualización». El contenido de la pantalla
-            Privacidad dentro de la app se mantiene alineado con este texto.
+            Si cambia el tratamiento de datos o el comportamiento del bloqueo,
+            se actualizará esta página y la fecha de «Última actualización».
+            Las pantallas Privacidad y Términos de uso dentro de la app se
+            mantienen alineadas con este texto.
           </p>
         </section>
 
@@ -491,11 +503,99 @@
           </p>
         </section>
       </article>
+
+      <article id="terminos">
+        <section>
+          <h2>Términos de uso</h2>
+          <p class="meta">Última actualización: 30 de agosto de 2026.</p>
+          <p>
+            Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al
+            activar el sistema aceptas este comportamiento y la política de
+            privacidad. El texto coincide con la pantalla Términos dentro de la
+            app.
+          </p>
+        </section>
+        <section>
+          <h2>Qué hace la app</h2>
+          <p>
+            Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar
+            genera créditos. Los créditos se canjean por minutos de uso. Tú fijas
+            la lista, el horario y cuántos pasos valen un minuto.
+          </p>
+        </section>
+        <section>
+          <h2>Cuándo se aplica el candado</h2>
+          <p>
+            Si una app de tu lista está en primer plano, el horario de bloqueo
+            está activo y no hay una sesión de desbloqueo vigente, Paso a Paso
+            vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre
+            al abrir esa app y también si ya la tenías abierta: cuando se acaba
+            el tiempo canjeado con créditos, o cuando llega la hora de inicio de
+            bloqueo que configuraste. No hace falta cerrar la app y volver a
+            entrar para que el candado se aplique.
+          </p>
+        </section>
+        <section>
+          <h2>Cómo se hace, sin leer otras apps</h2>
+          <p>
+            Para saber qué app está en pantalla se usa el identificador de
+            paquete, no el contenido. El servicio de accesibilidad no recupera
+            textos, mensajes, fotos ni botones de terceros
+            (<code>canRetrieveWindowContent</code> está desactivado). La
+            superposición muestra solo el candado de Paso a Paso. El acceso de
+            uso es un respaldo del paquete en primer plano. Las alarmas del
+            sistema avisan al reloj de pared y al final de una sesión. No se
+            añaden permisos extra para este rebloqueo.
+          </p>
+        </section>
+        <section>
+          <h2>Créditos y sesiones</h2>
+          <p>
+            Una sesión dura el tiempo que pagaste con créditos. Cuando ese
+            tiempo termina, la sesión deja de estar vigente y, si sigues dentro
+            de esa app, el candado se reaplica. Puedes extender una sesión
+            vigente gastando más créditos.
+          </p>
+        </section>
+        <section>
+          <h2>Tu control</h2>
+          <p>
+            Puedes quitar apps de la lista, cambiar el horario, pausar,
+            desactivar el sistema o revocar accesibilidad, superposición, acceso
+            de uso y actividad física. Si revocas esos permisos, Paso a Paso
+            dejará de poder bloquear o contar pasos.
+          </p>
+        </section>
+        <section>
+          <h2>Desbloqueo de emergencia</h2>
+          <p>
+            En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de
+            saldo, o los crea si no hay créditos. Está pensado para un acceso
+            puntual, no para sustituir el horario.
+          </p>
+        </section>
+        <section>
+          <h2>No es una herramienta de accesibilidad</h2>
+          <p>
+            Paso a Paso no es una ayuda para personas con discapacidad y no se
+            declara como tal. El servicio de accesibilidad solo aplica la regla
+            de bloqueo que tú configuraste.
+          </p>
+        </section>
+        <section>
+          <h2>Aceptación</h2>
+          <p>
+            Si no estás de acuerdo con estos términos, no actives el sistema o
+            desinstala la app. El tratamiento de datos se describe en la
+            <a href="#politica">política de privacidad</a>.
+          </p>
+        </section>
+      </article>
     </main>
 
     <footer>
       <div class="wrap">
-        Paso a Paso · Política de privacidad · Los datos se quedan en el
+        Paso a Paso · Privacidad y términos de uso · Los datos se quedan en el
         teléfono.
       </div>
     </footer>

@@ -5,6 +5,7 @@ import {
   isValidDayWindowRange,
   isWithinDayWindow,
   nextEndWallMs,
+  schedulesEqual,
 } from '../schedule';
 
 function atLocal(
@@ -175,5 +176,23 @@ describe('nextEndWallMs', () => {
     expect(nextEndWallMs(overnight, evening)).toBe(atLocal(2026, 8, 25, 6, 0));
     const morning = new MutableClock(atLocal(2026, 8, 25, 3, 0), 0);
     expect(nextEndWallMs(overnight, morning)).toBe(atLocal(2026, 8, 25, 6, 0));
+  });
+});
+
+describe('schedulesEqual', () => {
+  it('considera iguales dos horarios con el mismo contenido', () => {
+    expect(
+      schedulesEqual(DEFAULT_SCHEDULE, { ...DEFAULT_SCHEDULE, days: defaultWeekSchedule() }),
+    ).toBe(true);
+  });
+
+  it('detecta un cambio de hora sin confirmar', () => {
+    const edited = {
+      ...DEFAULT_SCHEDULE,
+      days: DEFAULT_SCHEDULE.days.map(day =>
+        day.weekday === 1 ? { ...day, startMinutes: 10 * 60 } : day,
+      ),
+    };
+    expect(schedulesEqual(DEFAULT_SCHEDULE, edited)).toBe(false);
   });
 });

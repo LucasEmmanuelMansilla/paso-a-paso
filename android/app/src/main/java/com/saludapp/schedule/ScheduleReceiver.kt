@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.saludapp.R
 import com.saludapp.activity.StepCounterService
+import com.saludapp.blocking.AppBlocker
 import com.saludapp.blocking.PolicyStore
 
 class ScheduleReceiver : BroadcastReceiver() {
@@ -24,10 +25,15 @@ class ScheduleReceiver : BroadcastReceiver() {
         StepCounterService.sync(context)
         PasoAlarms.sync(context)
       }
+      PasoAlarms.SESSION_END -> {
+        AppBlocker.enforceForeground(context)
+        PasoAlarms.sync(context)
+      }
       else -> {
         PolicyStore.setLockMode(context, true)
         StepCounterService.sync(context)
         notify(context, context.getString(R.string.lock_now_title), context.getString(R.string.lock_now_body))
+        AppBlocker.enforceForeground(context)
         PasoAlarms.sync(context)
       }
     }

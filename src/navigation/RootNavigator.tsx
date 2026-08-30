@@ -10,6 +10,7 @@ import { ActivityScreen } from '../screens/ActivityScreen';
 import { ScheduleScreen } from '../screens/ScheduleScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
+import { TermsScreen } from '../screens/TermsScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
 import { SetupAccessibilityScreen } from '../screens/setup/SetupAccessibilityScreen';
 import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
@@ -27,6 +28,7 @@ export type RootStackParamList = {
   Tabs: undefined;
   AppPicker: undefined;
   Privacy: undefined;
+  Terms: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -143,6 +145,11 @@ export function RootNavigator() {
             name="Privacy"
             component={PrivacyScreen}
             options={{ title: t('privacy.title') }}
+          />
+          <Stack.Screen
+            name="Terms"
+            component={TermsScreen}
+            options={{ title: t('terms.title') }}
           />
         </Stack.Navigator>
       ) : (

@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { KeyboardScrollView } from '../../components/KeyboardScrollView';
 import { ScheduleForm } from '../../components/ScheduleForm';
 import { Muted, PrimaryButton } from '../../components/ui';
+import { applySchedule, enableSystem } from '../../application/runtime';
 import { isScheduleConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { nativeAppBlock } from '../../infrastructure/native/modules';
-import { enableSystem } from '../../application/runtime';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useScheduleStore } from '../../stores/scheduleStore';
@@ -13,10 +13,11 @@ import { spacing } from '../../theme';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupScheduleScreen() {
-  const schedule = useScheduleStore(s => s.schedule);
+  const saved = useScheduleStore(s => s.schedule);
+  const [draft, setDraft] = useState(saved);
   const confirmSchedule = useOnboardingStore(s => s.confirmSchedule);
   const unconfirmApps = useOnboardingStore(s => s.unconfirmApps);
-  const canContinue = isScheduleConfigured(schedule);
+  const canContinue = isScheduleConfigured(draft);
 
   return (
     <SetupFrame
@@ -31,6 +32,7 @@ export function SetupScheduleScreen() {
             label={t('setup.scheduleContinue')}
             disabled={!canContinue}
             onPress={() => {
+              applySchedule(draft);
               confirmSchedule();
               if (!nativeAppBlock) {
                 enableSystem(true).catch(() => undefined);
@@ -40,7 +42,7 @@ export function SetupScheduleScreen() {
         </>
       }>
       <KeyboardScrollView contentContainerStyle={styles.content}>
-        <ScheduleForm />
+        <ScheduleForm schedule={draft} onChange={setDraft} />
       </KeyboardScrollView>
     </SetupFrame>
   );
