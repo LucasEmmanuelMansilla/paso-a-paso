@@ -1,4 +1,5 @@
 import { applyActivityToLedger } from '../domain/creditLedger';
+import { emptyDailyActivity } from '../domain/defaults';
 import { validateDistanceDelta, validateStepDelta } from '../domain/activityValidation';
 import { shouldCreditRecordingMethod } from '../domain/productRules';
 import type { Clock } from '../domain/clock';
@@ -29,6 +30,9 @@ export function syncActivity(params: {
   clock: Clock;
 }): SyncActivityResult {
   const rules: ConversionRules = params.settings.conversion;
+  const dayKey = params.clock.dayKey();
+  const todayBase =
+    params.today.dayKey === dayKey ? params.today : emptyDailyActivity(dayKey);
   const elapsedDeltaMs =
     params.previousElapsedMs == null
       ? 0
@@ -38,7 +42,7 @@ export function syncActivity(params: {
     previousCounter: params.previousCounter,
     newCounter: params.snapshot.steps,
     elapsedDeltaMs,
-    stepsAlreadyToday: params.today.steps,
+    stepsAlreadyToday: todayBase.steps,
     config: params.settings.validation,
   });
 
@@ -53,11 +57,11 @@ export function syncActivity(params: {
       });
 
   const nextToday: DailyActivity = {
-    ...params.today,
-    dayKey: params.clock.dayKey(),
-    steps: params.today.steps + steps.acceptedSteps,
-    distanceMeters: params.today.distanceMeters + distance.acceptedMeters,
-    rejectedSteps: params.today.rejectedSteps + steps.rejectedSteps,
+    ...todayBase,
+    dayKey,
+    steps: todayBase.steps + steps.acceptedSteps,
+    distanceMeters: todayBase.distanceMeters + distance.acceptedMeters,
+    rejectedSteps: todayBase.rejectedSteps + steps.rejectedSteps,
   };
 
   const applied = applyActivityToLedger({

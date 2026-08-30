@@ -7,6 +7,8 @@ describe('i18n', () => {
     expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
     expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
+    expect(t('apps.insufficientTitle')).toBe('Créditos insuficientes');
+    expect(t('apps.redeemedTitle')).toBe('Tiempo canjeado');
     expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
     expect(t('schedule.confirm')).toBe('Confirmar cambios');
     expect(t('terms.title')).toBe('Términos de uso');

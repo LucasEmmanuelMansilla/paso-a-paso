@@ -4,9 +4,8 @@ import { previewNextUnlock } from '../domain/lockPolicy';
 import { allocateUnlockTime } from '../domain/priorityAllocation';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
-import { startUnlock } from '../application/startUnlock';
+import { canAffordUnlock, startUnlock } from '../application/startUnlock';
 import { appClock } from '../infrastructure/native/clock';
-import { notify } from '../infrastructure/notifications';
 import {
   bootstrap,
   enableSystem,
@@ -76,21 +75,19 @@ export function useHome() {
     enableSystem,
     unlockApp: async (app: BlockedApp) => {
       await appClock.refresh();
+      const ledgerNow = useCreditsStore.getState().ledger;
+      if (!canAffordUnlock(ledgerNow.balanceMs, app.sessionCostMinutes)) {
+        return 0;
+      }
       const result = startUnlock({
         app,
-        ledger: useCreditsStore.getState().ledger,
+        ledger: ledgerNow,
         sessions: useSessionStore.getState().sessions,
         clock: appClock,
       });
       useCreditsStore.getState().setLedger(result.ledger);
       useSessionStore.getState().setSessions(result.sessions);
       await pushNativePolicy();
-      if (result.grantedMs > 0) {
-        await notify(
-          t('lock.unlocked'),
-          `${app.displayName} · ${formatMinutes(result.grantedMs)}`,
-        );
-      }
       return result.grantedMs;
     },
   };

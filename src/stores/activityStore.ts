@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { dayKeyFromWall } from '../domain/clock';
+import { emptyDailyActivity } from '../domain/defaults';
 import type { DailyActivity } from '../domain/models';
 import { loadJson, persistJson, storageKeys } from '../infrastructure/persistence';
 
@@ -20,25 +21,39 @@ export type ActivityState = {
   setStatus: (partial: Partial<Pick<ActivityState, 'loading' | 'error'>>) => void;
 };
 
-function emptyToday(): DailyActivity {
+function archiveIfNewDay(snapshot: {
+  sensorCounter: number | null;
+  lastMeters: number | null;
+  lastElapsedMs: number | null;
+  today: DailyActivity;
+  history: DailyActivity[];
+}): typeof snapshot {
+  const todayKey = dayKeyFromWall(Date.now());
+  if (snapshot.today.dayKey === todayKey) {
+    return snapshot;
+  }
+  const history =
+    snapshot.today.steps > 0
+      ? [snapshot.today, ...snapshot.history].slice(0, 14)
+      : snapshot.history;
   return {
-    dayKey: dayKeyFromWall(Date.now()),
-    steps: 0,
-    distanceMeters: 0,
-    activeMinutes: 0,
-    creditsGeneratedMs: 0,
-    creditsConsumedMs: 0,
-    rejectedSteps: 0,
+    ...snapshot,
+    today: emptyDailyActivity(todayKey),
+    history,
   };
 }
 
-const persisted = loadJson(storageKeys.activity, {
+const loaded = loadJson(storageKeys.activity, {
   sensorCounter: null as number | null,
   lastMeters: null as number | null,
   lastElapsedMs: null as number | null,
-  today: emptyToday(),
+  today: emptyDailyActivity(dayKeyFromWall(Date.now())),
   history: [] as DailyActivity[],
 });
+const persisted = archiveIfNewDay(loaded);
+if (persisted.today.dayKey !== loaded.today.dayKey) {
+  persistJson(storageKeys.activity, persisted);
+}
 
 export const useActivityStore = create<ActivityState>(set => ({
   sensorCounter: persisted.sensorCounter,

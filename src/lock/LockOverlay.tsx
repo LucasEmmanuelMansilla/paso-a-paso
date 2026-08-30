@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
+  AppModal,
   Card,
   Chip,
   Eyebrow,
@@ -14,7 +15,7 @@ import {
 import { formatClock, formatSteps } from '../domain/format';
 import { previewNextUnlock } from '../domain/lockPolicy';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
-import { startUnlock } from '../application/startUnlock';
+import { canAffordUnlock, startUnlock, availableUnlockMinutes } from '../application/startUnlock';
 import { appClock } from '../infrastructure/native/clock';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import { pushNativePolicy, refreshActivity } from '../application/runtime';
@@ -38,6 +39,7 @@ export function LockOverlay({ packageName = '', appName = '' }: Props) {
   const today = useActivityStore(s => s.today);
   const settings = useSettingsStore(s => s.settings);
   const [remaining, setRemaining] = useState(0);
+  const [creditsModal, setCreditsModal] = useState<'none' | 'empty' | 'insufficient'>('none');
 
   const app =
     apps.find(item => item.packageName === packageName) ??
@@ -72,9 +74,19 @@ export function LockOverlay({ packageName = '', appName = '' }: Props) {
       return;
     }
     await appClock.refresh();
+    const currentLedger = useCreditsStore.getState().ledger;
+    const available = availableUnlockMinutes(currentLedger.balanceMs);
+    if (available <= 0) {
+      setCreditsModal('empty');
+      return;
+    }
+    if (!canAffordUnlock(currentLedger.balanceMs, app.sessionCostMinutes)) {
+      setCreditsModal('insufficient');
+      return;
+    }
     const result = startUnlock({
       app,
-      ledger: useCreditsStore.getState().ledger,
+      ledger: currentLedger,
       sessions: useSessionStore.getState().sessions,
       clock: appClock,
     });
@@ -83,12 +95,44 @@ export function LockOverlay({ packageName = '', appName = '' }: Props) {
     await pushNativePolicy();
     if (result.grantedMs > 0) {
       await nativeAppBlock?.dismissLock();
+      return;
     }
+    setCreditsModal(available <= 0 ? 'empty' : 'insufficient');
   };
+
+  const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
+  const insufficientCopy = {
+    chip: t('apps.insufficientChip'),
+    markLabel: String(availableMinutes),
+    title: t('apps.insufficientTitle'),
+    body: t('apps.insufficientBody', {
+      available: availableMinutes,
+      requested: app?.sessionCostMinutes ?? 0,
+    }),
+    actionLabel: t('apps.insufficientCta'),
+  };
+  const emptyCopy = {
+    chip: t('apps.noCreditsChip'),
+    markLabel: '0',
+    title: t('apps.noCreditsTitle'),
+    body: t('apps.noCreditsBody'),
+    actionLabel: t('apps.noCreditsCta'),
+  };
+  const modalCopy = creditsModal === 'insufficient' ? insufficientCopy : emptyCopy;
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar barStyle="light-content" />
+      <AppModal
+        visible={creditsModal !== 'none'}
+        onClose={() => setCreditsModal('none')}
+        eyebrow={t('home.credits')}
+        chip={modalCopy.chip}
+        markLabel={modalCopy.markLabel}
+        title={modalCopy.title}
+        body={modalCopy.body}
+        actionLabel={modalCopy.actionLabel}
+      />
       <Screen style={styles.screen} safeBottom>
         <View style={styles.center}>
           {unlocked ? (

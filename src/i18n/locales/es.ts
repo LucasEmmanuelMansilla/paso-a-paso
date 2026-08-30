@@ -129,6 +129,15 @@ export const es = {
     noCreditsBody: 'Camina un poco más para desbloquear esta app.',
     noCreditsChip: 'Saldo vacío',
     noCreditsCta: 'Seguir caminando',
+    insufficientTitle: 'Créditos insuficientes',
+    insufficientBody:
+      'Tienes {available} min y quieres canjear {requested}. Elige un número igual o menor a tu saldo, o camina un poco más.',
+    insufficientChip: 'Saldo corto',
+    insufficientCta: 'Entendido',
+    redeemedTitle: 'Tiempo canjeado',
+    redeemedBody: 'Has desbloqueado {app} durante {minutes}.',
+    redeemedChip: 'Canjeado',
+    redeemedCta: 'Listo',
     sessionExtended: 'Se ha sumado tiempo a la sesión que ya estaba activa.',
   },
   picker: {

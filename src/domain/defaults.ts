@@ -1,6 +1,7 @@
 import type {
   ConversionRemainders,
   CreditLedger,
+  DailyActivity,
   DaySchedule,
   ScheduleConfig,
   UserSettings,
@@ -61,6 +62,18 @@ export function emptyLedger(dayKey: string): CreditLedger {
     consumedTodayMs: 0,
     dayKey,
     checkpoint: null,
+  };
+}
+
+export function emptyDailyActivity(dayKey: string): DailyActivity {
+  return {
+    dayKey,
+    steps: 0,
+    distanceMeters: 0,
+    activeMinutes: 0,
+    creditsGeneratedMs: 0,
+    creditsConsumedMs: 0,
+    rejectedSteps: 0,
   };
 }
 

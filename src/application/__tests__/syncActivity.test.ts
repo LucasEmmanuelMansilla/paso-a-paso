@@ -64,4 +64,28 @@ describe('syncActivity', () => {
     expect(result.creditedMs).toBe(0);
     expect(result.ledger.balanceMs).toBe(0);
   });
+
+  it('reinicia los pasos del día al cambiar de fecha', () => {
+    const clock = new MutableClock(new Date(2026, 7, 29, 8, 0, 0).getTime(), 80_000);
+    const result = syncActivity({
+      snapshot: snapshot({ steps: 250, elapsedMs: 80_000 }),
+      previousCounter: 200,
+      previousMeters: 0,
+      previousElapsedMs: 10_000,
+      today: {
+        ...emptyToday,
+        dayKey: '2026-08-28',
+        steps: 5000,
+        rejectedSteps: 10,
+        creditsGeneratedMs: 50 * 60_000,
+      },
+      ledger: emptyLedger('2026-08-28'),
+      settings: DEFAULT_SETTINGS,
+      clock,
+    });
+    expect(result.today.dayKey).toBe('2026-08-29');
+    expect(result.today.steps).toBe(50);
+    expect(result.today.rejectedSteps).toBe(0);
+    expect(result.today.creditsGeneratedMs).toBe(result.creditedMs);
+  });
 });

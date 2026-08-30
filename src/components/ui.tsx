@@ -291,6 +291,7 @@ export function AppModal({
   eyebrow,
   chip,
   chipTone = 'warn',
+  markLabel = '0',
   title,
   body,
   actionLabel,
@@ -300,6 +301,7 @@ export function AppModal({
   eyebrow?: string;
   chip?: string;
   chipTone?: 'muted' | 'accent' | 'warn';
+  markLabel?: string;
   title: string;
   body: string;
   actionLabel: string;
@@ -327,7 +329,9 @@ export function AppModal({
                 styles.modalMark,
                 { borderColor: mark.border, backgroundColor: mark.bg },
               ]}>
-              <Text style={[styles.modalMarkLabel, { color: mark.border }]}>0</Text>
+              <Text style={[styles.modalMarkLabel, { color: mark.border }]}>
+                {markLabel}
+              </Text>
             </View>
             {chip ? <Chip label={chip} tone={chipTone} /> : null}
             <Title>{title}</Title>

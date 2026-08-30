@@ -1,5 +1,5 @@
 import { MINUTE_MS } from '../domain/defaults';
-import { consumeCredits } from '../domain/creditLedger';
+import { consumeCredits, rolloverLedgerIfNeeded } from '../domain/creditLedger';
 import {
   createSession,
   isSessionActive,
@@ -9,14 +9,35 @@ import { enabledByPriority } from '../domain/priorityAllocation';
 import type { Clock } from '../domain/clock';
 import type { BlockedApp, CreditLedger, UnlockSession } from '../domain/models';
 
+export function requestedUnlockMs(sessionCostMinutes: number): number {
+  return Math.max(0, Math.floor(sessionCostMinutes)) * MINUTE_MS;
+}
+
+export function availableUnlockMinutes(balanceMs: number): number {
+  return Math.floor(Math.max(0, balanceMs) / MINUTE_MS);
+}
+
+export function canAffordUnlock(
+  balanceMs: number,
+  sessionCostMinutes: number,
+): boolean {
+  const requestedMs = requestedUnlockMs(sessionCostMinutes);
+  return requestedMs > 0 && requestedMs <= balanceMs;
+}
+
 export function startUnlock(params: {
   app: BlockedApp;
   ledger: CreditLedger;
   sessions: UnlockSession[];
   clock: Clock;
 }): { ledger: CreditLedger; sessions: UnlockSession[]; grantedMs: number } {
-  const requestedMs = Math.max(0, params.app.sessionCostMinutes) * MINUTE_MS;
-  const spent = consumeCredits(params.ledger, requestedMs, params.clock);
+  const ledger = rolloverLedgerIfNeeded(params.ledger, params.clock);
+  const requestedMs = requestedUnlockMs(params.app.sessionCostMinutes);
+  if (!canAffordUnlock(ledger.balanceMs, params.app.sessionCostMinutes)) {
+    return { ledger, sessions: params.sessions, grantedMs: 0 };
+  }
+
+  const spent = consumeCredits(ledger, requestedMs, params.clock);
   if (spent.grantedMs <= 0) {
     return { ledger: spent.ledger, sessions: params.sessions, grantedMs: 0 };
   }

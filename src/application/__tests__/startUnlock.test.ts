@@ -1,6 +1,6 @@
 import { MutableClock } from '../../domain/clock';
 import { emptyLedger } from '../../domain/defaults';
-import { startUnlock } from '../startUnlock';
+import { canAffordUnlock, startUnlock } from '../startUnlock';
 import type { BlockedApp } from '../../domain/models';
 
 const instagram: BlockedApp = {
@@ -44,5 +44,33 @@ describe('startUnlock', () => {
     expect(second.grantedMs).toBe(5 * 60_000);
     expect(second.sessions).toHaveLength(1);
     expect(second.sessions[0].durationMs).toBe(8 * 60_000);
+  });
+
+  it('no desbloquea ni consume si el coste supera el saldo', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    const ledger = { ...emptyLedger(clock.dayKey()), balanceMs: 60_000 };
+    const result = startUnlock({
+      app: instagram,
+      ledger,
+      sessions: [],
+      clock,
+    });
+    expect(canAffordUnlock(ledger.balanceMs, instagram.sessionCostMinutes)).toBe(false);
+    expect(result.grantedMs).toBe(0);
+    expect(result.ledger.balanceMs).toBe(60_000);
+    expect(result.sessions).toHaveLength(0);
+  });
+
+  it('permite canjear si el coste es exactamente el saldo', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    expect(canAffordUnlock(5 * 60_000, 5)).toBe(true);
+    const result = startUnlock({
+      app: instagram,
+      ledger: { ...emptyLedger(clock.dayKey()), balanceMs: 5 * 60_000 },
+      sessions: [],
+      clock,
+    });
+    expect(result.grantedMs).toBe(5 * 60_000);
+    expect(result.ledger.balanceMs).toBe(0);
   });
 });
