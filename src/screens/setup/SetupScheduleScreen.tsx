@@ -32,7 +32,7 @@ export function SetupScheduleScreen() {
             label={t('setup.scheduleContinue')}
             disabled={!canContinue}
             onPress={() => {
-              applySchedule(draft);
+              applySchedule({ ...draft, enabled: true });
               confirmSchedule();
               if (!nativeAppBlock) {
                 enableSystem(true).catch(() => undefined);

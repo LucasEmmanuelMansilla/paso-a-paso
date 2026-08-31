@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { Card, Chip, GhostButton, Muted, PrimaryButton, Title } from '../../components/ui';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AppModal, Card, Chip, GhostButton, Muted, PrimaryButton, Title } from '../../components/ui';
 import { enableSystem } from '../../application/runtime';
 import {
   areRuntimePermissionsGranted,
@@ -13,6 +13,12 @@ import { useOnboardingStore } from '../../stores/onboardingStore';
 import { spacing } from '../../theme';
 import { SetupFrame } from './SetupFrame';
 
+type PendingConfirm = {
+  title: string;
+  body: string;
+  action: () => void;
+} | null;
+
 export function SetupPermissionsScreen() {
   const permissions = useOnboardingStore(s => s.permissions);
   const setPermissions = useOnboardingStore(s => s.setPermissions);
@@ -21,8 +27,9 @@ export function SetupPermissionsScreen() {
   const nativeAvailable = Boolean(nativeAppBlock);
   const checklist = permissionChecklist(permissions);
   const canContinue = areRuntimePermissionsGranted(permissions, nativeAvailable);
+  const [pending, setPending] = useState<PendingConfirm>(null);
 
-  const reload = useCallback(() => {
+  const refreshAfterGrant = () => {
     if (!nativeAppBlock) {
       setPermissions(null, true);
       return;
@@ -31,74 +38,81 @@ export function SetupPermissionsScreen() {
       .getPermissionStatus()
       .then(status => setPermissions(status, true))
       .catch(() => setPermissions(null, true));
-  }, [setPermissions]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  const confirmThen = (title: string, body: string, action: () => void) => {
-    Alert.alert(title, body, [
-      { text: t('runtime.later'), style: 'cancel' },
-      { text: t('disclosure.continue'), onPress: action },
-    ]);
   };
 
   return (
-    <SetupFrame
-      step={SETUP_STEP_INDEX.permissions}
-      title={t('setup.permsTitle')}
-      body={t('setup.permsBody')}
-      onBack={unconfirmConversion}
-      footer={
-        <>
-          {!canContinue ? <Muted>{t('setup.permsNeedRuntime')}</Muted> : null}
-          <PrimaryButton
-            label={t('setup.permsContinue')}
-            disabled={!canContinue}
-            onPress={() => {
-              confirmRuntimePermissions();
-              if (!nativeAvailable) {
-                enableSystem(true).catch(() => undefined);
-              }
-            }}
+    <>
+      <AppModal
+        visible={pending != null}
+        onClose={() => setPending(null)}
+        onAction={() => pending?.action()}
+        chip={t('setup.pending')}
+        title={pending?.title ?? ''}
+        body={pending?.body ?? ''}
+        actionLabel={t('disclosure.continue')}
+      />
+      <SetupFrame
+        step={SETUP_STEP_INDEX.permissions}
+        title={t('setup.permsTitle')}
+        body={t('setup.permsBody')}
+        onBack={unconfirmConversion}
+        footer={
+          <>
+            {!canContinue ? <Muted>{t('setup.permsNeedRuntime')}</Muted> : null}
+            <PrimaryButton
+              label={t('setup.permsContinue')}
+              disabled={!canContinue}
+              onPress={() => {
+                confirmRuntimePermissions();
+                if (!nativeAvailable) {
+                  enableSystem(true).catch(() => undefined);
+                }
+              }}
+            />
+          </>
+        }>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <PermissionCard
+            title={t('settings.motion')}
+            body={t('disclosure.motionBody')}
+            granted={checklist.motion}
+            onPress={() =>
+              setPending({
+                title: t('disclosure.motionTitle'),
+                body: t('disclosure.motionBody'),
+                action: () => {
+                  nativeActivity?.requestPermissions().then(() => refreshAfterGrant());
+                },
+              })
+            }
           />
-        </>
-      }>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <PermissionCard
-          title={t('settings.motion')}
-          body={t('disclosure.motionBody')}
-          granted={checklist.motion}
-          onPress={() =>
-            confirmThen(t('disclosure.motionTitle'), t('disclosure.motionBody'), () => {
-              nativeActivity?.requestPermissions().then(() => reload());
-            })
-          }
-        />
-        <PermissionCard
-          title={t('settings.overlay')}
-          body={t('disclosure.overlayBody')}
-          granted={checklist.overlay}
-          onPress={() =>
-            confirmThen(t('disclosure.overlayTitle'), t('disclosure.overlayBody'), () =>
-              nativeAppBlock?.openOverlaySettings(),
-            )
-          }
-        />
-        <PermissionCard
-          title={t('settings.usage')}
-          body={t('disclosure.usageBody')}
-          granted={checklist.usageStats}
-          onPress={() =>
-            confirmThen(t('disclosure.usageTitle'), t('disclosure.usageBody'), () =>
-              nativeAppBlock?.openUsageAccessSettings(),
-            )
-          }
-        />
-        <GhostButton label={t('settings.refresh')} onPress={reload} />
-      </ScrollView>
-    </SetupFrame>
+          <PermissionCard
+            title={t('settings.overlay')}
+            body={t('disclosure.overlayBody')}
+            granted={checklist.overlay}
+            onPress={() =>
+              setPending({
+                title: t('disclosure.overlayTitle'),
+                body: t('disclosure.overlayBody'),
+                action: () => nativeAppBlock?.openOverlaySettings(),
+              })
+            }
+          />
+          <PermissionCard
+            title={t('settings.usage')}
+            body={t('disclosure.usageBody')}
+            granted={checklist.usageStats}
+            onPress={() =>
+              setPending({
+                title: t('disclosure.usageTitle'),
+                body: t('disclosure.usageBody'),
+                action: () => nativeAppBlock?.openUsageAccessSettings(),
+              })
+            }
+          />
+        </ScrollView>
+      </SetupFrame>
+    </>
   );
 }
 

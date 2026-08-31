@@ -11,7 +11,6 @@ import {
   enableSystem,
   pushNativePolicy,
   refreshActivity,
-  startMoving,
 } from '../application/runtime';
 import { useActivityStore } from '../stores/activityStore';
 import { useAppsStore } from '../stores/appsStore';
@@ -71,7 +70,6 @@ export function useHome() {
     remainingMs: activeSession ? sessionRemainingMs(activeSession, appClock) : 0,
     bootstrap,
     refreshActivity,
-    startMoving,
     enableSystem,
     unlockApp: async (app: BlockedApp) => {
       await appClock.refresh();

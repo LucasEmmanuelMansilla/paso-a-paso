@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   Card,
   Chip,
@@ -25,8 +25,6 @@ export function HomeScreen() {
   const today = useActivityStore(s => s.today);
   const history = useActivityStore(s => s.history);
   const [tick, setTick] = useState(0);
-  const [moving, setMoving] = useState(false);
-  const [movingMessage, setMovingMessage] = useState<string | null>(null);
   const [permHint, setPermHint] = useState<string | null>(null);
   const insights = buildActivityInsights({
     today,
@@ -84,24 +82,6 @@ export function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadPermissions]);
 
-  const onMove = useCallback(async () => {
-    if (moving) {
-      return;
-    }
-    setMoving(true);
-    try {
-      const message = await home.startMoving();
-      setMovingMessage(message);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : t('home.startErrorFallback');
-      setMovingMessage(message);
-      Alert.alert(t('home.startErrorTitle'), message);
-    } finally {
-      setMoving(false);
-    }
-  }, [home, moving]);
-
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -135,7 +115,6 @@ export function HomeScreen() {
           ) : (
             <Muted>{home.systemEnabled ? t('home.lockOffSchedule') : t('home.lockOffSystem')}</Muted>
           )}
-          {movingMessage ? <Muted>{movingMessage}</Muted> : null}
         </Card>
 
         <View style={styles.row}>
@@ -174,13 +153,10 @@ export function HomeScreen() {
         )}
 
         <PrimaryButton
-          label={moving ? t('home.starting') : t('home.startMoving')}
-          onPress={onMove}
-          disabled={moving}
-        />
-        <PrimaryButton
           label={home.systemEnabled ? t('home.pauseSystem') : t('home.enableSystem')}
-          onPress={() => home.enableSystem(!home.systemEnabled)}
+          onPress={() => {
+            home.enableSystem(!home.systemEnabled).catch(() => undefined);
+          }}
           variant={home.systemEnabled ? 'warn' : 'soft'}
         />
         <Text style={styles.hidden}>{tick}</Text>

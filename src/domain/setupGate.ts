@@ -54,8 +54,12 @@ export const EMPTY_PERMISSIONS: Required<SetupPermissionStatus> = {
   motion: false,
 };
 
+export function hasEnabledScheduleDay(schedule: ScheduleConfig): boolean {
+  return schedule.days.some(day => day.enabled);
+}
+
 export function isScheduleConfigured(schedule: ScheduleConfig): boolean {
-  return schedule.enabled && schedule.days.some(day => day.enabled);
+  return hasEnabledScheduleDay(schedule);
 }
 
 export function isAppsConfigured(apps: BlockedApp[]): boolean {
@@ -90,7 +94,7 @@ export function areRuntimePermissionsGranted(
   return checklist.overlay && checklist.usageStats && checklist.motion;
 }
 
-export function areRequiredPermissionsGranted(
+export function areBlockingPermissionsGranted(
   status: SetupPermissionStatus | null,
   nativeAvailable: boolean,
 ): boolean {
@@ -101,8 +105,19 @@ export function areRequiredPermissionsGranted(
     return false;
   }
   const checklist = permissionChecklist(status);
+  return checklist.accessibility && checklist.overlay && checklist.usageStats;
+}
+
+export function areRequiredPermissionsGranted(
+  status: SetupPermissionStatus | null,
+  nativeAvailable: boolean,
+): boolean {
+  if (!nativeAvailable) {
+    return true;
+  }
   return (
-    areRuntimePermissionsGranted(status, nativeAvailable) && checklist.accessibility
+    areRuntimePermissionsGranted(status, nativeAvailable) &&
+    areBlockingPermissionsGranted(status, nativeAvailable)
   );
 }
 
@@ -151,8 +166,7 @@ export function nextSetupStep(params: {
     return 'apps';
   }
 
-  const hasDays = params.schedule.days.some(day => day.enabled);
-  if (!params.onboarding.scheduleConfirmed || !hasDays) {
+  if (!params.onboarding.scheduleConfirmed || !isScheduleConfigured(params.schedule)) {
     return 'schedule';
   }
 
@@ -175,10 +189,7 @@ export function nextSetupStep(params: {
     return 'permissions';
   }
 
-  if (
-    !permissionChecklist(params.permissions).accessibility ||
-    !params.onboarding.permissionsConfirmed
-  ) {
+  if (!params.onboarding.permissionsConfirmed) {
     return 'accessibility';
   }
 

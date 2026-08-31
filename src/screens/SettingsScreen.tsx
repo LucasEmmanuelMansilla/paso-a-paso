@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, AppState, ScrollView, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Card, Field, GhostButton, Muted, PrimaryButton, Screen, SwitchRow, Title } from '../components/ui';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
@@ -41,15 +41,20 @@ export function SettingsScreen() {
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
   const [a11yOpen, setA11yOpen] = useState(false);
 
-  const reload = () => {
-    nativeAppBlock
-      ?.getPermissionStatus()
-      .then(setPermissions)
-      .catch(() => undefined);
-  };
-
   useEffect(() => {
-    reload();
+    const load = () => {
+      nativeAppBlock
+        ?.getPermissionStatus()
+        .then(setPermissions)
+        .catch(() => undefined);
+    };
+    load();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        load();
+      }
+    });
+    return () => sub.remove();
   }, []);
 
   const emergency = async () => {
@@ -88,7 +93,9 @@ export function SettingsScreen() {
           <SwitchRow
             title={t('settings.system')}
             value={settings.systemEnabled}
-            onValueChange={value => enableSystem(value)}
+            onValueChange={value => {
+              enableSystem(value).catch(() => undefined);
+            }}
           />
           <SwitchRow
             title={t('settings.notifications')}
@@ -163,7 +170,6 @@ export function SettingsScreen() {
             label={t('settings.openAlarms')}
             onPress={() => nativeAppBlock?.openExactAlarmSettings()}
           />
-          <GhostButton label={t('settings.refresh')} onPress={reload} />
         </Card>
         <Card>
           <Title>{t('settings.privacy')}</Title>

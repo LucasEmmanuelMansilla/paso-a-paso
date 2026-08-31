@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import {
   AccessibilityConsentRow,
@@ -15,26 +15,10 @@ import { SetupFrame } from './SetupFrame';
 
 export function SetupAccessibilityScreen() {
   const permissions = useOnboardingStore(s => s.permissions);
-  const setPermissions = useOnboardingStore(s => s.setPermissions);
   const unconfirmRuntimePermissions = useOnboardingStore(s => s.unconfirmRuntimePermissions);
   const confirmPermissions = useOnboardingStore(s => s.confirmPermissions);
   const granted = permissionChecklist(permissions).accessibility;
   const [checked, setChecked] = useState(false);
-
-  const reload = useCallback(() => {
-    if (!nativeAppBlock) {
-      setPermissions(null, true);
-      return;
-    }
-    nativeAppBlock
-      .getPermissionStatus()
-      .then(status => setPermissions(status, true))
-      .catch(() => setPermissions(null, true));
-  }, [setPermissions]);
-
-  useEffect(() => {
-    reload();
-  }, [reload]);
 
   return (
     <SetupFrame
@@ -68,8 +52,12 @@ export function SetupAccessibilityScreen() {
               }}
             />
           )}
-          <GhostButton label={t('disclosure.a11yDecline')} onPress={unconfirmRuntimePermissions} />
-          <GhostButton label={t('settings.refresh')} onPress={reload} />
+          {!granted ? (
+            <GhostButton
+              label={t('disclosure.a11yDecline')}
+              onPress={() => confirmPermissions()}
+            />
+          ) : null}
         </>
       }>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator>

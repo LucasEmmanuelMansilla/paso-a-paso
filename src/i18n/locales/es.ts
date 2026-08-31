@@ -20,7 +20,7 @@ export const es = {
     welcomeContinue: 'Elegir las apps',
     scheduleTitle: 'Elige tu horario de bloqueo',
     scheduleBody:
-      'Ahora que ya elegiste las apps, decide cuándo se bloquean. Activa el bloqueo automático y deja al menos un día encendido.',
+      'Ahora que ya elegiste las apps, decide cuándo se bloquean. Basta con un día: activa los que quieras y deja el resto apagado.',
     scheduleContinue: 'Continuar',
     scheduleNeedDay: 'Activa al menos un día para continuar.',
     conversionTitle: 'Tú decides cuántos pasos',
@@ -46,7 +46,8 @@ export const es = {
     permsNeedRuntime: 'Concede actividad física, superposición y acceso de uso para continuar.',
     a11yBody:
       'Esta explicación es solo del servicio de accesibilidad. No se mezcla con otros permisos. Léela entera, marca que la aceptas y entonces se abrirán los ajustes del sistema.',
-    a11yNeedGrant: 'Activa el servicio de Paso a Paso en Ajustes y vuelve aquí.',
+    a11yNeedGrant:
+      'Activa el servicio de Paso a Paso en Ajustes y vuelve aquí. Si lo dejas para después, podrás usar la app, pero el bloqueo no se activará.',
     a11yContinue: 'Empezar a usar Paso a Paso',
     grant: 'Conceder',
     openSettings: 'Abrir ajustes',
@@ -89,13 +90,9 @@ export const es = {
     lockOn: 'Modo bloqueo activo',
     lockOffSchedule: 'Fuera del horario de bloqueo',
     lockOffSystem: 'Activa el sistema para bloquear las apps elegidas',
-    startMoving: 'Empezar a moverme',
-    starting: 'Activando sensor…',
     pauseSystem: 'Pausar sistema',
     enableSystem: 'Activar sistema',
     emptyApps: 'Selecciona aplicaciones en la pestaña Apps.',
-    startErrorTitle: 'No se pudo empezar',
-    startErrorFallback: 'No se pudo iniciar el conteo de pasos.',
     calories: 'kcal',
     streak: 'Racha',
     streakDays: '{days} días',
@@ -151,12 +148,13 @@ export const es = {
     title: 'Horarios',
     auto: 'Activar bloqueo automáticamente',
     autoHint:
-      'Todos los días, a la hora configurada. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+      'En los días que actives, a la hora configurada. No hace falta marcar la semana completa: con un solo día alcanza. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
-    endPlaceholder: '23:00',
+    endPlaceholder: '23:59',
     invalidRange: 'El inicio tiene que ser anterior al fin.',
     confirm: 'Confirmar cambios',
+    needDay: 'Activa al menos un día para guardar el horario.',
     unconfirmedHint: 'Hasta que confirmes, el bloqueo sigue con el horario anterior.',
     weekdays: {
       0: 'Domingo',
@@ -188,7 +186,6 @@ export const es = {
     openAlarms: 'Alarmas exactas',
     openPrivacy: 'Leer política de privacidad',
     openTerms: 'Leer términos de uso',
-    refresh: 'Actualizar estado',
     privacy: 'Privacidad',
     privacyBody:
       'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
@@ -214,19 +211,14 @@ export const es = {
     goPaso: 'Ir a Paso a Paso',
   },
   runtime: {
-    needMotion:
-      'Necesitamos el permiso de actividad física para contar tus pasos. Actívalo en Ajustes.',
-    movingCredited: 'Pasos registrados. Sigue moviéndote para ganar más minutos.',
-    movingReady: 'Ya estamos contando tus pasos. Camina un poco y verás los créditos aquí.',
-    needSystem: 'Activa el sistema para contar pasos en segundo plano.',
-    needSchedule:
-      'El conteo en segundo plano solo está activo dentro del horario de bloqueo.',
     permHint: 'Para bloquear las apps hace falta: {list}.',
     permOverlay: 'mostrar sobre otras apps',
     permUsage: 'uso de apps',
     permTitle: 'Permisos para bloquear apps',
     permBody:
       'Paso a Paso necesita Accesibilidad, superposición y acceso de uso para interceptar las apps que elegiste.',
+    permA11yBody:
+      'Sin el servicio de accesibilidad no se pueden bloquear las apps. Actívalo en Ajustes; hasta entonces el bloqueo no se puede usar.',
     permBodyOverlayUsage:
       'La superposición muestra el candado de Paso a Paso sobre las apps que tú elegiste. El acceso de uso es un respaldo para saber qué app está en primer plano. Ninguno se usa para anuncios ni para historiales de analítica.',
     later: 'Ahora no',

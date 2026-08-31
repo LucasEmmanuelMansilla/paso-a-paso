@@ -46,13 +46,16 @@ function DayScheduleCard({
   schedule: ScheduleConfig;
   onChange: (next: ScheduleConfig) => void;
 }) {
-  const updateDay = (patch: Partial<DaySchedule>) =>
+  const updateDay = (patch: Partial<DaySchedule>) => {
+    const days = schedule.days.map(item =>
+      item.weekday === day.weekday ? { ...item, ...patch } : item,
+    );
     onChange({
       ...schedule,
-      days: schedule.days.map(item =>
-        item.weekday === day.weekday ? { ...item, ...patch } : item,
-      ),
+      days,
+      enabled: patch.enabled === true ? true : schedule.enabled,
     });
+  };
 
   return (
     <Card>
@@ -61,32 +64,36 @@ function DayScheduleCard({
         value={day.enabled}
         onValueChange={enabled => updateDay({ enabled })}
       />
-      <Muted>{t('schedule.start')}</Muted>
-      <TimeField
-        minutes={day.startMinutes}
-        invalidMessage={t('schedule.invalidRange')}
-        isAllowed={startMinutes => isValidDayWindowRange(startMinutes, day.endMinutes)}
-        onCommit={startMinutes => {
-          if (startMinutes == null || !isValidDayWindowRange(startMinutes, day.endMinutes)) {
-            return;
-          }
-          updateDay({ startMinutes });
-        }}
-      />
-      <Muted>{t('schedule.end')}</Muted>
-      <TimeField
-        minutes={day.endMinutes}
-        allowEmpty
-        placeholder={t('schedule.endPlaceholder')}
-        invalidMessage={t('schedule.invalidRange')}
-        isAllowed={endMinutes => isValidDayWindowRange(day.startMinutes, endMinutes)}
-        onCommit={endMinutes => {
-          if (endMinutes != null && !isValidDayWindowRange(day.startMinutes, endMinutes)) {
-            return;
-          }
-          updateDay({ endMinutes });
-        }}
-      />
+      {day.enabled ? (
+        <>
+          <Muted>{t('schedule.start')}</Muted>
+          <TimeField
+            minutes={day.startMinutes}
+            invalidMessage={t('schedule.invalidRange')}
+            isAllowed={startMinutes => isValidDayWindowRange(startMinutes, day.endMinutes)}
+            onCommit={startMinutes => {
+              if (startMinutes == null || !isValidDayWindowRange(startMinutes, day.endMinutes)) {
+                return;
+              }
+              updateDay({ startMinutes });
+            }}
+          />
+          <Muted>{t('schedule.end')}</Muted>
+          <TimeField
+            minutes={day.endMinutes}
+            allowEmpty
+            placeholder={t('schedule.endPlaceholder')}
+            invalidMessage={t('schedule.invalidRange')}
+            isAllowed={endMinutes => isValidDayWindowRange(day.startMinutes, endMinutes)}
+            onCommit={endMinutes => {
+              if (endMinutes != null && !isValidDayWindowRange(day.startMinutes, endMinutes)) {
+                return;
+              }
+              updateDay({ endMinutes });
+            }}
+          />
+        </>
+      ) : null}
     </Card>
   );
 }

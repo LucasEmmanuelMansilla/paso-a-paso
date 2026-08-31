@@ -1,5 +1,5 @@
-import { Alert } from 'react-native';
 import type { ScheduleConfig } from '../domain/models';
+import { areBlockingPermissionsGranted } from '../domain/setupGate';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
@@ -19,6 +19,7 @@ import { useCreditsStore } from '../stores/creditsStore';
 import { useScheduleStore } from '../stores/scheduleStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { usePermissionPromptStore } from '../stores/permissionPromptStore';
 import { t } from '../i18n';
 
 let started = false;
@@ -111,31 +112,6 @@ export async function bootstrap(): Promise<void> {
   await syncAlarms();
 }
 
-export async function startMoving(): Promise<string> {
-  if (!useSettingsStore.getState().settings.systemEnabled) {
-    return t('runtime.needSystem');
-  }
-  const lock = evaluateSchedule({
-    systemEnabled: true,
-    schedule: useScheduleStore.getState().schedule,
-    clock: appClock,
-  });
-  if (!lock.active) {
-    return t('runtime.needSchedule');
-  }
-  const granted = await nativeActivity?.requestPermissions();
-  if (granted === false) {
-    throw new Error(t('runtime.needMotion'));
-  }
-  await createActivityProvider().startTracking();
-  useActivityStore.getState().setStatus({ error: null });
-  const credited = await refreshActivity();
-  if (credited > 0) {
-    return t('runtime.movingCredited');
-  }
-  return t('runtime.movingReady');
-}
-
 export function blockingPermissionHint(status: PermissionStatus | null): string | null {
   if (!status) {
     return null;
@@ -156,15 +132,18 @@ export function blockingPermissionHint(status: PermissionStatus | null): string 
   return t('runtime.permHint', { list: missing.join(', ') });
 }
 
-export async function enableSystem(enabled: boolean): Promise<void> {
-  useSettingsStore.getState().patch({ systemEnabled: enabled });
+export async function enableSystem(enabled: boolean): Promise<PermissionStatus | null> {
   if (enabled) {
-    await nativeActivity?.requestPermissions();
-    const status = await nativeAppBlock?.getPermissionStatus();
-    if (status) {
-      promptBlockingPermissions(status);
+    const status = nativeAppBlock
+      ? await nativeAppBlock.getPermissionStatus().catch(() => null)
+      : null;
+    if (status && !areBlockingPermissionsGranted(status, true)) {
+      usePermissionPromptStore.getState().show(status);
+      return status;
     }
+    await nativeActivity?.requestPermissions();
   }
+  useSettingsStore.getState().patch({ systemEnabled: enabled });
   await pushNativePolicy();
   if (enabled) {
     try {
@@ -174,35 +153,5 @@ export async function enableSystem(enabled: boolean): Promise<void> {
     }
   }
   await syncAlarms();
-}
-
-function promptBlockingPermissions(status: PermissionStatus): void {
-  const buttons: Array<{ text: string; onPress?: () => void; style?: 'cancel' }> = [];
-  if (!status.overlay) {
-    buttons.push({
-      text: t('settings.overlay'),
-      onPress: () => {
-        nativeAppBlock?.openOverlaySettings().catch(() => undefined);
-      },
-    });
-  }
-  if (!status.usageStats && buttons.length < 2) {
-    buttons.push({
-      text: t('settings.usage'),
-      onPress: () => {
-        nativeAppBlock?.openUsageAccessSettings().catch(() => undefined);
-      },
-    });
-  }
-  if (buttons.length === 0) {
-    return;
-  }
-  if (buttons.length < 3) {
-    buttons.push({ text: t('runtime.later'), style: 'cancel' });
-  }
-  Alert.alert(
-    t('runtime.permTitle'),
-    t('runtime.permBodyOverlayUsage'),
-    buttons,
-  );
+  return null;
 }

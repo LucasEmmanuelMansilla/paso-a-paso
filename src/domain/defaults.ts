@@ -77,10 +77,10 @@ export function emptyDailyActivity(dayKey: string): DailyActivity {
   };
 }
 
-export function defaultWeekSchedule(): DaySchedule[] {
+export function defaultWeekSchedule(enabled = true): DaySchedule[] {
   return [0, 1, 2, 3, 4, 5, 6].map(weekday => ({
     weekday: weekday as DaySchedule['weekday'],
-    enabled: true,
+    enabled,
     startMinutes: weekday === 0 || weekday === 6 ? 9 * 60 : 8 * 60,
     endMinutes: null,
   }));
@@ -88,7 +88,7 @@ export function defaultWeekSchedule(): DaySchedule[] {
 
 export const DEFAULT_SCHEDULE: ScheduleConfig = {
   enabled: false,
-  days: defaultWeekSchedule(),
+  days: defaultWeekSchedule(false),
   pauseUntilWallMs: null,
   pauseUntilElapsedMs: null,
   exceptions: [],

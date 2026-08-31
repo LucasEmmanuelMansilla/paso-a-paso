@@ -288,16 +288,18 @@ const markTone = {
 export function AppModal({
   visible,
   onClose,
+  onAction,
   eyebrow,
   chip,
   chipTone = 'warn',
-  markLabel = '0',
+  markLabel,
   title,
   body,
   actionLabel,
 }: {
   visible: boolean;
   onClose: () => void;
+  onAction?: () => void;
   eyebrow?: string;
   chip?: string;
   chipTone?: 'muted' | 'accent' | 'warn';
@@ -324,19 +326,27 @@ export function AppModal({
         <View style={styles.modalDialog} accessibilityViewIsModal>
           <Card>
             {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-            <View
-              style={[
-                styles.modalMark,
-                { borderColor: mark.border, backgroundColor: mark.bg },
-              ]}>
-              <Text style={[styles.modalMarkLabel, { color: mark.border }]}>
-                {markLabel}
-              </Text>
-            </View>
+            {markLabel ? (
+              <View
+                style={[
+                  styles.modalMark,
+                  { borderColor: mark.border, backgroundColor: mark.bg },
+                ]}>
+                <Text style={[styles.modalMarkLabel, { color: mark.border }]}>
+                  {markLabel}
+                </Text>
+              </View>
+            ) : null}
             {chip ? <Chip label={chip} tone={chipTone} /> : null}
             <Title>{title}</Title>
             <Muted>{body}</Muted>
-            <PrimaryButton label={actionLabel} onPress={onClose} />
+            <PrimaryButton
+              label={actionLabel}
+              onPress={() => {
+                onAction?.();
+                onClose();
+              }}
+            />
           </Card>
         </View>
       </View>

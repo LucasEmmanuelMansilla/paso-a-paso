@@ -4,6 +4,7 @@ import { clampDailyStepGoal, clampStepsPerCreditMinute } from '../defaults';
 import {
   EMPTY_ONBOARDING,
   EMPTY_PERMISSIONS,
+  areBlockingPermissionsGranted,
   areRequiredPermissionsGranted,
   areRuntimePermissionsGranted,
   hydrateOnboarding,
@@ -39,7 +40,19 @@ const runtimeOnly = {
   motion: true,
 };
 
-const configuredSchedule = { ...DEFAULT_SCHEDULE, enabled: true };
+function scheduleWithDays(weekdays: number[], enabled = true) {
+  return {
+    ...DEFAULT_SCHEDULE,
+    enabled,
+    days: defaultWeekSchedule().map(day => ({
+      ...day,
+      enabled: weekdays.includes(day.weekday),
+    })),
+  };
+}
+
+const configuredSchedule = scheduleWithDays([0, 1, 2, 3, 4, 5, 6]);
+const oneDaySchedule = scheduleWithDays([3]);
 
 const confirmed = {
   welcomeConfirmed: true,
@@ -65,9 +78,11 @@ const beforeConversion = {
 };
 
 describe('setupGate', () => {
-  it('exige el horario automático y al menos un día activo', () => {
+  it('acepta un solo día activo y no exige la semana completa', () => {
     expect(isScheduleConfigured(DEFAULT_SCHEDULE)).toBe(false);
-    expect(isScheduleConfigured({ ...DEFAULT_SCHEDULE, enabled: true })).toBe(true);
+    expect(isScheduleConfigured({ ...DEFAULT_SCHEDULE, enabled: true })).toBe(false);
+    expect(isScheduleConfigured(oneDaySchedule)).toBe(true);
+    expect(isScheduleConfigured(scheduleWithDays([1, 5]))).toBe(true);
     expect(
       isScheduleConfigured({
         ...DEFAULT_SCHEDULE,
@@ -86,6 +101,8 @@ describe('setupGate', () => {
   it('separa permisos de runtime y accesibilidad', () => {
     expect(permissionChecklist(EMPTY_PERMISSIONS).accessibility).toBe(false);
     expect(areRuntimePermissionsGranted(runtimeOnly, true)).toBe(true);
+    expect(areBlockingPermissionsGranted(runtimeOnly, true)).toBe(false);
+    expect(areBlockingPermissionsGranted(granted, true)).toBe(true);
     expect(areRequiredPermissionsGranted(runtimeOnly, true)).toBe(false);
     expect(areRequiredPermissionsGranted(granted, true)).toBe(true);
     expect(areRequiredPermissionsGranted(EMPTY_PERMISSIONS, true)).toBe(false);
@@ -93,11 +110,7 @@ describe('setupGate', () => {
   });
 
   it('hidrata el onboarding de usuarios que ya tenían datos', () => {
-    const hydrated = hydrateOnboarding(
-      EMPTY_ONBOARDING,
-      { ...DEFAULT_SCHEDULE, enabled: true },
-      [sampleApp],
-    );
+    const hydrated = hydrateOnboarding(EMPTY_ONBOARDING, oneDaySchedule, [sampleApp]);
     expect(hydrated.welcomeConfirmed).toBe(true);
     expect(hydrated.scheduleConfirmed).toBe(true);
     expect(hydrated.appsConfirmed).toBe(true);
@@ -138,6 +151,17 @@ describe('setupGate', () => {
         permissionsKnown: true,
       }),
     ).toBe('schedule');
+
+    expect(
+      nextSetupStep({
+        schedule: oneDaySchedule,
+        apps: [sampleApp],
+        onboarding: { ...beforeConversion, scheduleConfirmed: true },
+        permissions: EMPTY_PERMISSIONS,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBe('conversion');
 
     expect(
       nextSetupStep({
@@ -209,12 +233,38 @@ describe('setupGate', () => {
       nextSetupStep({
         schedule: configuredSchedule,
         apps: [sampleApp],
+        onboarding: {
+          ...afterConfig,
+          runtimePermissionsConfirmed: true,
+          permissionsConfirmed: true,
+        },
+        permissions: runtimeOnly,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBeNull();
+
+    expect(
+      nextSetupStep({
+        schedule: configuredSchedule,
+        apps: [sampleApp],
         onboarding: afterConfig,
         permissions: null,
         nativeAvailable: true,
         permissionsKnown: false,
       }),
     ).toBe('loading');
+
+    expect(
+      nextSetupStep({
+        schedule: oneDaySchedule,
+        apps: [sampleApp],
+        onboarding: confirmed,
+        permissions: granted,
+        nativeAvailable: true,
+        permissionsKnown: true,
+      }),
+    ).toBeNull();
 
     expect(
       nextSetupStep({
@@ -247,7 +297,7 @@ describe('setupGate', () => {
         nativeAvailable: true,
         permissionsKnown: true,
       }),
-    ).toBeNull();
+    ).toBe('schedule');
 
     expect(
       nextSetupStep({

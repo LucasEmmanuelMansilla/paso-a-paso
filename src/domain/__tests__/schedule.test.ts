@@ -25,7 +25,7 @@ describe('evaluateSchedule', () => {
     const clock = new MutableClock(mondayMorning, 0);
     const decision = evaluateSchedule({
       systemEnabled: true,
-      schedule: { ...DEFAULT_SCHEDULE, enabled: true },
+      schedule: { ...DEFAULT_SCHEDULE, enabled: true, days: defaultWeekSchedule() },
       clock,
     });
     expect(decision.active).toBe(true);
@@ -36,7 +36,7 @@ describe('evaluateSchedule', () => {
     const clock = new MutableClock(atLocal(2026, 8, 24, 7, 59), 0);
     const decision = evaluateSchedule({
       systemEnabled: true,
-      schedule: { ...DEFAULT_SCHEDULE, enabled: true },
+      schedule: { ...DEFAULT_SCHEDULE, enabled: true, days: defaultWeekSchedule() },
       clock,
     });
     expect(decision.active).toBe(false);
@@ -91,11 +91,31 @@ describe('evaluateSchedule', () => {
     const clock = new MutableClock(mondayMorning, 0);
     const decision = evaluateSchedule({
       systemEnabled: false,
-      schedule: { ...DEFAULT_SCHEDULE, enabled: true },
+      schedule: { ...DEFAULT_SCHEDULE, enabled: true, days: defaultWeekSchedule() },
       clock,
     });
     expect(decision.active).toBe(false);
     expect(decision.reason).toBe('system_disabled');
+  });
+
+  it('con un solo día activo, bloquea ese día y no el resto', () => {
+    const wednesdayOnly = {
+      enabled: true,
+      days: defaultWeekSchedule().map(day => ({
+        ...day,
+        enabled: day.weekday === 3,
+      })),
+      pauseUntilWallMs: null,
+      exceptions: [],
+    };
+    const wednesday = new MutableClock(atLocal(2026, 8, 26, 10, 0), 0);
+    expect(
+      evaluateSchedule({ systemEnabled: true, schedule: wednesdayOnly, clock: wednesday }),
+    ).toEqual({ active: true, reason: 'in_window' });
+    const monday = new MutableClock(mondayMorning, 0);
+    expect(
+      evaluateSchedule({ systemEnabled: true, schedule: wednesdayOnly, clock: monday }).reason,
+    ).toBe('day_disabled');
   });
 
   it('soporta ventanas que cruzan medianoche', () => {
@@ -182,7 +202,10 @@ describe('nextEndWallMs', () => {
 describe('schedulesEqual', () => {
   it('considera iguales dos horarios con el mismo contenido', () => {
     expect(
-      schedulesEqual(DEFAULT_SCHEDULE, { ...DEFAULT_SCHEDULE, days: defaultWeekSchedule() }),
+      schedulesEqual(DEFAULT_SCHEDULE, {
+        ...DEFAULT_SCHEDULE,
+        days: defaultWeekSchedule(false),
+      }),
     ).toBe(true);
   });
 
