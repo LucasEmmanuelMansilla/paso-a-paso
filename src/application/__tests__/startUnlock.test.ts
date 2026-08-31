@@ -73,4 +73,17 @@ describe('startUnlock', () => {
     expect(result.grantedMs).toBe(5 * 60_000);
     expect(result.ledger.balanceMs).toBe(0);
   });
+
+  it('permite canjear una cantidad distinta al coste de la app', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    const result = startUnlock({
+      app: instagram,
+      ledger: { ...emptyLedger(clock.dayKey()), balanceMs: 10 * 60_000 },
+      sessions: [],
+      clock,
+      minutes: 3,
+    });
+    expect(result.grantedMs).toBe(3 * 60_000);
+    expect(result.ledger.balanceMs).toBe(7 * 60_000);
+  });
 });

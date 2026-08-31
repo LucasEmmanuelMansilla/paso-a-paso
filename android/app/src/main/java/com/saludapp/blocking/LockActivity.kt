@@ -2,6 +2,7 @@ package com.saludapp.blocking
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -10,6 +11,13 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 
 class LockActivity : ReactActivity() {
   override fun getMainComponentName(): String = "LockOverlay"
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      window.setDecorFitsSystemWindows(true)
+    }
+  }
 
   override fun createReactActivityDelegate(): ReactActivityDelegate {
     return object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
@@ -21,15 +29,18 @@ class LockActivity : ReactActivity() {
 
   @Deprecated("Deprecated in Java")
   override fun onBackPressed() {
-    val home = Intent(Intent.ACTION_MAIN)
-    home.addCategory(Intent.CATEGORY_HOME)
-    home.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    startActivity(home)
+    AppBlocker.goToDesktop(this)
     finish()
   }
 
   companion object {
-    fun show(context: Context, packageName: String, appName: String) {
+    fun show(
+      context: Context,
+      packageName: String,
+      appName: String,
+      autoRedeem: Boolean = false,
+      minutes: Int = 0,
+    ) {
       val intent = Intent(context, LockActivity::class.java)
       intent.addFlags(
         Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -40,6 +51,10 @@ class LockActivity : ReactActivity() {
       )
       intent.putExtra("packageName", packageName)
       intent.putExtra("appName", appName)
+      intent.putExtra("autoRedeem", autoRedeem)
+      if (minutes > 0) {
+        intent.putExtra("minutes", minutes)
+      }
       try {
         context.startActivity(intent)
       } catch (_: Exception) {

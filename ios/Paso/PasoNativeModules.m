@@ -38,7 +38,10 @@ RCT_EXTERN_METHOD(requestIgnoreBatteryOptimizations:(RCTPromiseResolveBlock)reso
 RCT_EXTERN_METHOD(syncPolicy:(NSString *)json
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
-RCT_EXTERN_METHOD(dismissLock:(RCTPromiseResolveBlock)resolve
+RCT_EXTERN_METHOD(dismissLock:(NSString *)packageName
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject)
+RCT_EXTERN_METHOD(openPaso:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 RCT_EXTERN_METHOD(goHome:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)

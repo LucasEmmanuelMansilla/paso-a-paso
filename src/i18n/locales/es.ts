@@ -106,7 +106,7 @@ export const es = {
       '{app} está desbloqueada ahora. El resto sigue bloqueado hasta que tú lo decidas.',
     appsTitle: 'Tiempo listo por app',
     appsHint:
-      'Los minutos indican cuánto podrías gastar en cada app, según la prioridad. Siguen bloqueadas hasta que las desbloquees en la pestaña Apps.',
+      'Los minutos indican cuánto podrías gastar en cada app, según la prioridad. Puedes canjearlos aquí o directamente desde el candado cuando intentes abrirla.',
     appReady: 'Aún bloqueada',
     appUnlocked: 'Desbloqueada ahora',
     appNoTime: 'Sin minutos aún',
@@ -240,7 +240,7 @@ export const es = {
       'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
     terms: 'Términos de uso',
     termsBody:
-      'Los términos describen cuándo se aplica el candado, incluido si una app de tu lista sigue abierta cuando se acaba el tiempo canjeado o llega el horario de bloqueo.',
+      'Los términos describen cuándo se aplica el candado, cómo canjear créditos desde esa pantalla y qué ocurre si una app de tu lista sigue abierta cuando se acaba el tiempo o llega el horario de bloqueo.',
     emergency: 'Desbloqueo de emergencia',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergencyBody:
@@ -256,8 +256,22 @@ export const es = {
     stepsToday: 'Hoy llevas {steps} pasos',
     stepsToMinute: 'Te faltan {steps} pasos para desbloquear 1 minuto.',
     useCredits: 'Usar créditos',
+    useCreditsMinutes: 'Usar créditos · {minutes} min',
     keepMoving: 'Sigue moviéndote',
     goPaso: 'Ir a Paso a Paso',
+    goHome: 'Volver al inicio',
+    balanceLabel: 'Disponibles',
+    costLabel: 'A canjear',
+    minutesToUnlock: 'Minutos a canjear',
+    minutesShort: '{minutes} min',
+    redeemHint: 'Elige cuántos minutos. Al canjear, el candado desaparece y {app} vuelve a primer plano.',
+    emptyHint: 'Camina un poco más para desbloquear esta app.',
+    redeemingChip: 'Canjeando',
+    redeemingTitle: 'Usando tus créditos…',
+    resumingChip: 'Listo',
+    resumingTitle: 'Volviendo a {app}',
+    resumingBody: 'El candado se cierra y la app vuelve a primer plano.',
+    openApp: 'Abrir {app}',
   },
   runtime: {
     permHint: 'Para bloquear las apps hace falta: {list}.',
@@ -335,7 +349,7 @@ export const es = {
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 30 de agosto de 2026.',
+    updated: 'Última actualización: 31 de agosto de 2026.',
     intro:
       'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
@@ -349,7 +363,7 @@ export const es = {
       'Para saber qué app está en pantalla se usa el identificador de paquete, no el contenido. El servicio de accesibilidad no recupera textos, mensajes, fotos ni botones de terceros (canRetrieveWindowContent está desactivado). La superposición muestra solo el candado de Paso a Paso. El acceso de uso es un respaldo del paquete en primer plano. Las alarmas del sistema avisan al reloj de pared y al final de una sesión. No se añaden permisos extra para este rebloqueo.',
     creditsTitle: 'Créditos y sesiones',
     credits:
-      'Una sesión dura el tiempo que pagaste con créditos. Cuando ese tiempo termina, la sesión deja de estar vigente y, si sigues dentro de esa app, el candado se reaplica. Puedes extender una sesión vigente gastando más créditos.',
+      'Una sesión dura el tiempo que pagaste con créditos. Cuando el sistema está activo y tienes saldo, puedes canjearlo desde el candado y elegir cuántos minutos usar, sin abrir primero Paso a Paso. Al canjear, el candado se cierra y la app a la que intentabas entrar vuelve a primer plano. Cuando ese tiempo termina, la sesión deja de estar vigente y, si sigues dentro de esa app, el candado se reaplica. También puedes canjear o extender una sesión desde la pestaña Apps.',
     controlTitle: 'Tu control',
     control:
       'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición, acceso de uso y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos.',

@@ -94,10 +94,17 @@ export function buildNativeLockPolicy(params: {
     }
   }
 
+  const enabled = enabledByPriority(params.apps);
+  const sessionCosts: Record<string, number> = {};
+  for (const app of enabled) {
+    sessionCosts[app.packageName] = app.sessionCostMinutes;
+  }
+
   return {
     systemEnabled: params.systemEnabled,
     lockModeActive: params.lockModeActive,
-    blockedPackages: enabledByPriority(params.apps).map(app => app.packageName),
+    blockedPackages: enabled.map(app => app.packageName),
+    sessionCosts,
     sessions,
     pauseUntilElapsedMs: params.pauseUntilElapsedMs ?? 0,
     schedule: {

@@ -31,7 +31,8 @@ type NativeMap = {
     openNotificationSettings: () => Promise<void>;
     openExactAlarmSettings: () => Promise<void>;
     syncPolicy: (json: string) => Promise<void>;
-    dismissLock: () => Promise<void>;
+    dismissLock: (packageName: string) => Promise<void>;
+    openPaso: () => Promise<void>;
     goHome: () => Promise<void>;
     getBlockingCapability: () => Promise<{
       supported: boolean;

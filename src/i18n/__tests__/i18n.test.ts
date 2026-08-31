@@ -22,6 +22,11 @@ describe('i18n', () => {
       '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
     );
     expect(t('terms.title')).toBe('Términos de uso');
+    expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
+    expect(t('lock.redeemHint', { app: 'Instagram' })).toBe(
+      'Elige cuántos minutos. Al canjear, el candado desaparece y Instagram vuelve a primer plano.',
+    );
+    expect(t('terms.credits')).toContain('elegir cuántos minutos');
   });
 
   it('interpola variables', () => {

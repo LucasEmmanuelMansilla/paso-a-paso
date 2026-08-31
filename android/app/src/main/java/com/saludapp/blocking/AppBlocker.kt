@@ -1,33 +1,45 @@
 package com.saludapp.blocking
 
 import android.accessibilityservice.AccessibilityService
-import android.app.NotificationChannel
-import android.app.NotificationManager
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
-import androidx.core.app.NotificationCompat
-import com.saludapp.R
 import java.lang.ref.WeakReference
 
 object AppBlocker {
-  private const val CHANNEL = "paso-lock"
   private const val USER_HOME_GRACE_MS = 1_500L
+  private const val RESUME_GRACE_MS = 2_000L
   private var lastPackage = ""
   private var lastLockAt = 0L
   private var suppressUntilElapsed = 0L
   private var accessibilityRef: WeakReference<AccessibilityService>? = null
 
-  fun consider(context: Context, packageName: String, accessibility: AccessibilityService? = null) {
+  fun consider(
+    context: Context,
+    packageName: String,
+    accessibility: AccessibilityService? = null,
+    fromUserWindow: Boolean = false,
+  ) {
     if (accessibility != null) {
       accessibilityRef = WeakReference(accessibility)
     }
     if (SystemClock.elapsedRealtime() < suppressUntilElapsed) {
       return
     }
-    if (packageName.isBlank() || shouldIgnore(context, packageName)) {
+    if (packageName.isBlank()) {
+      return
+    }
+    if (shouldIgnore(context, packageName)) {
+      if (fromUserWindow && LockOverlayWindow.isShowing() && isSystemNavPackage(packageName)) {
+        val wait = if (packageName.startsWith("com.android.systemui")) 400L else USER_HOME_GRACE_MS
+        if (SystemClock.elapsedRealtime() - lastLockAt > wait) {
+          dismissOverlay()
+        }
+      }
       return
     }
     if (LockOverlayWindow.isShowing() && packageName == lastPackage) {
@@ -47,7 +59,6 @@ object AppBlocker {
 
     val label = labelFor(context, packageName)
     sendHome(context, accessibility)
-    notifyBlocked(context, label)
     val overlayShown =
       Settings.canDrawOverlays(context) &&
         LockOverlayWindow.show(context, packageName, label, policy)
@@ -74,6 +85,57 @@ object AppBlocker {
     suppressUntilElapsed = SystemClock.elapsedRealtime() + USER_HOME_GRACE_MS
     sendHome(context, accessibilityRef?.get())
     dismissOverlay()
+  }
+
+  /**
+   * Quita el candado y trae de nuevo a primer plano la app que el usuario
+   * intentaba abrir. La gracia evita que el monitor vuelva a bloquearla
+   * mientras la política con la sesión nueva acaba de aplicarse.
+   */
+  fun resumeApp(context: Context, packageName: String, fromActivity: Activity? = null) {
+    if (packageName.isBlank()) {
+      dismissOverlay()
+      return
+    }
+    suppressUntilElapsed = SystemClock.elapsedRealtime() + RESUME_GRACE_MS
+    lastPackage = ""
+    dismissOverlay()
+    val launch = launchIntent(context, packageName) ?: return
+    launch.addFlags(
+      Intent.FLAG_ACTIVITY_NEW_TASK or
+        Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+        Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+        Intent.FLAG_ACTIVITY_NO_ANIMATION,
+    )
+    try {
+      (fromActivity ?: context).startActivity(launch)
+    } catch (_: Exception) {
+      if (fromActivity != null) {
+        try {
+          context.startActivity(launch)
+        } catch (_: Exception) {
+          // El usuario puede reabrir la app desde el launcher; ya no está bloqueada.
+        }
+      }
+    }
+  }
+
+  private fun launchIntent(context: Context, packageName: String): Intent? {
+    val pm = context.packageManager
+    pm.getLaunchIntentForPackage(packageName)?.let { return it }
+    val probe = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    probe.setPackage(packageName)
+    val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      pm.queryIntentActivities(
+        probe,
+        PackageManager.ResolveInfoFlags.of(0),
+      )
+    } else {
+      @Suppress("DEPRECATION")
+      pm.queryIntentActivities(probe, 0)
+    }
+    val info = resolved.firstOrNull()?.activityInfo ?: return null
+    return Intent(probe).setClassName(info.packageName, info.name)
   }
 
   private fun sendHome(context: Context, accessibility: AccessibilityService?) {
@@ -107,32 +169,21 @@ object AppBlocker {
       packageName == "com.android.systemui"
   }
 
+  private fun isSystemNavPackage(packageName: String): Boolean {
+    return packageName.startsWith("com.android.systemui") ||
+      packageName.startsWith("com.android.launcher") ||
+      packageName.startsWith("com.google.android.apps.nexuslauncher") ||
+      packageName.startsWith("com.sec.android.app.launcher") ||
+      packageName.startsWith("com.miui.home") ||
+      packageName.startsWith("com.huawei.android.launcher")
+  }
+
   private fun labelFor(context: Context, packageName: String): String {
     return try {
       val pm = context.packageManager
       pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
     } catch (_: Exception) {
       packageName
-    }
-  }
-
-  private fun notifyBlocked(context: Context, appName: String) {
-    val manager = context.getSystemService(NotificationManager::class.java) ?: return
-    if (Build.VERSION.SDK_INT >= 26) {
-      manager.createNotificationChannel(
-        NotificationChannel(CHANNEL, "Bloqueo", NotificationManager.IMPORTANCE_LOW),
-      )
-    }
-    val notification = NotificationCompat.Builder(context, CHANNEL)
-      .setSmallIcon(R.mipmap.ic_launcher)
-      .setContentTitle("$appName bloqueada")
-      .setContentText(context.getString(R.string.lock_now_body))
-      .setAutoCancel(true)
-      .build()
-    try {
-      manager.notify(91, notification)
-    } catch (_: Exception) {
-      // Sin permiso de notificaciones el bloqueo sigue funcionando.
     }
   }
 }

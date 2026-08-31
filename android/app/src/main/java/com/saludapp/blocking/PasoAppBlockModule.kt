@@ -16,6 +16,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import android.content.pm.PackageManager
+import com.saludapp.MainActivity
 
 class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
@@ -142,9 +143,31 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun dismissLock(promise: Promise) {
+  fun dismissLock(packageName: String, promise: Promise) {
+    val activity = reactContext.currentActivity
+    if (packageName.isNotBlank()) {
+      AppBlocker.resumeApp(reactContext, packageName, activity)
+    } else {
+      AppBlocker.dismissOverlay()
+    }
+    activity?.finish()
+    promise.resolve(true)
+  }
+
+  @ReactMethod
+  fun openPaso(promise: Promise) {
+    val intent = Intent(reactContext, MainActivity::class.java)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+    try {
+      reactContext.startActivity(intent)
+    } catch (_: Exception) {
+      // Algunos OEMs bloquean el arranque desde segundo plano.
+    }
     AppBlocker.dismissOverlay()
-    reactContext.currentActivity?.finish()
+    val activity = reactContext.currentActivity
+    if (activity != null && activity !is MainActivity) {
+      activity.finish()
+    }
     promise.resolve(true)
   }
 

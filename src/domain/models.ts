@@ -117,6 +117,7 @@ export type NativeLockPolicy = {
   systemEnabled: boolean;
   lockModeActive: boolean;
   blockedPackages: string[];
+  sessionCosts: Record<string, number>;
   sessions: Record<string, number>;
   pauseUntilElapsedMs: number;
   schedule: {

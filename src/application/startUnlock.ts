@@ -30,10 +30,12 @@ export function startUnlock(params: {
   ledger: CreditLedger;
   sessions: UnlockSession[];
   clock: Clock;
+  minutes?: number;
 }): { ledger: CreditLedger; sessions: UnlockSession[]; grantedMs: number } {
   const ledger = rolloverLedgerIfNeeded(params.ledger, params.clock);
-  const requestedMs = requestedUnlockMs(params.app.sessionCostMinutes);
-  if (!canAffordUnlock(ledger.balanceMs, params.app.sessionCostMinutes)) {
+  const costMinutes = params.minutes ?? params.app.sessionCostMinutes;
+  const requestedMs = requestedUnlockMs(costMinutes);
+  if (!canAffordUnlock(ledger.balanceMs, costMinutes)) {
     return { ledger, sessions: params.sessions, grantedMs: 0 };
   }
 

@@ -123,7 +123,8 @@ class PasoAppBlock: NSObject {
   @objc func openExactAlarmSettings(_ resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
   @objc func requestIgnoreBatteryOptimizations(_ resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
   @objc func syncPolicy(_ json: String, resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
-  @objc func dismissLock(_ resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
+  @objc func dismissLock(_ packageName: String, resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
+  @objc func openPaso(_ resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
   @objc func goHome(_ resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) { resolve(true) }
 }
 

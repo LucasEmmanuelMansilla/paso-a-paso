@@ -35,7 +35,12 @@ class AppMonitorService : AccessibilityService() {
     }
     val pkg = event.packageName?.toString() ?: return
     ForegroundWatch.rememberPackage(pkg)
-    AppBlocker.consider(this, pkg, this)
+    AppBlocker.consider(
+      this,
+      pkg,
+      this,
+      fromUserWindow = type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
+    )
   }
 
   override fun onInterrupt() = Unit

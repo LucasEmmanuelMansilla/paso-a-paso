@@ -24,6 +24,7 @@ data class NativePolicy(
   val systemEnabled: Boolean,
   val lockModeActive: Boolean,
   val blockedPackages: Set<String>,
+  val sessionCosts: Map<String, Int>,
   val sessions: Map<String, Long>,
   val pauseUntilElapsedMs: Long,
   val display: JSONObject,
@@ -143,17 +144,23 @@ object PolicyStore {
       sessionObj.keys().forEach { key ->
         sessions[key] = sessionObj.optLong(key)
       }
+      val sessionCosts = mutableMapOf<String, Int>()
+      val costsObj = obj.optJSONObject("sessionCosts") ?: JSONObject()
+      costsObj.keys().forEach { key ->
+        sessionCosts[key] = costsObj.optInt(key)
+      }
       NativePolicy(
         systemEnabled = obj.optBoolean("systemEnabled", false),
         lockModeActive = obj.optBoolean("lockModeActive", false),
         blockedPackages = packages,
+        sessionCosts = sessionCosts,
         sessions = sessions,
         pauseUntilElapsedMs = obj.optLong("pauseUntilElapsedMs", 0),
         display = obj.optJSONObject("display") ?: JSONObject(),
         schedule = parseSchedule(obj.optJSONObject("schedule")),
       )
     } catch (_: Exception) {
-      NativePolicy(false, false, emptySet(), emptyMap(), 0, JSONObject(), null)
+      NativePolicy(false, false, emptySet(), emptyMap(), emptyMap(), 0, JSONObject(), null)
     }
   }
 
