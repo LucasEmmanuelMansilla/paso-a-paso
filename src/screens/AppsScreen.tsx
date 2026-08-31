@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { KeyboardScrollView } from '../components/KeyboardScrollView';
 import {
   AppModal,
   Card,
   Chip,
+  Eyebrow,
   Field,
   GhostButton,
   Muted,
@@ -15,6 +17,7 @@ import {
 } from '../components/ui';
 import { movePriority } from '../domain/priorityAllocation';
 import { formatMinutes } from '../domain/format';
+import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
 import { useAppsStore } from '../stores/appsStore';
 import { pushNativePolicy } from '../application/runtime';
 import type { BlockedApp } from '../domain/models';
@@ -23,7 +26,7 @@ import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { t } from '../i18n';
-import { spacing } from '../theme';
+import { colors, spacing, type } from '../theme';
 
 type CreditsModal =
   | { kind: 'none' }
@@ -71,8 +74,15 @@ export function AppsScreen() {
   const setApps = useAppsStore(s => s.setApps);
   const upsert = useAppsStore(s => s.upsert);
   const ledger = useCreditsStore(s => s.ledger);
+  const sessions = useSessionStore(s => s.sessions);
   const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
+  const liveSessions = restoreSessions(sessions, appClock);
   const [modal, setModal] = useState<CreditsModal>({ kind: 'none' });
+
+  const remainingFor = (appId: string) => {
+    const session = liveSessions.find(item => item.appId === appId);
+    return session ? sessionRemainingMs(session, appClock) : 0;
+  };
 
   const move = (id: string, direction: 'up' | 'down') => {
     setApps(movePriority(apps, id, direction));
@@ -130,9 +140,18 @@ export function AppsScreen() {
         body={copy?.body ?? ''}
         actionLabel={copy?.actionLabel ?? ''}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('apps.title')}</Title>
         <Muted>{t('apps.subtitle')}</Muted>
+        <Card>
+          <Eyebrow>{t('apps.balanceTitle')}</Eyebrow>
+          <Text style={styles.balance}>{formatMinutes(ledger.balanceMs)}</Text>
+          <Muted>
+            {availableMinutes > 0
+              ? t('apps.balanceReady', { minutes: formatMinutes(ledger.balanceMs) })
+              : t('apps.balanceEmpty')}
+          </Muted>
+        </Card>
         {apps.length === 0 ? (
           <Card>
             <Muted>{t('apps.empty')}</Muted>
@@ -141,48 +160,86 @@ export function AppsScreen() {
           apps
             .slice()
             .sort((a, b) => a.priority - b.priority)
-            .map(app => (
-              <Card key={app.id}>
-                <SwitchRow
-                  title={app.displayName}
-                  subtitle={`${t('apps.priority', { priority: app.priority })} · ${t('apps.cost', { minutes: app.sessionCostMinutes })}`}
-                  value={app.enabled}
-                  onValueChange={enabled => {
-                    upsert({ ...app, enabled });
-                    pushNativePolicy().catch(() => undefined);
-                  }}
-                />
-                <View style={styles.row}>
-                  <Chip label={`#${app.priority}`} tone="accent" />
-                  <GhostButton label={t('apps.up')} onPress={() => move(app.id, 'up')} />
-                  <GhostButton label={t('apps.down')} onPress={() => move(app.id, 'down')} />
-                </View>
-                <GhostButton label={t('apps.useCredits')} onPress={() => unlock(app)} />
-                <Field
-                  keyboardType="number-pad"
-                  value={String(app.sessionCostMinutes)}
-                  onChangeText={value => {
-                    const sessionCostMinutes = Math.max(1, Number(value) || 1);
-                    upsert({ ...app, sessionCostMinutes });
-                  }}
-                />
-                {availableMinutes > 0 &&
-                !canAffordUnlock(ledger.balanceMs, app.sessionCostMinutes) ? (
-                  <Muted>
-                    {t('apps.insufficientBody', {
-                      available: availableMinutes,
-                      requested: app.sessionCostMinutes,
+            .map(app => {
+              const remainingMs = remainingFor(app.id);
+              const unlocked = remainingMs > 0;
+              return (
+                <Card key={app.id}>
+                  <Text style={styles.appName}>{app.displayName}</Text>
+                  <View style={styles.row}>
+                    <Chip
+                      label={
+                        unlocked
+                          ? t('apps.unlockedChip')
+                          : app.enabled
+                            ? t('apps.enabledChip')
+                            : t('apps.disabledChip')
+                      }
+                      tone={unlocked ? 'accent' : app.enabled ? 'warn' : 'muted'}
+                    />
+                    <Chip label={`#${app.priority}`} tone="accent" />
+                  </View>
+                  {unlocked ? (
+                    <Muted>{t('apps.remaining', { time: formatMinutes(remainingMs) })}</Muted>
+                  ) : null}
+                  <SwitchRow
+                    title={t('apps.blockSwitch')}
+                    subtitle={
+                      app.enabled ? t('apps.blockSwitchOn') : t('apps.blockSwitchOff')
+                    }
+                    value={app.enabled}
+                    onValueChange={enabled => {
+                      upsert({ ...app, enabled });
+                      pushNativePolicy().catch(() => undefined);
+                    }}
+                  />
+                  <Muted>{t('apps.priorityHint')}</Muted>
+                  <View style={styles.row}>
+                    <GhostButton label={t('apps.up')} onPress={() => move(app.id, 'up')} />
+                    <GhostButton label={t('apps.down')} onPress={() => move(app.id, 'down')} />
+                  </View>
+                  <Muted>{t('apps.costLabel')}</Muted>
+                  <View style={styles.costRow}>
+                    <Field
+                      style={styles.costField}
+                      keyboardType="number-pad"
+                      accessibilityLabel={t('apps.costLabel')}
+                      value={String(app.sessionCostMinutes)}
+                      onChangeText={value => {
+                        const sessionCostMinutes = Math.max(1, Number(value) || 1);
+                        upsert({ ...app, sessionCostMinutes });
+                      }}
+                    />
+                    <Text style={styles.costUnit}>{t('apps.costUnit')}</Text>
+                  </View>
+                  <Muted>{t('apps.costHint')}</Muted>
+                  {availableMinutes > 0 &&
+                  !canAffordUnlock(ledger.balanceMs, app.sessionCostMinutes) ? (
+                    <Muted>
+                      {t('apps.insufficientBody', {
+                        available: availableMinutes,
+                        requested: app.sessionCostMinutes,
+                      })}
+                    </Muted>
+                  ) : null}
+                  <PrimaryButton
+                    label={t(unlocked ? 'apps.unlockAdd' : 'apps.unlockNow', {
+                      minutes: app.sessionCostMinutes,
                     })}
-                  </Muted>
-                ) : null}
-              </Card>
-            ))
+                    onPress={() => {
+                      unlock(app).catch(() => undefined);
+                    }}
+                  />
+                </Card>
+              );
+            })
         )}
         <PrimaryButton
           label={t('apps.pick')}
+          variant="soft"
           onPress={() => navigation.navigate('AppPicker' as never)}
         />
-      </ScrollView>
+      </KeyboardScrollView>
     </Screen>
   );
 }
@@ -192,10 +249,31 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingBottom: 48,
   },
+  balance: {
+    ...type.display,
+    fontSize: 32,
+    color: colors.accent,
+  },
+  appName: {
+    ...type.subtitle,
+    color: colors.ink,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     flexWrap: 'wrap',
+  },
+  costRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  costField: {
+    flex: 1,
+  },
+  costUnit: {
+    ...type.subtitle,
+    color: colors.muted,
   },
 });

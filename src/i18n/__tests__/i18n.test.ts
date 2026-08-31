@@ -4,11 +4,14 @@ describe('i18n', () => {
   it('resuelve claves anidadas en español', () => {
     expect(t('home.enableSystem')).toBe('Activar sistema');
     expect(t('home.earnedTitle')).toBe('Tiempo ganado');
-    expect(t('home.goToApps')).toBe('Elegir cuándo desbloquear');
+    expect(t('home.goToApps')).toBe('Ir a desbloquear');
     expect(t('home.appReady')).toBe('Aún bloqueada');
     expect(t('setup.scheduleTitle')).toBe('Elige tu horario de bloqueo');
     expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
+    expect(t('apps.blockSwitch')).toBe('Incluir en el bloqueo');
+    expect(t('apps.costLabel')).toBe('Minutos por cada desbloqueo');
+    expect(t('apps.unlockNow', { minutes: 10 })).toBe('Desbloquear ahora · 10 min');
     expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
     expect(t('apps.insufficientTitle')).toBe('Créditos insuficientes');
     expect(t('apps.redeemedTitle')).toBe('Tiempo canjeado');

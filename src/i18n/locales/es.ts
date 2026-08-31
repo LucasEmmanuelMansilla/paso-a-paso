@@ -138,7 +138,7 @@ export const es = {
   apps: {
     title: 'Aplicaciones',
     subtitle:
-      'El orden es la prioridad. Pulsa Usar créditos cuando quieras desbloquear; no ocurre solo.',
+      'Tú eliges cuáles se bloquean y cuándo gastar el tiempo ganado. El orden es la prioridad.',
     empty: 'Todavía no hay apps controladas.',
     priority: 'Prioridad {priority}',
     cost: '{minutes} min por desbloqueo',
@@ -146,6 +146,25 @@ export const es = {
     down: 'Bajar',
     useCredits: 'Usar créditos',
     pick: 'Seleccionar aplicaciones',
+    balanceTitle: 'Tiempo ganado',
+    balanceReady:
+      'Tienes {minutes} listos. Cada desbloqueo resta los minutos que indiques en esa app.',
+    balanceEmpty:
+      'Todavía no hay minutos. Camina para generar tiempo y desbloquea aquí cuando quieras.',
+    blockSwitch: 'Incluir en el bloqueo',
+    blockSwitchOn: 'Esta app se bloquea en el horario seleccionado hasta que tú la desbloquees.',
+    blockSwitchOff: 'Esta app no se bloquea, aunque el horario esté activo.',
+    enabledChip: 'Se bloquea',
+    disabledChip: 'No se bloquea',
+    unlockedChip: 'Desbloqueada ahora',
+    remaining: 'Quedan {time}',
+    priorityHint: 'La de más arriba recibe primero el tiempo ganado.',
+    costLabel: 'Minutos por cada desbloqueo',
+    costHint:
+      'Son minutos de tiempo ganado, no pasos. Al desbloquear se restan de tu saldo.',
+    costUnit: 'min',
+    unlockNow: 'Desbloquear ahora · {minutes} min',
+    unlockAdd: 'Sumar {minutes} min más',
     noCreditsTitle: 'Sin créditos',
     noCreditsBody: 'Camina un poco más para desbloquear esta app.',
     noCreditsChip: 'Saldo vacío',
