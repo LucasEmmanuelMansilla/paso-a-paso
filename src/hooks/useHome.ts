@@ -45,6 +45,13 @@ export function useHome() {
     clock: appClock,
   });
   const activeSession = liveSessions[0];
+  const unlockedByAppId: Record<string, number> = {};
+  for (const session of liveSessions) {
+    const remaining = sessionRemainingMs(session, appClock);
+    if (remaining > 0) {
+      unlockedByAppId[session.appId] = remaining;
+    }
+  }
 
   return {
     greeting: greetingForHour(new Date().getHours()).toUpperCase(),
@@ -68,6 +75,8 @@ export function useHome() {
     allocation,
     activeSession,
     remainingMs: activeSession ? sessionRemainingMs(activeSession, appClock) : 0,
+    hasCredits: ledger.balanceMs > 0,
+    unlockedByAppId,
     bootstrap,
     refreshActivity,
     enableSystem,

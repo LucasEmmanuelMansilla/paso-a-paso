@@ -96,6 +96,29 @@ export const es = {
     calories: 'kcal',
     streak: 'Racha',
     streakDays: '{days} días',
+    earnedTitle: 'Tiempo ganado',
+    earnedBody:
+      'Caminando has generado este tiempo. Las apps no se desbloquean solas: tú decides cuándo y en cuál usarlo.',
+    earnedEmpty:
+      'Todavía no hay minutos. Camina para generar tiempo de desbloqueo; tú eliges cuándo usarlo.',
+    unlockingNow: 'Desbloqueo en curso',
+    unlockingNowBody:
+      '{app} está desbloqueada ahora. El resto sigue bloqueado hasta que tú lo decidas.',
+    appsTitle: 'Tiempo listo por app',
+    appsHint:
+      'Los minutos indican cuánto podrías gastar en cada app, según la prioridad. Siguen bloqueadas hasta que las desbloquees en la pestaña Apps.',
+    appReady: 'Aún bloqueada',
+    appUnlocked: 'Desbloqueada ahora',
+    appNoTime: 'Sin minutos aún',
+    appIdle: 'No se bloquea ahora',
+    goToApps: 'Ir a desbloquear',
+    systemHintOn:
+      'Pausar el sistema deja las apps libres, aunque estés en horario de bloqueo.',
+    systemHintOff:
+      'Al activarlo, las apps elegidas se bloquean en el horario que configuraste.',
+    blockingNow: 'Bloqueando ahora',
+    notBlocking: 'Fuera de horario',
+    systemPausedChip: 'Sistema pausado',
   },
   activity: {
     title: 'Actividad',
@@ -114,7 +137,8 @@ export const es = {
   },
   apps: {
     title: 'Aplicaciones',
-    subtitle: 'El orden es la prioridad de desbloqueo.',
+    subtitle:
+      'El orden es la prioridad. Pulsa Usar créditos cuando quieras desbloquear; no ocurre solo.',
     empty: 'Todavía no hay apps controladas.',
     priority: 'Prioridad {priority}',
     cost: '{minutes} min por desbloqueo',
