@@ -1,7 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, AppState, ScrollView, StyleSheet } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { Card, Field, GhostButton, Muted, PrimaryButton, Screen, SwitchRow, Title } from '../components/ui';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, AppState, Keyboard, StyleSheet } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { KeyboardScrollView } from '../components/KeyboardScrollView';
+import {
+  AppModal,
+  Card,
+  Field,
+  GhostButton,
+  Muted,
+  PrimaryButton,
+  Screen,
+  SwitchRow,
+  Title,
+} from '../components/ui';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
 import { useSettingsStore } from '../stores/settingsStore';
 import { nativeAppBlock } from '../infrastructure/native/modules';
@@ -10,13 +21,16 @@ import { enableSystem, pushNativePolicy } from '../application/runtime';
 import { consumeCredits } from '../domain/creditLedger';
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
-import {
-  clampDailyStepGoal,
-  clampStepsPerCreditMinute,
-  MINUTE_MS,
-} from '../domain/defaults';
+import { MINUTE_MS } from '../domain/defaults';
 import { t } from '../i18n';
 import { spacing } from '../theme';
+import {
+  commitConversionDraft,
+  conversionDraftFromSettings,
+  conversionDraftIsDirty,
+  conversionDraftIsValid,
+  type ConversionDraft,
+} from './conversionDraft';
 
 const EMPTY_PERMISSIONS: PermissionStatus = {
   activityRecognition: false,
@@ -37,9 +51,22 @@ export function SettingsScreen() {
   const navigation = useNavigation();
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
-  const setConversion = useSettingsStore(s => s.setConversion);
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
   const [a11yOpen, setA11yOpen] = useState(false);
+  const [conversionModalOpen, setConversionModalOpen] = useState(false);
+  const [draft, setDraft] = useState<ConversionDraft>(() =>
+    conversionDraftFromSettings(settings),
+  );
+  const conversionDirty = conversionDraftIsDirty(draft, settings);
+  const conversionValid = conversionDraftIsValid(draft);
+  const canSaveConversion = conversionDirty && conversionValid;
+
+  useFocusEffect(
+    useCallback(() => {
+      setConversionModalOpen(false);
+      setDraft(conversionDraftFromSettings(useSettingsStore.getState().settings));
+    }, []),
+  );
 
   useEffect(() => {
     const load = () => {
@@ -56,6 +83,25 @@ export function SettingsScreen() {
     });
     return () => sub.remove();
   }, []);
+
+  const confirmConversion = () => {
+    if (!canSaveConversion) {
+      return;
+    }
+    Keyboard.dismiss();
+    setConversionModalOpen(true);
+  };
+
+  const applyConversion = () => {
+    const current = useSettingsStore.getState().settings;
+    const next = commitConversionDraft(draft, current);
+    if (!next) {
+      return;
+    }
+    useSettingsStore.getState().patch(next);
+    setDraft(conversionDraftFromSettings(next));
+    pushNativePolicy().catch(() => undefined);
+  };
 
   const emergency = async () => {
     Alert.alert(t('settings.emergencyTitle'), t('settings.emergencyBody'), [
@@ -79,6 +125,16 @@ export function SettingsScreen() {
 
   return (
     <Screen>
+      <AppModal
+        visible={conversionModalOpen}
+        onClose={() => setConversionModalOpen(false)}
+        onAction={applyConversion}
+        chip={t('settings.conversion')}
+        chipTone="accent"
+        title={t('settings.conversionConfirm')}
+        body={t('settings.conversionConfirmBody')}
+        actionLabel={t('common.save')}
+      />
       <AccessibilityDisclosureModal
         visible={a11yOpen}
         onDecline={() => setA11yOpen(false)}
@@ -87,7 +143,7 @@ export function SettingsScreen() {
           nativeAppBlock?.openAccessibilitySettings();
         }}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('settings.title')}</Title>
         <Card>
           <SwitchRow
@@ -108,29 +164,39 @@ export function SettingsScreen() {
           <Muted>{t('settings.stepsPerMinute')}</Muted>
           <Field
             keyboardType="number-pad"
-            value={String(settings.conversion.stepsPerCreditMinute)}
-            onChangeText={value =>
-              setConversion({
-                stepsPerCreditMinute: clampStepsPerCreditMinute(Number(value)),
-              })
-            }
+            value={draft.stepsText}
+            onChangeText={value => setDraft(current => ({ ...current, stepsText: value }))}
           />
           <Muted>{t('settings.metersPerMinute')}</Muted>
           <Field
             keyboardType="number-pad"
-            value={String(settings.conversion.metersPerCreditMinute)}
-            onChangeText={value =>
-              setConversion({ metersPerCreditMinute: Math.max(1, Number(value) || 1) })
-            }
+            value={draft.metersText}
+            onChangeText={value => setDraft(current => ({ ...current, metersText: value }))}
           />
           <Muted>{t('settings.dailyGoal')}</Muted>
           <Field
             keyboardType="number-pad"
-            value={String(settings.dailyStepGoal)}
-            onChangeText={value =>
-              patch({ dailyStepGoal: clampDailyStepGoal(Number(value) || 0) })
-            }
+            value={draft.goalText}
+            onChangeText={value => setDraft(current => ({ ...current, goalText: value }))}
           />
+          {conversionDirty ? (
+            <>
+              <Muted>
+                {conversionValid
+                  ? t('settings.conversionUnconfirmedHint')
+                  : t('settings.conversionNeedValue')}
+              </Muted>
+              <PrimaryButton
+                label={t('settings.conversionConfirm')}
+                disabled={!canSaveConversion}
+                onPress={confirmConversion}
+              />
+              <GhostButton
+                label={t('common.cancel')}
+                onPress={() => setDraft(conversionDraftFromSettings(settings))}
+              />
+            </>
+          ) : null}
         </Card>
         <Card>
           <Title>{t('settings.permissions')}</Title>
@@ -185,7 +251,7 @@ export function SettingsScreen() {
           />
         </Card>
         <PrimaryButton label={t('settings.emergency')} onPress={emergency} variant="warn" />
-      </ScrollView>
+      </KeyboardScrollView>
     </Screen>
   );
 }

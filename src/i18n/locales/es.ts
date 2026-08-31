@@ -174,6 +174,12 @@ export const es = {
     stepsPerMinute: 'Pasos por 1 minuto de desbloqueo',
     metersPerMinute: 'Metros por 1 minuto de desbloqueo',
     dailyGoal: 'Objetivo diario de pasos',
+    conversionConfirm: 'Confirmar cambios',
+    conversionConfirmBody:
+      '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
+    conversionNeedValue: 'Indica al menos 1 paso, 1 metro y un objetivo diario.',
+    conversionUnconfirmedHint:
+      'Hasta que confirmes, se siguen usando los valores de conversión anteriores.',
     permissions: 'Permisos',
     accessibility: 'Accesibilidad',
     overlay: 'Superposición',

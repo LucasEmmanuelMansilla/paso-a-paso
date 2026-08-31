@@ -11,6 +11,10 @@ describe('i18n', () => {
     expect(t('apps.redeemedTitle')).toBe('Tiempo canjeado');
     expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
     expect(t('schedule.confirm')).toBe('Confirmar cambios');
+    expect(t('settings.conversionConfirm')).toBe('Confirmar cambios');
+    expect(t('settings.conversionConfirmBody')).toBe(
+      '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
+    );
     expect(t('terms.title')).toBe('Términos de uso');
   });
 

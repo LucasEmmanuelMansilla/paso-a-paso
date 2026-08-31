@@ -24,6 +24,14 @@ export function clampStepsPerCreditMinute(value: number): number {
   return parsed;
 }
 
+export function clampMetersPerCreditMinute(value: number): number {
+  const parsed = Math.floor(value);
+  if (!Number.isFinite(parsed) || parsed < 1) {
+    return 1;
+  }
+  return parsed;
+}
+
 export function clampDailyStepGoal(value: number): number {
   const parsed = Math.floor(value);
   if (!Number.isFinite(parsed)) {
