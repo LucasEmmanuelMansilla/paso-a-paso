@@ -10,6 +10,19 @@ const app = (packageName: string, displayName: string): InstalledApp => ({
   displayName,
 });
 
+describe('SUGGESTED_APPS', () => {
+  it('incluye solo TikTok internacional, no la variante de Asia', () => {
+    const tiktok = SUGGESTED_APPS.filter(item => item.displayName === 'TikTok');
+
+    expect(tiktok).toEqual([
+      { packageName: 'com.zhiliaoapp.musically', displayName: 'TikTok' },
+    ]);
+    expect(SUGGESTED_APPS.some(item => item.packageName === 'com.ss.android.ugc.trill')).toBe(
+      false,
+    );
+  });
+});
+
 describe('mergeInstalledWithSuggestions', () => {
   it('mantiene Instagram, Facebook y TikTok aunque el listado nativo no las traiga', () => {
     const installed = [app('com.android.chrome', 'Chrome')];

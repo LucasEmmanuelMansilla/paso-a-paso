@@ -3,7 +3,6 @@ import type { InstalledApp } from '../infrastructure/activity/types';
 export const SUGGESTED_APPS: InstalledApp[] = [
   { packageName: 'com.instagram.android', displayName: 'Instagram' },
   { packageName: 'com.zhiliaoapp.musically', displayName: 'TikTok' },
-  { packageName: 'com.ss.android.ugc.trill', displayName: 'TikTok' },
   { packageName: 'com.google.android.youtube', displayName: 'YouTube' },
   { packageName: 'com.reddit.frontpage', displayName: 'Reddit' },
   { packageName: 'com.twitter.android', displayName: 'X' },

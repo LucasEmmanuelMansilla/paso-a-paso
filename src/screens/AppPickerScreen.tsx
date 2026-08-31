@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, Chip, Field, Muted, Screen, Title } from '../components/ui';
+import { Card, Chip, Field, Screen, Title } from '../components/ui';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { InstalledApp } from '../infrastructure/activity/types';
 import { useAppsStore } from '../stores/appsStore';
@@ -67,10 +67,7 @@ export function AppPickerList() {
           <Pressable key={app.packageName} onPress={() => toggle(app)}>
             <Card>
               <View style={styles.row}>
-                <View style={styles.grow}>
-                  <Text style={styles.name}>{app.displayName}</Text>
-                  <Muted>{app.packageName}</Muted>
-                </View>
+                <Text style={[styles.name, styles.grow]}>{app.displayName}</Text>
                 <Chip
                   label={selected ? t('picker.added') : t('picker.add')}
                   tone={selected ? 'accent' : 'muted'}
