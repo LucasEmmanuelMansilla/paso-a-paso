@@ -1,19 +1,11 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# Line numbers for readable Play Console / retrace stack traces.
+# Números de línea para desofuscar crashes y ANR en Play Console.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 -keepattributes *Annotation*
 -keepattributes InnerClasses,EnclosingMethod,Signature
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
 
-# App native modules, accessibility overlay, receivers and services.
+# Código nativo de la app: overlay, accesibilidad, receivers y módulos RN.
 -keep class com.saludapp.** { *; }
 
 # React Native bridge / TurboModules / JNI.
@@ -43,6 +35,20 @@
 # MMKV
 -keep class com.tencent.mmkv.** { *; }
 
-# Notifee
--keep class io.invertase.notifee.** { *; }
+# Notifee instancia receivers/servicios por nombre de clase.
 -keep class app.notifee.** { *; }
+-keep class io.invertase.notifee.** { *; }
+
+# WorkManager + Room. R8 full mode rompe el lookup de WorkDatabase_Impl
+# (crash al arrancar: Failed to create an instance of class
+# androidx.work.impl.WorkDatabase.canonicalName). Notifee arranca
+# WorkManager desde androidx.startup.InitializationProvider.
+-keep class androidx.startup.** { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase
+-keep class * extends androidx.work.Worker
+-keep class * extends androidx.work.ListenableWorker
+-keep class * extends androidx.work.InputMerger
+-dontwarn androidx.work.**
+-dontwarn androidx.room.**
