@@ -16,7 +16,7 @@ export function ScheduleScreen() {
   const [draft, setDraft] = useState(saved);
   const dirty = !schedulesEqual(draft, saved);
   const hasDay = hasEnabledScheduleDay(draft);
-  const canSave = dirty && (hasDay || !draft.enabled);
+  const canSave = dirty && hasDay;
 
   useFocusEffect(
     useCallback(() => {
@@ -29,12 +29,12 @@ export function ScheduleScreen() {
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('schedule.title')}</Title>
         <ScheduleForm schedule={draft} onChange={setDraft} />
-        {dirty && !hasDay && draft.enabled ? <Muted>{t('schedule.needDay')}</Muted> : null}
-        {dirty && (hasDay || !draft.enabled) ? <Muted>{t('schedule.unconfirmedHint')}</Muted> : null}
+        {dirty && !hasDay ? <Muted>{t('schedule.needDay')}</Muted> : null}
+        {dirty && hasDay ? <Muted>{t('schedule.unconfirmedHint')}</Muted> : null}
         <PrimaryButton
           label={t('schedule.confirm')}
           disabled={!canSave}
-          onPress={() => applySchedule(draft)}
+          onPress={() => applySchedule({ ...draft, enabled: true })}
         />
       </KeyboardScrollView>
     </Screen>

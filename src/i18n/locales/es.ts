@@ -189,9 +189,8 @@ export const es = {
   },
   schedule: {
     title: 'Horarios',
-    auto: 'Activar bloqueo automáticamente',
     autoHint:
-      'En los días que actives, a la hora configurada. No hace falta marcar la semana completa: con un solo día alcanza. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+      'Activa los días que quieras, uno a uno. Basta con un día. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:59',

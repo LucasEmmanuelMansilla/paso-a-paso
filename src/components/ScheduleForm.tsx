@@ -14,14 +14,7 @@ export function ScheduleForm({
 }) {
   return (
     <>
-      <Card>
-        <SwitchRow
-          title={t('schedule.auto')}
-          subtitle={t('schedule.autoHint')}
-          value={schedule.enabled}
-          onValueChange={enabled => onChange({ ...schedule, enabled })}
-        />
-      </Card>
+      <Muted>{t('schedule.autoHint')}</Muted>
       {schedule.days
         .slice()
         .sort((a, b) => a.weekday - b.weekday)
@@ -53,7 +46,7 @@ function DayScheduleCard({
     onChange({
       ...schedule,
       days,
-      enabled: patch.enabled === true ? true : schedule.enabled,
+      enabled: days.some(item => item.enabled),
     });
   };
 
