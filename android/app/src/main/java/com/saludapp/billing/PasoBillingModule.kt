@@ -33,6 +33,7 @@ class PasoBillingModule(private val reactContext: ReactApplicationContext) :
     .enablePendingPurchases(
       PendingPurchasesParams.newBuilder().enableOneTimeProducts().build(),
     )
+    .enableAutoServiceReconnection()
     .build()
 
   private data class Waiter(
@@ -244,12 +245,12 @@ class PasoBillingModule(private val reactContext: ReactApplicationContext) :
         .build()
     }
     val params = QueryProductDetailsParams.newBuilder().setProductList(products).build()
-    billing.queryProductDetailsAsync(params) { result, details ->
+    billing.queryProductDetailsAsync(params) { result, queryResult ->
       if (result.responseCode != BillingClient.BillingResponseCode.OK) {
         done(emptyList(), result.debugMessage ?: "No se pudieron leer los productos")
         return@queryProductDetailsAsync
       }
-      done(details ?: emptyList(), null)
+      done(queryResult.productDetailsList, null)
     }
   }
 
@@ -265,7 +266,7 @@ class PasoBillingModule(private val reactContext: ReactApplicationContext) :
         return@queryPurchasesAsync
       }
       val active = (purchases ?: emptyList()).filter {
-        it.purchaseState == Purchase.PurchaseState.PURCHASED
+        it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isSuspended
       }
       done(active, null)
     }
@@ -328,7 +329,9 @@ class PasoBillingModule(private val reactContext: ReactApplicationContext) :
   }
 
   private fun formattedPrice(details: ProductDetails): String {
-    val oneTime = details.oneTimePurchaseOfferDetails?.formattedPrice
+    val oneTime =
+      details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
+        ?: details.oneTimePurchaseOfferDetails?.formattedPrice
     if (!oneTime.isNullOrBlank()) {
       return oneTime
     }

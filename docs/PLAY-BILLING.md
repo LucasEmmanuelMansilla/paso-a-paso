@@ -1,6 +1,6 @@
 # Paso Plus — Google Play Billing
 
-Las compras in-app van por **Google Play Billing** (obligatorio para bienes digitales en Play Store). No hay Stripe, RevenueCat ni servidor propio.
+Las compras in-app van por **Google Play Billing 8.3.0** (Play exige ≥ 8.0.0). No hay Stripe, RevenueCat ni servidor propio.
 
 ## Productos a crear en Play Console
 
