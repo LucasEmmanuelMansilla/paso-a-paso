@@ -6,6 +6,9 @@ import { buildActivityInsights } from '../infrastructure/mocks/insights';
 import { useActivityStore } from '../stores/activityStore';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { PlusBanner } from '../components/PlusBanner';
+import { PlusLockCard } from '../components/PlusLockCard';
+import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
 import { colors, radius, spacing, type } from '../theme';
 
@@ -16,12 +19,14 @@ export function ActivityScreen() {
   const goal = useSettingsStore(s => s.settings.dailyStepGoal);
   const insights = buildActivityInsights({ today, history, dailyGoal: goal });
   const maxWeek = Math.max(1, ...insights.weeklySteps);
+  const entitlement = useEntitlement();
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Eyebrow>{t('activity.today')}</Eyebrow>
         <Title>{t('activity.title')}</Title>
+        <PlusBanner />
         <Card style={styles.heroCard}>
           <Text style={styles.hero}>{formatSteps(today.steps)}</Text>
           <Muted>{t('home.stepsToday')}</Muted>
@@ -29,30 +34,45 @@ export function ActivityScreen() {
         </Card>
         <View style={styles.row}>
           <StatCard label={t('activity.distance')} value={formatKm(today.distanceMeters)} />
-          <StatCard label={t('activity.activeMinutes')} value={String(today.activeMinutes || insights.streakDays * 8)} />
+          <StatCard
+            label={t('activity.activeMinutes')}
+            value={String(today.activeMinutes || 0)}
+          />
         </View>
-        <View style={styles.row}>
-          <StatCard label={t('activity.calories')} value={String(insights.calories)} />
-          <StatCard label={t('activity.streak')} value={t('home.streakDays', { days: insights.streakDays })} />
-        </View>
-        <Card>
-          <Text style={styles.section}>{t('activity.week')}</Text>
-          <View style={styles.week}>
-            {insights.weeklySteps.map((steps, index) => (
-              <View key={`${index}-${steps}`} style={styles.barCol}>
-                <View style={styles.barTrack}>
-                  <View
-                    style={[
-                      styles.barFill,
-                      { height: `${Math.max(8, (steps / maxWeek) * 100)}%` },
-                    ]}
-                  />
-                </View>
+        {entitlement.plus ? (
+          <>
+            <View style={styles.row}>
+              <StatCard label={t('activity.calories')} value={String(insights.calories)} />
+              <StatCard
+                label={t('activity.streak')}
+                value={t('home.streakDays', { days: insights.streakDays })}
+              />
+            </View>
+            <Card>
+              <Text style={styles.section}>{t('activity.week')}</Text>
+              <View style={styles.week}>
+                {insights.weeklySteps.map((steps, index) => (
+                  <View key={`${index}-${steps}`} style={styles.barCol}>
+                    <View style={styles.barTrack}>
+                      <View
+                        style={[
+                          styles.barFill,
+                          { height: `${Math.max(8, (steps / maxWeek) * 100)}%` },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-          <Muted>{t('activity.mockHint')}</Muted>
-        </Card>
+              <Muted>{t('activity.mockHint')}</Muted>
+            </Card>
+          </>
+        ) : (
+          <PlusLockCard
+            title={t('plus.insightsLockedTitle')}
+            body={t('plus.insightsLockedBody')}
+          />
+        )}
         <Card>
           <Muted>
             {t('activity.generated')} {formatMinutes(ledger.generatedTodayMs)}
@@ -64,19 +84,23 @@ export function ActivityScreen() {
             <Muted>{t('activity.rejected', { steps: today.rejectedSteps })}</Muted>
           ) : null}
         </Card>
-        <Muted>{t('activity.history')}</Muted>
-        {history.length === 0 ? (
-          <Muted>{t('activity.emptyHistory')}</Muted>
-        ) : (
-          history.map(day => (
-            <Card key={day.dayKey}>
-              <Text style={styles.day}>{day.dayKey}</Text>
-              <Muted>
-                {formatSteps(day.steps)} · {formatMinutes(day.creditsGeneratedMs)}
-              </Muted>
-            </Card>
-          ))
-        )}
+        {entitlement.plus ? (
+          <>
+            <Muted>{t('activity.history')}</Muted>
+            {history.length === 0 ? (
+              <Muted>{t('activity.emptyHistory')}</Muted>
+            ) : (
+              history.map(day => (
+                <Card key={day.dayKey}>
+                  <Text style={styles.day}>{day.dayKey}</Text>
+                  <Muted>
+                    {formatSteps(day.steps)} · {formatMinutes(day.creditsGeneratedMs)}
+                  </Muted>
+                </Card>
+              ))
+            )}
+          </>
+        ) : null}
       </ScrollView>
     </Screen>
   );

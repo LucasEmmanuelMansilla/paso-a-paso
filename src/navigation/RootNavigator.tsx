@@ -11,6 +11,7 @@ import { ScheduleScreen } from '../screens/ScheduleScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { TermsScreen } from '../screens/TermsScreen';
+import { PaywallScreen } from '../screens/PaywallScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
 import { SetupAccessibilityScreen } from '../screens/setup/SetupAccessibilityScreen';
 import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
@@ -29,6 +30,7 @@ export type RootStackParamList = {
   AppPicker: undefined;
   Privacy: undefined;
   Terms: undefined;
+  Paywall: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -150,6 +152,11 @@ export function RootNavigator() {
             name="Terms"
             component={TermsScreen}
             options={{ title: t('terms.title') }}
+          />
+          <Stack.Screen
+            name="Paywall"
+            component={PaywallScreen}
+            options={{ title: t('plus.screenTitle') }}
           />
         </Stack.Navigator>
       ) : (

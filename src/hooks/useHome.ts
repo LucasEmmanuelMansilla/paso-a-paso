@@ -2,6 +2,8 @@ import { MINUTE_MS } from '../domain/defaults';
 import { greetingForHour, formatMinutes, formatSteps } from '../domain/format';
 import { previewNextUnlock } from '../domain/lockPolicy';
 import { allocateUnlockTime } from '../domain/priorityAllocation';
+import { appsForPlan } from '../domain/featureGates';
+import { currentEntitlement } from '../application/billing';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
 import { canAffordUnlock, startUnlock } from '../application/startUnlock';
@@ -18,6 +20,7 @@ import { useCreditsStore } from '../stores/creditsStore';
 import { useScheduleStore } from '../stores/scheduleStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { useBillingStore } from '../stores/billingStore';
 import type { BlockedApp } from '../domain/models';
 import { t } from '../i18n';
 
@@ -29,16 +32,19 @@ export function useHome() {
   const apps = useAppsStore(s => s.apps);
   const sessions = useSessionStore(s => s.sessions);
   const schedule = useScheduleStore(s => s.schedule);
+  useBillingStore(s => s.plusActive);
+  useBillingStore(s => s.trialStartedAtWallMs);
 
   const liveSessions = restoreSessions(sessions, appClock);
+  const visibleApps = appsForPlan(apps, currentEntitlement().plus);
   const preview = previewNextUnlock({
-    apps,
+    apps: visibleApps,
     ledger,
     sessions: liveSessions,
     clock: appClock,
     rules: settings.conversion,
   });
-  const allocation = allocateUnlockTime(ledger.balanceMs, apps);
+  const allocation = allocateUnlockTime(ledger.balanceMs, visibleApps);
   const lock = evaluateSchedule({
     systemEnabled: settings.systemEnabled,
     schedule,
@@ -71,7 +77,7 @@ export function useHome() {
     systemEnabled: settings.systemEnabled,
     lockActive: lock.active,
     error,
-    apps,
+    apps: visibleApps,
     allocation,
     activeSession,
     remainingMs: activeSession ? sessionRemainingMs(activeSession, appClock) : 0,

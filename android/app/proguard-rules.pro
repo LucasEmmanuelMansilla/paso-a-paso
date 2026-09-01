@@ -32,6 +32,11 @@
 -keep class com.swmansion.worklets.** { *; }
 -keep class com.swmansion.gesturehandler.** { *; }
 
+# Google Play Billing
+-keep class com.android.vending.billing.** { *; }
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.android.billingclient.**
+
 # MMKV
 -keep class com.tencent.mmkv.** { *; }
 

@@ -321,12 +321,12 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 30 de agosto de 2026.',
+    updated: 'Última actualización: 1 de septiembre de 2026.',
     intro:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales y el estado de los permisos. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de la prueba y de Paso Plus. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -341,14 +341,17 @@ export const es = {
       'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. Un servicio en primer plano de tipo health mantiene el conteo con una notificación visible mientras el sistema está activo y, si hay horario, solo dentro de esa ventana. Puedes ocultarla o deslizarla; en ese caso el conteo en segundo plano se detiene hasta que vuelvas a iniciar el seguimiento. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
     shareTitle: 'Compartir y vender datos',
     share:
-      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales.',
+      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
+    billingTitle: 'Compras en Google Play',
+    billing:
+      'Paso Plus se vende solo en Android, con Google Play Billing. Hay una prueba de 14 días en el dispositivo, un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
     retentionTitle: 'Conservación y control',
     retention:
       'Los datos viven en el almacenamiento local del teléfono. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 31 de agosto de 2026.',
+    updated: 'Última actualización: 1 de septiembre de 2026.',
     intro:
       'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
@@ -368,13 +371,82 @@ export const es = {
       'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición, acceso de uso y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos.',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergency:
-      'En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de saldo, o los crea si no hay créditos. Está pensado para un acceso puntual, no para sustituir el horario.',
+      'En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de saldo, o los crea si no hay créditos. Está pensado para un acceso puntual, no para sustituir el horario. No forma parte de Paso Plus: sigue disponible en el plan gratis.',
+    plusTitle: 'Paso Plus',
+    plus:
+      'El bucle caminar, créditos y desbloqueo es gratis. Tras 14 días de prueba, el plan gratis limita a 3 apps, un horario común y sin historial largo. Plus (mensual, anual o de por vida, vía Google Play) quita esos límites. Puedes cancelar una suscripción en Google Play. Un desbloqueo de emergencia no se cobra como función de pago.',
     notA11yTitle: 'No es una herramienta de accesibilidad',
     notA11y:
       'Paso a Paso no es una ayuda para personas con discapacidad y no se declara como tal. El servicio de accesibilidad solo aplica la regla de bloqueo que tú configuraste.',
     acceptTitle: 'Aceptación',
     accept:
       'Si no estás de acuerdo con estos términos, no actives el sistema o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
+  },
+  plus: {
+    screenTitle: 'Paso Plus',
+    title: 'Más control, mismo candado',
+    subtitle:
+      'El bucle caminar → créditos → desbloqueo es gratis. Plus amplía cuántas apps y horarios controlas, y el historial.',
+    chipTrial: 'Prueba · {days} días',
+    chipFree: 'Plan gratis',
+    bannerTrial:
+      'Llevas Paso Plus de prueba. Te quedan {days} días con apps ilimitadas, horarios por día e historial.',
+    bannerFree: 'Plan gratis: hasta 3 apps y un horario común. Plus desbloquea el resto.',
+    seePlans: 'Ver planes',
+    unlockCta: 'Desbloquear con Plus',
+    includedTitle: 'Siempre gratis',
+    includedFree:
+      'Hasta 3 apps, un horario semanal compartido, conversión por presets, créditos, pausa y 1 desbloqueo de emergencia al día.',
+    plusTitle: 'Con Plus',
+    includedPlus:
+      'Apps ilimitadas, hora distinta por día, saltar el bloqueo un día, conversión libre, modo aditivo, minutos distintos por app, racha, calorías e historial.',
+    recommended: 'Recomendado',
+    subscribe: 'Continuar con Google Play',
+    working: 'Abriendo Google Play…',
+    restore: 'Restaurar compras',
+    pricePlay: 'Precio en Google Play',
+    catalogHint:
+      'Los precios salen de Google Play. Si no aparecen, abre la app con una cuenta de prueba o publica los productos en Play Console.',
+    legal:
+      'El pago lo procesa Google Play. Paso a Paso no ve tu tarjeta ni envía pasos o listas de apps a un servidor. Puedes cancelar la suscripción en Play Store.',
+    errorRefresh: 'No se pudo consultar Google Play.',
+    errorUnavailable: 'Las compras in-app solo están en Android con Google Play.',
+    errorUnknownProduct: 'Ese plan no está disponible.',
+    errorPurchase: 'Google Play no pudo completar la compra.',
+    activeChip: 'Activo',
+    activeTitle: 'Tienes Paso Plus',
+    activeBody:
+      'Apps ilimitadas, horarios por día e historial están desbloqueados. Gestiona o cancela la suscripción en Google Play.',
+    appsLimitTitle: 'Límite del plan gratis',
+    appsLimitBody: 'El plan gratis incluye 3 apps. Quita una o pasa a Plus para añadir más.',
+    costLocked: 'En el plan gratis cada desbloqueo dura 10 minutos. Plus permite elegir el coste por app.',
+    conversionLocked: 'El plan gratis usa presets. Plus permite números libres y el modo aditivo.',
+    scheduleShared:
+      'En el plan gratis todos los días activos usan el mismo horario. Plus permite una hora distinta por día.',
+    skipToday: 'No bloquear hoy',
+    skipTodayHint: 'Salta el horario solo para hoy. Disponible en Plus.',
+    insightsLockedTitle: 'Historial y racha',
+    insightsLockedBody: 'Hoy puedes ver tus pasos. La racha, las calorías y los días anteriores son Plus.',
+    additive: 'Sumar pasos y distancia',
+    additiveHint: 'Si está apagado, se usa lo que dé más créditos en cada tramo. Plus.',
+    settingsStatusTrial: 'Prueba de Plus · {days} días',
+    settingsStatusFree: 'Plan gratis',
+    settingsStatusPlus: 'Paso Plus activo',
+    settingsManage: 'Planes y restaurar compras',
+    plan: {
+      yearly: {
+        title: 'Plus anual',
+        subtitle: 'El plan que conviene si vas a usarlo cada día.',
+      },
+      monthly: {
+        title: 'Plus mensual',
+        subtitle: 'Más flexible. Sale más caro por mes que el anual.',
+      },
+      lifetime: {
+        title: 'Plus de por vida',
+        subtitle: 'Un solo pago. Sin renovación.',
+      },
+    },
   },
   weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
 } as const;

@@ -21,7 +21,10 @@ describe('i18n', () => {
     expect(t('settings.conversionConfirmBody')).toBe(
       '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
     );
-    expect(t('terms.title')).toBe('Términos de uso');
+    expect(t('plus.title')).toBe('Más control, mismo candado');
+    expect(t('plus.plan.yearly.title')).toBe('Plus anual');
+    expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
+    expect(t('terms.plusTitle')).toBe('Paso Plus');
     expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
     expect(t('lock.redeemHint', { app: 'Instagram' })).toBe(
       'Elige cuántos minutos. Al canjear, el candado desaparece y Instagram vuelve a primer plano.',

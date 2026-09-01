@@ -4,6 +4,7 @@
 
 import 'react-native-gesture-handler';
 import './src/infrastructure/mmkvBootstrap';
+import './src/stores/billingStore';
 import { AppRegistry } from 'react-native';
 import App from './App';
 import { LockOverlay } from './src/lock/LockOverlay';

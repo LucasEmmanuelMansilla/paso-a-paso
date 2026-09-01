@@ -38,6 +38,10 @@ export function PrivacyScreen() {
           <Muted>{t('privacy.share')}</Muted>
         </Card>
         <Card>
+          <Title style={styles.heading}>{t('privacy.billingTitle')}</Title>
+          <Muted>{t('privacy.billing')}</Muted>
+        </Card>
+        <Card>
           <Title style={styles.heading}>{t('privacy.retentionTitle')}</Title>
           <Muted>{t('privacy.retention')}</Muted>
         </Card>

@@ -38,6 +38,10 @@ export function TermsScreen() {
           <Muted>{t('terms.emergency')}</Muted>
         </Card>
         <Card>
+          <Title style={styles.heading}>{t('terms.plusTitle')}</Title>
+          <Muted>{t('terms.plus')}</Muted>
+        </Card>
+        <Card>
           <Title style={styles.heading}>{t('terms.notA11yTitle')}</Title>
           <Muted>{t('terms.notA11y')}</Muted>
         </Card>

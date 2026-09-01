@@ -19,9 +19,12 @@ import { nativeAppBlock } from '../infrastructure/native/modules';
 import { buildActivityInsights } from '../infrastructure/mocks/insights';
 import { useHome } from '../hooks/useHome';
 import { useActivityStore } from '../stores/activityStore';
+import { useEntitlement } from '../hooks/useEntitlement';
+import { PlusBanner } from '../components/PlusBanner';
+import { PlusLockCard } from '../components/PlusLockCard';
+import type { AllocationSlice } from '../domain/priorityAllocation';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
-import type { AllocationSlice } from '../domain/priorityAllocation';
 
 function appRowStatus(
   item: AllocationSlice,
@@ -68,6 +71,7 @@ export function HomeScreen() {
     history,
     dailyGoal: home.goal,
   });
+  const entitlement = useEntitlement();
   const unlockingApp = home.activeSession
     ? home.apps.find(app => app.id === home.activeSession?.appId)
     : undefined;
@@ -137,6 +141,8 @@ export function HomeScreen() {
           </View>
           <Chip label={lockChip.label} tone={lockChip.tone} />
         </View>
+
+        <PlusBanner />
 
         <View style={styles.hero}>
           <ProgressRing value={home.progress}>
@@ -223,13 +229,20 @@ export function HomeScreen() {
           />
         </Card>
 
-        <View style={styles.row}>
-          <StatCard label={t('home.calories')} value={String(insights.calories)} />
-          <StatCard
-            label={t('home.streak')}
-            value={t('home.streakDays', { days: insights.streakDays })}
+        {entitlement.plus ? (
+          <View style={styles.row}>
+            <StatCard label={t('home.calories')} value={String(insights.calories)} />
+            <StatCard
+              label={t('home.streak')}
+              value={t('home.streakDays', { days: insights.streakDays })}
+            />
+          </View>
+        ) : (
+          <PlusLockCard
+            title={t('plus.insightsLockedTitle')}
+            body={t('plus.insightsLockedBody')}
           />
-        </View>
+        )}
         <Text style={styles.hidden}>{tick}</Text>
       </ScrollView>
     </Screen>

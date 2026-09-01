@@ -13,6 +13,8 @@ import {
   nativeSchedule,
   syncNativePolicy,
 } from '../infrastructure/native/modules';
+import { refreshBilling, currentEntitlement, subscribeBillingUpdates } from './billing';
+import { appsForPlan, conversionModeForPlan, scheduleForPlan } from '../domain/featureGates';
 import { useActivityStore } from '../stores/activityStore';
 import { useAppsStore } from '../stores/appsStore';
 import { useCreditsStore } from '../stores/creditsStore';
@@ -23,6 +25,19 @@ import { usePermissionPromptStore } from '../stores/permissionPromptStore';
 import { t } from '../i18n';
 
 let started = false;
+let billingUnsub: (() => void) | null = null;
+
+function gatedSettings() {
+  const settings = useSettingsStore.getState().settings;
+  const plus = currentEntitlement().plus;
+  return {
+    ...settings,
+    conversion: {
+      ...settings.conversion,
+      mode: conversionModeForPlan(settings.conversion.mode, plus),
+    },
+  };
+}
 
 export async function refreshActivity(): Promise<number> {
   await appClock.refresh();
@@ -30,7 +45,7 @@ export async function refreshActivity(): Promise<number> {
   const snapshot = await provider.readSnapshot();
   const activity = useActivityStore.getState();
   const credits = useCreditsStore.getState();
-  const settings = useSettingsStore.getState().settings;
+  const settings = gatedSettings();
   const result = syncActivity({
     snapshot,
     previousCounter: activity.sensorCounter,
@@ -54,8 +69,9 @@ export async function refreshActivity(): Promise<number> {
 
 export async function pushNativePolicy(): Promise<void> {
   await appClock.refresh();
-  const settings = useSettingsStore.getState().settings;
-  const schedule = useScheduleStore.getState().schedule;
+  const settings = gatedSettings();
+  const plus = currentEntitlement().plus;
+  const schedule = scheduleForPlan(useScheduleStore.getState().schedule, plus);
   const decision = evaluateSchedule({
     systemEnabled: settings.systemEnabled,
     schedule,
@@ -66,7 +82,7 @@ export async function pushNativePolicy(): Promise<void> {
   const policy = buildNativeLockPolicy({
     systemEnabled: settings.systemEnabled,
     lockModeActive: decision.active,
-    apps: useAppsStore.getState().apps,
+    apps: appsForPlan(useAppsStore.getState().apps, plus),
     sessions,
     ledger: useCreditsStore.getState().ledger,
     stepsToday: useActivityStore.getState().today.steps,
@@ -92,12 +108,17 @@ export function applySchedule(schedule: ScheduleConfig): void {
 }
 
 export async function bootstrap(): Promise<void> {
+  if (!billingUnsub) {
+    billingUnsub = subscribeBillingUpdates();
+  }
   if (started) {
+    await refreshBilling();
     await refreshActivity();
     return;
   }
   started = true;
   await appClock.refresh();
+  await refreshBilling();
   const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
   useSessionStore.getState().setSessions(sessions);
   try {

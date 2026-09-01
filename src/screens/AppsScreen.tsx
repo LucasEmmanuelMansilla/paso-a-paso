@@ -16,6 +16,8 @@ import {
   Title,
 } from '../components/ui';
 import { movePriority } from '../domain/priorityAllocation';
+import { canCustomizeSessionCost, canEnableApp } from '../domain/featureGates';
+import { useEntitlement } from '../hooks/useEntitlement';
 import { formatMinutes } from '../domain/format';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
 import { useAppsStore } from '../stores/appsStore';
@@ -25,6 +27,7 @@ import { canAffordUnlock, startUnlock, availableUnlockMinutes } from '../applica
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
+import { PlusBanner } from '../components/PlusBanner';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
 
@@ -73,6 +76,7 @@ export function AppsScreen() {
   const apps = useAppsStore(s => s.apps);
   const setApps = useAppsStore(s => s.setApps);
   const upsert = useAppsStore(s => s.upsert);
+  const entitlement = useEntitlement();
   const ledger = useCreditsStore(s => s.ledger);
   const sessions = useSessionStore(s => s.sessions);
   const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
@@ -143,6 +147,7 @@ export function AppsScreen() {
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('apps.title')}</Title>
         <Muted>{t('apps.subtitle')}</Muted>
+        <PlusBanner />
         <Card>
           <Eyebrow>{t('apps.balanceTitle')}</Eyebrow>
           <Text style={styles.balance}>{formatMinutes(ledger.balanceMs)}</Text>
@@ -189,6 +194,10 @@ export function AppsScreen() {
                     }
                     value={app.enabled}
                     onValueChange={enabled => {
+                      if (enabled && !canEnableApp(apps, app.id, entitlement.plus)) {
+                        navigation.navigate('Paywall' as never);
+                        return;
+                      }
                       upsert({ ...app, enabled });
                       pushNativePolicy().catch(() => undefined);
                     }}
@@ -199,20 +208,28 @@ export function AppsScreen() {
                     <GhostButton label={t('apps.down')} onPress={() => move(app.id, 'down')} />
                   </View>
                   <Muted>{t('apps.costLabel')}</Muted>
-                  <View style={styles.costRow}>
-                    <Field
-                      style={styles.costField}
-                      keyboardType="number-pad"
-                      accessibilityLabel={t('apps.costLabel')}
-                      value={String(app.sessionCostMinutes)}
-                      onChangeText={value => {
-                        const sessionCostMinutes = Math.max(1, Number(value) || 1);
-                        upsert({ ...app, sessionCostMinutes });
-                      }}
-                    />
-                    <Text style={styles.costUnit}>{t('apps.costUnit')}</Text>
-                  </View>
-                  <Muted>{t('apps.costHint')}</Muted>
+                  {canCustomizeSessionCost(entitlement.plus) ? (
+                    <>
+                      <View style={styles.costRow}>
+                        <Field
+                          style={styles.costField}
+                          keyboardType="number-pad"
+                          accessibilityLabel={t('apps.costLabel')}
+                          value={String(app.sessionCostMinutes)}
+                          onChangeText={value => {
+                            const sessionCostMinutes = Math.max(1, Number(value) || 1);
+                            upsert({ ...app, sessionCostMinutes });
+                          }}
+                        />
+                        <Text style={styles.costUnit}>{t('apps.costUnit')}</Text>
+                      </View>
+                      <Muted>{t('apps.costHint')}</Muted>
+                    </>
+                  ) : (
+                    <Muted>
+                      {t('apps.cost', { minutes: app.sessionCostMinutes })} · {t('plus.costLocked')}
+                    </Muted>
+                  )}
                   {availableMinutes > 0 &&
                   !canAffordUnlock(ledger.balanceMs, app.sessionCostMinutes) ? (
                     <Muted>

@@ -14,6 +14,7 @@ export const MIN_DAILY_STEP_GOAL = 500;
 export const MAX_DAILY_STEP_GOAL = 80_000;
 
 export const STEP_MINUTE_PRESETS = [50, 100, 150, 200, 300] as const;
+export const METERS_MINUTE_PRESETS = [50, 100, 150, 200, 300] as const;
 export const DAILY_GOAL_PRESETS = [4000, 6000, 8000, 10_000] as const;
 
 export function clampStepsPerCreditMinute(value: number): number {

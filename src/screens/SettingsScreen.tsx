@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Keyboard, StyleSheet } from 'react-native';
+import { Alert, AppState, Keyboard, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { KeyboardScrollView } from '../components/KeyboardScrollView';
 import {
   AppModal,
   Card,
+  Chip,
   Field,
   GhostButton,
   Muted,
@@ -13,6 +14,7 @@ import {
   SwitchRow,
   Title,
 } from '../components/ui';
+import { PresetChip } from '../components/PresetChip';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
 import { useSettingsStore } from '../stores/settingsStore';
 import { nativeAppBlock } from '../infrastructure/native/modules';
@@ -21,7 +23,14 @@ import { enableSystem, pushNativePolicy } from '../application/runtime';
 import { consumeCredits } from '../domain/creditLedger';
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
-import { MINUTE_MS } from '../domain/defaults';
+import {
+  DAILY_GOAL_PRESETS,
+  METERS_MINUTE_PRESETS,
+  MINUTE_MS,
+  STEP_MINUTE_PRESETS,
+} from '../domain/defaults';
+import { canUseAdditiveMode, canUseCustomConversion } from '../domain/featureGates';
+import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
 import { spacing } from '../theme';
 import {
@@ -51,6 +60,7 @@ export function SettingsScreen() {
   const navigation = useNavigation();
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
+  const entitlement = useEntitlement();
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [conversionModalOpen, setConversionModalOpen] = useState(false);
@@ -146,6 +156,23 @@ export function SettingsScreen() {
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('settings.title')}</Title>
         <Card>
+          <Chip
+            label={
+              entitlement.source === 'plus'
+                ? t('plus.settingsStatusPlus')
+                : entitlement.source === 'trial'
+                  ? t('plus.settingsStatusTrial', { days: entitlement.trialDaysLeft })
+                  : t('plus.settingsStatusFree')
+            }
+            tone="accent"
+          />
+          <Muted>{t('plus.subtitle')}</Muted>
+          <GhostButton
+            label={t('plus.settingsManage')}
+            onPress={() => navigation.navigate('Paywall' as never)}
+          />
+        </Card>
+        <Card>
           <SwitchRow
             title={t('settings.system')}
             value={settings.systemEnabled}
@@ -162,22 +189,78 @@ export function SettingsScreen() {
         <Card>
           <Title>{t('settings.conversion')}</Title>
           <Muted>{t('settings.stepsPerMinute')}</Muted>
-          <Field
-            keyboardType="number-pad"
-            value={draft.stepsText}
-            onChangeText={value => setDraft(current => ({ ...current, stepsText: value }))}
-          />
+          <View style={styles.presets}>
+            {STEP_MINUTE_PRESETS.map(value => (
+              <PresetChip
+                key={`steps-${value}`}
+                label={String(value)}
+                selected={Number(draft.stepsText) === value}
+                onPress={() => setDraft(current => ({ ...current, stepsText: String(value) }))}
+              />
+            ))}
+          </View>
+          {canUseCustomConversion(entitlement.plus) ? (
+            <>
+              <Muted>{t('setup.conversionCustom')}</Muted>
+              <Field
+                keyboardType="number-pad"
+                value={draft.stepsText}
+                onChangeText={value => setDraft(current => ({ ...current, stepsText: value }))}
+              />
+            </>
+          ) : (
+            <Muted>{t('plus.conversionLocked')}</Muted>
+          )}
           <Muted>{t('settings.metersPerMinute')}</Muted>
-          <Field
-            keyboardType="number-pad"
-            value={draft.metersText}
-            onChangeText={value => setDraft(current => ({ ...current, metersText: value }))}
-          />
+          <View style={styles.presets}>
+            {METERS_MINUTE_PRESETS.map(value => (
+              <PresetChip
+                key={`meters-${value}`}
+                label={String(value)}
+                selected={Number(draft.metersText) === value}
+                onPress={() => setDraft(current => ({ ...current, metersText: String(value) }))}
+              />
+            ))}
+          </View>
+          {canUseCustomConversion(entitlement.plus) ? (
+            <Field
+              keyboardType="number-pad"
+              value={draft.metersText}
+              onChangeText={value => setDraft(current => ({ ...current, metersText: value }))}
+            />
+          ) : null}
           <Muted>{t('settings.dailyGoal')}</Muted>
-          <Field
-            keyboardType="number-pad"
-            value={draft.goalText}
-            onChangeText={value => setDraft(current => ({ ...current, goalText: value }))}
+          <View style={styles.presets}>
+            {DAILY_GOAL_PRESETS.map(value => (
+              <PresetChip
+                key={`goal-${value}`}
+                label={value.toLocaleString('es-ES')}
+                selected={Number(draft.goalText) === value}
+                onPress={() => setDraft(current => ({ ...current, goalText: String(value) }))}
+              />
+            ))}
+          </View>
+          {canUseCustomConversion(entitlement.plus) ? (
+            <Field
+              keyboardType="number-pad"
+              value={draft.goalText}
+              onChangeText={value => setDraft(current => ({ ...current, goalText: value }))}
+            />
+          ) : null}
+          <SwitchRow
+            title={t('plus.additive')}
+            subtitle={t('plus.additiveHint')}
+            value={settings.conversion.mode === 'additive'}
+            onValueChange={additive => {
+              if (!canUseAdditiveMode(entitlement.plus)) {
+                navigation.navigate('Paywall' as never);
+                return;
+              }
+              useSettingsStore.getState().setConversion({
+                mode: additive ? 'additive' : 'best_of',
+              });
+              pushNativePolicy().catch(() => undefined);
+            }}
           />
           {conversionDirty ? (
             <>
@@ -260,5 +343,10 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing.md,
     paddingBottom: 48,
+  },
+  presets: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
 });

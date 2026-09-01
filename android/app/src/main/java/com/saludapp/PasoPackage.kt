@@ -5,6 +5,7 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 import com.saludapp.activity.PasoActivityModule
+import com.saludapp.billing.PasoBillingModule
 import com.saludapp.blocking.PasoAppBlockModule
 import com.saludapp.clock.PasoClockModule
 import com.saludapp.schedule.PasoScheduleModule
@@ -16,6 +17,7 @@ class PasoPackage : ReactPackage {
       PasoActivityModule(reactContext),
       PasoAppBlockModule(reactContext),
       PasoScheduleModule(reactContext),
+      PasoBillingModule(reactContext),
     )
   }
 

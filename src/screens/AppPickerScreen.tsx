@@ -1,10 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { Card, Chip, Field, Screen, Title } from '../components/ui';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { InstalledApp } from '../infrastructure/activity/types';
 import { useAppsStore } from '../stores/appsStore';
 import { pushNativePolicy } from '../application/runtime';
+import { canAddEnabledApp, canEnableApp } from '../domain/featureGates';
+import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
 import {
@@ -13,11 +16,13 @@ import {
 } from './appPickerList';
 
 export function AppPickerList() {
+  const navigation = useContext(NavigationContext);
   const [query, setQuery] = useState('');
   const [installed, setInstalled] = useState<InstalledApp[]>([]);
   const apps = useAppsStore(s => s.apps);
   const upsert = useAppsStore(s => s.upsert);
   const remove = useAppsStore(s => s.remove);
+  const entitlement = useEntitlement();
 
   useEffect(() => {
     nativeAppBlock
@@ -40,8 +45,16 @@ export function AppPickerList() {
     if (existing?.enabled) {
       remove(existing.id);
     } else if (existing) {
+      if (!canEnableApp(apps, existing.id, entitlement.plus)) {
+        navigation?.navigate('Paywall' as never);
+        return;
+      }
       upsert({ ...existing, enabled: true });
     } else {
+      if (!canAddEnabledApp(apps, entitlement.plus)) {
+        navigation?.navigate('Paywall' as never);
+        return;
+      }
       upsert({
         id: app.packageName,
         packageName: app.packageName,

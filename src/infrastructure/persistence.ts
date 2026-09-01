@@ -47,4 +47,5 @@ export const storageKeys = {
   schedule: 'paso.schedule',
   sessions: 'paso.sessions',
   onboarding: 'paso.onboarding',
+  billing: 'paso.billing',
 } as const;

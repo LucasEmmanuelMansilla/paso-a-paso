@@ -39,6 +39,36 @@ type NativeMap = {
       reason: string;
     }>;
   };
+  PasoBilling?: {
+    getProducts: (
+      subscriptionIds: string[],
+      inAppIds: string[],
+    ) => Promise<
+      Array<{
+        productId: string;
+        title: string;
+        description: string;
+        price: string;
+        type: 'subs' | 'inapp';
+      }>
+    >;
+    purchase: (productId: string) => Promise<
+      Array<{
+        productId: string;
+        purchaseToken: string;
+        acknowledged: boolean;
+        autoRenewing: boolean;
+      }>
+    >;
+    getActivePurchases: () => Promise<
+      Array<{
+        productId: string;
+        purchaseToken: string;
+        acknowledged: boolean;
+        autoRenewing: boolean;
+      }>
+    >;
+  };
   PasoSchedule?: {
     scheduleExact: (id: number, triggerAtWallMs: number) => Promise<void>;
     cancel: (id: number) => Promise<void>;
