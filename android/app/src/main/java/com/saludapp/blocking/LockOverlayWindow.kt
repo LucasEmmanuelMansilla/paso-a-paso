@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -14,9 +15,7 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
-import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
@@ -58,35 +57,29 @@ object LockOverlayWindow {
     val overlay = buildView(appContext, packageName, appName, policy)
     overlay.isFocusable = true
     overlay.isFocusableInTouchMode = true
-    overlay.setOnKeyListener { _, keyCode, event ->
-      if (event.action == KeyEvent.ACTION_UP && isSystemNavKey(keyCode)) {
-        AppBlocker.goToDesktop(appContext)
-        true
-      } else {
-        false
-      }
+    overlay.setOnKeyListener { _, keyCode, _ ->
+      isSystemNavKey(keyCode)
     }
-    overlay.setOnTouchListener { _, event ->
-      if (event.action == MotionEvent.ACTION_OUTSIDE) {
-        AppBlocker.dismissOverlay()
-        true
-      } else {
-        false
-      }
-    }
-    val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     val params = WindowManager.LayoutParams(
       WindowManager.LayoutParams.MATCH_PARENT,
       WindowManager.LayoutParams.MATCH_PARENT,
       overlayType(),
-      WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-        WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+      WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
       PixelFormat.TRANSLUCENT,
     )
-    applyOverlayBounds(params, appContext, windowManager)
+    params.gravity = Gravity.CENTER
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      params.layoutInDisplayCutoutMode =
+        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      params.fitInsetsTypes = 0
+    }
+    val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     return try {
       windowManager.addView(overlay, params)
       overlay.requestFocus()
+      excludeSystemGestures(overlay)
       view = overlay
       lastUpdateElapsed = SystemClock.elapsedRealtime()
       true
@@ -186,46 +179,19 @@ object LockOverlayWindow {
     }
   }
 
-  /**
-   * Recorta la ventana para que no cubra la barra de navegación ni los
-   * gestos laterales. fitInsetsTypes no es fiable en TYPE_APPLICATION_OVERLAY.
-   */
-  private fun applyOverlayBounds(
-    params: WindowManager.LayoutParams,
-    context: Context,
-    windowManager: WindowManager,
-  ) {
-    params.gravity = Gravity.TOP or Gravity.START
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      val metrics = windowManager.currentWindowMetrics
-      val bounds = metrics.bounds
-      val nav = metrics.windowInsets.getInsets(
-        WindowInsets.Type.navigationBars() or WindowInsets.Type.mandatorySystemGestures(),
-      )
-      val gestures = metrics.windowInsets.getInsets(WindowInsets.Type.systemGestures())
-      params.width = (bounds.width() - gestures.left - gestures.right).coerceAtLeast(1)
-      params.height = (bounds.height() - nav.bottom).coerceAtLeast(1)
-      params.x = gestures.left
-      params.y = 0
-      return
-    }
-    val nav = navigationBarHeight(context)
-    val dm = context.resources.displayMetrics
-    params.width = dm.widthPixels
-    params.height = (dm.heightPixels - nav).coerceAtLeast(1)
-    params.x = 0
-    params.y = 0
-  }
-
   private fun isSystemNavKey(keyCode: Int): Boolean {
     return keyCode == KeyEvent.KEYCODE_BACK ||
       keyCode == KeyEvent.KEYCODE_HOME ||
       keyCode == KeyEvent.KEYCODE_APP_SWITCH
   }
 
-  private fun navigationBarHeight(context: Context): Int {
-    val id = context.resources.getIdentifier("navigation_bar_height", "dimen", "android")
-    return if (id > 0) context.resources.getDimensionPixelSize(id) else 0
+  private fun excludeSystemGestures(overlay: View) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return
+    }
+    overlay.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+      v.systemGestureExclusionRects = listOf(Rect(0, 0, v.width, v.height))
+    }
   }
 
   private fun buildView(
