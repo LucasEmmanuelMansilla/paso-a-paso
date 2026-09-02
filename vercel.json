@@ -1,0 +1,10 @@
+{
+  "installCommand": "echo skip",
+  "buildCommand": "echo skip",
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/privacy", "destination": "/privacidad.html" },
+    { "source": "/privacidad", "destination": "/privacidad.html" },
+    { "source": "/terminos", "destination": "/privacidad.html" }
+  ]
+}

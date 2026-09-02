@@ -305,7 +305,7 @@ No hay cuenta, no hay publicidad, no hay analítica de terceros.
 
 ### 5.5. Política de privacidad (URL)
 
-El HTML público está en `web/index.html` (sitio estático, sin cookies ni analítica). Súbelo a cualquier hosting HTTPS (GitHub Pages, Cloudflare Pages, Netlify, etc.) y pega esa URL en:
+El HTML público de privacidad y términos está en `web/privacidad.html` (sitio estático, sin cookies ni analítica). La landing de producto vive en `web/index.html`. Sube la carpeta `web/` a cualquier hosting HTTPS (Vercel, Cloudflare Pages, Netlify, GitHub Pages) y pega `https://TU-DOMINIO/privacidad` (o `/privacidad.html`) en:
 
 - Play Console → Política de privacidad;
 - Data safety.

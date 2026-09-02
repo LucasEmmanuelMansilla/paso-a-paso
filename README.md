@@ -75,9 +75,21 @@ UI (screens, components)
 
 Los tests de Jest cubren la lógica de negocio sin dispositivo.
 
-## Política de privacidad (web)
+## Sitio web (landing + privacidad)
 
-El HTML público para Google Play está en [`web/index.html`](web/index.html). Es un sitio estático (sin build, sin cookies). Sube la carpeta `web/` a GitHub Pages, Cloudflare Pages o Netlify y pega la URL HTTPS en Play Console.
+La carpeta [`web/`](web/) es un sitio estático: sin build, sin cookies, sin analítica de terceros.
+
+- [`web/index.html`](web/index.html) — landing de producto
+- [`web/privacidad.html`](web/privacidad.html) — política de privacidad y términos (esta es la URL para Play Console)
+
+Publicación: apunta el directorio de salida a `web` y deja el comando de build vacío.
+
+- **Vercel:** conecta el repo. El `vercel.json` de la raíz ya declara `outputDirectory: web`.
+- **Cloudflare Pages:** sin comando de build. El `wrangler.toml` publica `web/`. En el dashboard, Output directory = `web`.
+- **Netlify:** output directory `web`, sin build.
+- **GitHub Pages:** publica el contenido de `web/` (el archivo `.nojekyll` ya está).
+
+En Play Console pega `https://TU-DOMINIO/privacidad` (Cloudflare sirve `privacidad.html` en esa ruta). `https://TU-DOMINIO/privacidad.html` redirige a la misma página.
 
 
 

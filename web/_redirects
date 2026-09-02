@@ -1,0 +1,6 @@
+# Do not target .html files. Cloudflare already maps
+# /privacidad.html to /privacidad and serves the HTML.
+/privacy /privacidad 301
+/privacy/ /privacidad 301
+/terminos /privacidad 301
+/terminos/ /privacidad 301

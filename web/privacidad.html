@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Política de privacidad y términos de uso de Paso a Paso. Los datos se quedan en el teléfono: no hay cuenta, no se venden ni se envían a un servidor."
+    />
+    <meta name="robots" content="index,follow" />
+    <title>Privacidad y términos · Paso a Paso</title>
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <style>
+      :root {
+        --bg: #0c100e;
+        --ink: #f3f7f4;
+        --muted: #8b9d93;
+        --card: #161c19;
+        --card-high: #1c2420;
+        --line: #2a3530;
+        --accent: #3ee6a0;
+        --accent-soft: #1a3d30;
+        --accent-fg: #04150e;
+        --radius: 16px;
+        --max: 42rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      section,
+      #inicio,
+      #politica,
+      #terminos {
+        scroll-margin-top: 5rem;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 1.05rem;
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .skip {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        background: var(--accent);
+        color: var(--accent-fg);
+        padding: 0.6rem 1rem;
+        border-radius: 999px;
+        z-index: 20;
+        font-weight: 700;
+      }
+
+      .skip:focus {
+        top: 1rem;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+        background: rgba(12, 16, 14, 0.92);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        backdrop-filter: blur(12px);
+      }
+
+      .bar,
+      .wrap {
+        max-width: calc(var(--max) + 3rem);
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 4rem;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: inherit;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .brand img {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 8px;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 1rem;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      nav a {
+        color: var(--muted);
+      }
+
+      nav a:hover {
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      main {
+        padding: 2.5rem 0 4rem;
+      }
+
+      .hero {
+        margin-bottom: 2rem;
+      }
+
+      .kicker {
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0.35rem 0 0.6rem;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        letter-spacing: -0.04em;
+        line-height: 1.15;
+      }
+
+      h2 {
+        margin: 0 0 0.7rem;
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        margin: 0 0 0.85rem;
+        color: #d5ddd8;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .toc,
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1rem;
+      }
+
+      .toc h2 {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding-left: 1.2rem;
+        color: var(--muted);
+      }
+
+      .toc li {
+        margin: 0.25rem 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+        margin: 0.4rem 0 0.2rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 0.55rem 0.4rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+      }
+
+      ul {
+        margin: 0 0 0.4rem;
+        padding-left: 1.2rem;
+        color: #d5ddd8;
+      }
+
+      li + li {
+        margin-top: 0.35rem;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.88rem;
+        padding: 1.5rem 0 2.5rem;
+      }
+
+      @media (max-width: 640px) {
+        .bar {
+          flex-wrap: wrap;
+          padding-top: 0.75rem;
+          padding-bottom: 0.75rem;
+        }
+
+        table {
+          display: block;
+          overflow-x: auto;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          color: #111;
+        }
+
+        header,
+        .toc {
+          position: static;
+          background: #fff;
+        }
+
+        p,
+        li,
+        td,
+        .meta,
+        footer,
+        nav {
+          color: #222;
+        }
+
+        section,
+        .toc {
+          border-color: #ccc;
+          background: #fff;
+        }
+
+        a {
+          color: #0a5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#inicio">Saltar al contenido</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="index.html">
+          <img src="favicon.png" width="32" height="32" alt="" />
+          Paso a Paso
+        </a>
+        <nav aria-label="Secciones">
+          <a href="index.html">Inicio</a>
+          <a href="#politica">Privacidad</a>
+          <a href="#terminos">Términos</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" id="inicio">
+      <div class="hero">
+        <p class="kicker">Aplicación Android</p>
+        <h1>Privacidad y términos de uso</h1>
+        <p class="meta">Última actualización: 1 de septiembre de 2026.</p>
+        <p>
+          Paso a Paso es una app de bienestar digital. Convierte actividad física
+          —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges
+          limitar. Esta página publica la política de privacidad y los términos
+          de uso. El texto coincide con las pantallas Privacidad y Términos
+          dentro de la app.
+        </p>
+      </div>
+
+      <nav class="toc" aria-label="Contenido">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#datos">Datos que trata la app</a></li>
+          <li><a href="#accesibilidad">Servicio de accesibilidad</a></li>
+          <li><a href="#uso">Acceso de uso</a></li>
+          <li><a href="#superposicion">Superposición</a></li>
+          <li><a href="#salud">Actividad física</a></li>
+          <li><a href="#compartir">Compartir y vender datos</a></li>
+          <li><a href="#compras">Compras en Google Play</a></li>
+          <li><a href="#conservacion">Conservación y control</a></li>
+          <li><a href="#permisos">Permisos y Data safety</a></li>
+          <li><a href="#menores">Menores</a></li>
+          <li><a href="#web">Esta página web</a></li>
+          <li><a href="#cambios">Cambios</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#terminos">Términos de uso</a></li>
+        </ol>
+      </nav>
+
+      <article id="politica">
+        <section id="datos">
+          <h2>Datos que trata la app</h2>
+          <p>
+            En el dispositivo se guardan: pasos del sensor, créditos de
+            desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones
+            temporales y el estado de los permisos. No se crea una cuenta. No
+            hay servidor propio al que se envíen estos datos.
+          </p>
+        </section>
+
+        <section id="accesibilidad">
+          <h2>Servicio de accesibilidad</h2>
+          <p>
+            Se usa solo para leer el paquete de la app en primer plano y
+            compararlo con tu lista. Eso cubre el momento en que abres una app
+            y también el momento en que una app de tu lista sigue en pantalla
+            cuando se acaba el tiempo canjeado o llega el horario de bloqueo.
+            <code>canRetrieveWindowContent</code> está desactivado: la app no
+            puede recuperar el contenido de las ventanas de terceros. No se
+            declara <code>isAccessibilityTool</code> porque Paso a Paso no es
+            una herramienta para personas con discapacidad.
+          </p>
+          <p>En concreto:</p>
+          <ul>
+            <li>
+              Únicamente se usa el identificador de paquete (package name) de la
+              aplicación que está en pantalla. No se leen textos, mensajes,
+              fotos, botones ni el contenido visual de otras apps.
+            </li>
+            <li>
+              Si el paquete está en tu lista, no hay una pausa activa y no
+              existe una sesión de desbloqueo vigente, Paso a Paso vuelve al
+              inicio y muestra su propia pantalla de bloqueo. La misma regla se
+              aplica si se acaba el tiempo canjeado o llega la hora de inicio
+              de bloqueo y esa app sigue en primer plano. Es una regla fija.
+            </li>
+            <li>
+              No pulsa botones dentro de aplicaciones de terceros, no captura
+              pantallas, no graba audio y no cambia ajustes del sistema.
+            </li>
+            <li>
+              Ese identificador no se envía a un servidor ni se usa para
+              publicidad.
+            </li>
+          </ul>
+        </section>
+
+        <section id="uso">
+          <h2>Acceso de uso</h2>
+          <p>
+            <code>PACKAGE_USAGE_STATS</code> se consulta como respaldo para el
+            paquete en primer plano, incluso si esa app lleva un rato abierta.
+            No se construye un historial de uso para analítica, publicidad ni
+            perfiles.
+          </p>
+        </section>
+
+        <section id="superposicion">
+          <h2>Superposición</h2>
+          <p>
+            <code>SYSTEM_ALERT_WINDOW</code> se usa exclusivamente para mostrar
+            el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay
+            anuncios ni overlays ajenos al bloqueo.
+          </p>
+        </section>
+
+        <section id="salud">
+          <h2>Actividad física</h2>
+          <p>
+            <code>ACTIVITY_RECOGNITION</code> y el sensor de pasos generan
+            créditos de tiempo. Un servicio en primer plano de tipo
+            <code>health</code> mantiene el conteo con una notificación
+            persistente y visible. Los datos de salud no se comparten con
+            terceros. La actividad marcada como manual puede verse en el diario,
+            pero no genera créditos.
+          </p>
+        </section>
+
+        <section id="compartir">
+          <h2>Compartir y vender datos</h2>
+          <p>
+            Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni
+            identificadores de primer plano con anunciantes, analítica de
+            terceros ni redes sociales. Las compras in-app las procesa Google
+            Play; la app no recibe tu tarjeta ni el número de cuenta de Google.
+          </p>
+          <p>
+            El manifiesto incluye el permiso de Internet porque lo usa el
+            runtime de React Native. Ese permiso <strong>no</strong> se emplea
+            para enviar pasos, listas de apps ni el paquete en primer plano a un
+            servidor.
+          </p>
+        </section>
+
+        <section id="compras">
+          <h2>Compras en Google Play</h2>
+          <p>
+            Paso Plus se vende solo en Android, con Google Play Billing. Hay una
+            prueba de 14 días en el dispositivo, un plan mensual, un plan anual
+            y un pago único de por vida. Google Play guarda el comprobante de la
+            compra en tu cuenta de Google. Paso a Paso consulta en el teléfono
+            si la suscripción o el pago único sigue activo, para desbloquear
+            funciones. No se envían pasos, listas de apps ni el paquete en
+            primer plano a Google ni a un servidor propio para cobrar.
+          </p>
+        </section>
+
+        <section id="conservacion">
+          <h2>Conservación y control</h2>
+          <p>
+            Los datos viven en el almacenamiento local del teléfono. Si
+            desinstalas la app o borras sus datos en Ajustes del sistema, se
+            eliminan. Puedes desactivar accesibilidad, superposición, acceso de
+            uso y actividad física en cualquier momento; la app dejará de poder
+            bloquear o contar pasos.
+          </p>
+        </section>
+
+        <section id="permisos">
+          <h2>Permisos y Data safety</h2>
+          <p>
+            Resumen alineado con el formulario de seguridad de datos de Google
+            Play:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Recogido</th>
+                <th>Compartido</th>
+                <th>Uso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Fitness (pasos)</td>
+                <td>Sí, en el dispositivo</td>
+                <td>No</td>
+                <td>Funcionalidad de la app</td>
+              </tr>
+              <tr>
+                <td>
+                  Apps instaladas / actividad de apps (paquete en primer plano y
+                  lista elegida)
+                </td>
+                <td>Sí, en el dispositivo</td>
+                <td>No</td>
+                <td>Funcionalidad</td>
+              </tr>
+              <tr>
+                <td>Identificadores del dispositivo</td>
+                <td>
+                  No más allá de lo que el sistema operativo usa para permisos
+                </td>
+                <td>No</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            No hay cifrado en tránsito de estos datos porque no salen del
+            teléfono. Puedes borrarlos desinstalando la app o borrando sus datos
+            en el sistema. No hay cuenta propia ni publicidad. Las compras de
+            Paso Plus las procesa Google Play.
+          </p>
+        </section>
+
+        <section id="menores">
+          <h2>Menores</h2>
+          <p>
+            Paso a Paso no está dirigida a menores de 13 años y no recoge a
+            sabiendas datos personales de niños. Si eres padre, madre o tutor y
+            crees que un menor ha usado la app, puedes desinstalarla o borrar
+            sus datos en el teléfono; no hay una cuenta remota que conservar.
+          </p>
+        </section>
+
+        <section id="web">
+          <h2>Esta página web</h2>
+          <p>
+            Este sitio es estático: no usa cookies, no carga analítica de
+            terceros y no recoge formularios. La página principal presenta la
+            app. Esta URL publica la política de privacidad y los términos de
+            uso para cumplir el requisito de Google Play de una URL HTTPS
+            pública.
+          </p>
+        </section>
+
+        <section id="cambios">
+          <h2>Cambios</h2>
+          <p>
+            Si cambia el tratamiento de datos o el comportamiento del bloqueo,
+            se actualizará esta página y la fecha de «Última actualización».
+            Las pantallas Privacidad y Términos de uso dentro de la app se
+            mantienen alineadas con este texto.
+          </p>
+        </section>
+
+        <section id="contacto">
+          <h2>Contacto</h2>
+          <p>
+            El responsable del tratamiento en el dispositivo es el desarrollador
+            de Paso a Paso (paquete Android <code>com.saludapp</code>). Para
+            preguntas sobre esta política, usa el correo de contacto de la ficha
+            de la app en Google Play.
+          </p>
+        </section>
+      </article>
+
+      <article id="terminos">
+        <section>
+          <h2>Términos de uso</h2>
+          <p class="meta">Última actualización: 1 de septiembre de 2026.</p>
+          <p>
+            Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al
+            activar el sistema aceptas este comportamiento y la política de
+            privacidad. El texto coincide con la pantalla Términos dentro de la
+            app.
+          </p>
+        </section>
+        <section>
+          <h2>Qué hace la app</h2>
+          <p>
+            Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar
+            genera créditos. Los créditos se canjean por minutos de uso. Tú fijas
+            la lista, el horario y cuántos pasos valen un minuto.
+          </p>
+        </section>
+        <section>
+          <h2>Cuándo se aplica el candado</h2>
+          <p>
+            Si una app de tu lista está en primer plano, el horario de bloqueo
+            está activo y no hay una sesión de desbloqueo vigente, Paso a Paso
+            vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre
+            al abrir esa app y también si ya la tenías abierta: cuando se acaba
+            el tiempo canjeado con créditos, o cuando llega la hora de inicio de
+            bloqueo que configuraste. No hace falta cerrar la app y volver a
+            entrar para que el candado se aplique.
+          </p>
+        </section>
+        <section>
+          <h2>Cómo se hace, sin leer otras apps</h2>
+          <p>
+            Para saber qué app está en pantalla se usa el identificador de
+            paquete, no el contenido. El servicio de accesibilidad no recupera
+            textos, mensajes, fotos ni botones de terceros
+            (<code>canRetrieveWindowContent</code> está desactivado). La
+            superposición muestra solo el candado de Paso a Paso. El acceso de
+            uso es un respaldo del paquete en primer plano. Las alarmas del
+            sistema avisan al reloj de pared y al final de una sesión. No se
+            añaden permisos extra para este rebloqueo.
+          </p>
+        </section>
+        <section>
+          <h2>Créditos y sesiones</h2>
+          <p>
+            Una sesión dura el tiempo que pagaste con créditos. Cuando el
+            sistema está activo y tienes saldo, puedes canjearlo desde el
+            candado y elegir cuántos minutos usar, sin abrir primero Paso a
+            Paso. Al canjear, el candado se cierra y la app a la que intentabas
+            entrar vuelve a primer plano. Cuando ese tiempo termina, la sesión
+            deja de estar vigente y, si sigues dentro de esa app, el candado se
+            reaplica. También puedes canjear o extender una sesión desde la
+            pestaña Apps.
+          </p>
+        </section>
+        <section>
+          <h2>Tu control</h2>
+          <p>
+            Puedes quitar apps de la lista, cambiar el horario, pausar,
+            desactivar el sistema o revocar accesibilidad, superposición, acceso
+            de uso y actividad física. Si revocas esos permisos, Paso a Paso
+            dejará de poder bloquear o contar pasos.
+          </p>
+        </section>
+        <section>
+          <h2>Desbloqueo de emergencia</h2>
+          <p>
+            En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de
+            saldo, o los crea si no hay créditos. Está pensado para un acceso
+            puntual, no para sustituir el horario. No forma parte de Paso Plus:
+            sigue disponible en el plan gratis.
+          </p>
+        </section>
+        <section>
+          <h2>Paso Plus</h2>
+          <p>
+            El bucle caminar, créditos y desbloqueo es gratis. Tras 14 días de
+            prueba, el plan gratis limita a 3 apps, un horario común y sin
+            historial largo. Plus (mensual, anual o de por vida, vía Google
+            Play) quita esos límites. Puedes cancelar una suscripción en Google
+            Play. Un desbloqueo de emergencia no se cobra como función de pago.
+          </p>
+        </section>
+        <section>
+          <h2>No es una herramienta de accesibilidad</h2>
+          <p>
+            Paso a Paso no es una ayuda para personas con discapacidad y no se
+            declara como tal. El servicio de accesibilidad solo aplica la regla
+            de bloqueo que tú configuraste.
+          </p>
+        </section>
+        <section>
+          <h2>Aceptación</h2>
+          <p>
+            Si no estás de acuerdo con estos términos, no actives el sistema o
+            desinstala la app. El tratamiento de datos se describe en la
+            <a href="#politica">política de privacidad</a>.
+          </p>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a href="index.html">Paso a Paso</a>
+        · Privacidad y términos de uso · Los datos se quedan en el teléfono.
+      </div>
+    </footer>
+  </body>
+</html>

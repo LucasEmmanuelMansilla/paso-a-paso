@@ -1,0 +1,3 @@
+# Cloudflare Pages: publica web/ como raíz del sitio.
+name = "paso"
+pages_build_output_dir = "web"
