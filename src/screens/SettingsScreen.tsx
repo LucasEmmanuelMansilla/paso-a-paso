@@ -158,7 +158,7 @@ export function SettingsScreen() {
         <Card>
           <Chip
             label={
-              entitlement.source === 'plus'
+              entitlement.source === 'plus' || entitlement.source === 'unmanaged'
                 ? t('plus.settingsStatusPlus')
                 : entitlement.source === 'trial'
                   ? t('plus.settingsStatusTrial', { days: entitlement.trialDaysLeft })
@@ -166,9 +166,19 @@ export function SettingsScreen() {
             }
             tone="accent"
           />
-          <Muted>{t('plus.subtitle')}</Muted>
+          <Muted>
+            {entitlement.source === 'plus' || entitlement.source === 'unmanaged'
+              ? t('plus.settingsBodyPlus')
+              : entitlement.source === 'trial'
+                ? t('plus.settingsBodyTrial', { days: entitlement.trialDaysLeft })
+                : t('plus.settingsBodyFree')}
+          </Muted>
           <GhostButton
-            label={t('plus.settingsManage')}
+            label={
+              entitlement.source === 'plus' || entitlement.source === 'unmanaged'
+                ? t('plus.settingsManagePlus')
+                : t('plus.settingsManage')
+            }
             onPress={() => navigation.navigate('Paywall' as never)}
           />
         </Card>

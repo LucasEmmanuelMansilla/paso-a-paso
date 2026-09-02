@@ -27,7 +27,6 @@ import { canAffordUnlock, startUnlock, availableUnlockMinutes } from '../applica
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
-import { PlusBanner } from '../components/PlusBanner';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
 
@@ -147,7 +146,6 @@ export function AppsScreen() {
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('apps.title')}</Title>
         <Muted>{t('apps.subtitle')}</Muted>
-        <PlusBanner />
         <Card>
           <Eyebrow>{t('apps.balanceTitle')}</Eyebrow>
           <Text style={styles.balance}>{formatMinutes(ledger.balanceMs)}</Text>

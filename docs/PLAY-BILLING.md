@@ -25,5 +25,5 @@ Hasta que los productos estén publicados (aunque sea en borrador interno), `get
 ## Qué no hace el código
 
 - No valida recibos en un backend. Confía en `queryPurchasesAsync` (compras activas de esa cuenta en ese dispositivo).
-- Restaurar compras = volver a consultar Play.
+- No hay botón de restaurar: al abrir la app y al entrar en Plus se consulta Play, y las compras van ligadas a la cuenta de Google.
 - iOS no cobra: sin Family Controls no hay el mismo producto.

@@ -1,12 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardScrollView } from '../components/KeyboardScrollView';
-import { PlusBanner } from '../components/PlusBanner';
 import { ScheduleForm } from '../components/ScheduleForm';
 import { Muted, PrimaryButton, Screen, Title } from '../components/ui';
 import { applySchedule } from '../application/runtime';
-import { dayKeyFromWall } from '../domain/clock';
 import { scheduleForPlan } from '../domain/featureGates';
 import { hasEnabledScheduleDay } from '../domain/setupGate';
 import { schedulesEqual } from '../domain/schedule';
@@ -16,7 +14,6 @@ import { useScheduleStore } from '../stores/scheduleStore';
 import { spacing } from '../theme';
 
 export function ScheduleScreen() {
-  const navigation = useNavigation();
   const saved = useScheduleStore(s => s.schedule);
   const [draft, setDraft] = useState(saved);
   const dirty = !schedulesEqual(draft, saved);
@@ -35,7 +32,6 @@ export function ScheduleScreen() {
     <Screen>
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('schedule.title')}</Title>
-        <PlusBanner />
         <ScheduleForm
           schedule={formSchedule}
           onChange={setDraft}

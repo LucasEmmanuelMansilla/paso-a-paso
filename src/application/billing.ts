@@ -55,6 +55,7 @@ function pickActiveProduct(purchases: StorePurchase[]): string | null {
 }
 
 export async function refreshBilling(): Promise<Entitlement> {
+  console.log('refreshBilling: ', nativeBilling);
   const store = useBillingStore.getState();
   store.hydrateTrial(Date.now());
   store.setStatus({ loading: true, error: null });
@@ -109,10 +110,6 @@ export async function purchasePlan(productId: string): Promise<Entitlement> {
   return currentEntitlement();
 }
 
-export async function restorePurchases(): Promise<Entitlement> {
-  return refreshBilling();
-}
-
 export function catalogWithPrices() {
   const products = useBillingStore.getState().products;
   return CATALOG_PLANS.map(plan => {
@@ -121,6 +118,8 @@ export function catalogWithPrices() {
       ...plan,
       title: t(`plus.plan.${plan.id}.title`),
       subtitle: t(`plus.plan.${plan.id}.subtitle`),
+      period: t(`plus.plan.${plan.id}.period`),
+      cta: t(`plus.plan.${plan.id}.cta`),
       price: product?.price ?? t('plus.pricePlay'),
     };
   });

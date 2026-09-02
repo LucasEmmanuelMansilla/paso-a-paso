@@ -4,17 +4,28 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   Card,
   Chip,
-  GhostButton,
   Muted,
   PrimaryButton,
   Screen,
   Title,
 } from '../components/ui';
-import { catalogWithPrices, purchasePlan, refreshBilling, restorePurchases } from '../application/billing';
+import { PlanCompare } from '../components/PlanCompare';
+import { catalogWithPrices, purchasePlan, refreshBilling } from '../application/billing';
+import type { EntitlementSource } from '../domain/entitlements';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
+
+function statusChip(source: EntitlementSource, trialDaysLeft: number) {
+  if (source === 'plus' || source === 'unmanaged') {
+    return t('plus.chipPlus');
+  }
+  if (source === 'trial') {
+    return t('plus.chipTrial', { days: trialDaysLeft });
+  }
+  return t('plus.chipFree');
+}
 
 export function PaywallScreen() {
   const entitlement = useEntitlement();
@@ -32,35 +43,27 @@ export function PaywallScreen() {
   );
 
   const busy = loading || purchasing;
+  const hidePlans =
+    plusActive || entitlement.source === 'plus' || entitlement.source === 'unmanaged';
 
   return (
     <Screen safeTop={false}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Chip
-          label={
-            entitlement.source === 'trial'
-              ? t('plus.chipTrial', { days: entitlement.trialDaysLeft })
-              : t('plus.chipFree')
-          }
-          tone="accent"
-        />
-        <Title>{t('plus.title')}</Title>
-        <Muted>{t('plus.subtitle')}</Muted>
+        <Chip label={statusChip(entitlement.source, entitlement.trialDaysLeft)} tone="accent" />
+        <Title>{hidePlans ? t('plus.activeTitle') : t('plus.title')}</Title>
+        <Muted>{hidePlans ? t('plus.activeBody') : t('plus.subtitle')}</Muted>
+
         <Card>
-          <Muted>{t('plus.includedTitle')}</Muted>
-          <Muted>{t('plus.includedFree')}</Muted>
+          <Muted>{t('plus.compareTitle')}</Muted>
+          <PlanCompare />
         </Card>
-        <Card>
-          <Muted>{t('plus.plusTitle')}</Muted>
-          <Muted>{t('plus.includedPlus')}</Muted>
-        </Card>
-        {plusActive ? (
-          <Card>
-            <Chip label={t('plus.activeChip')} tone="accent" />
-            <Title>{t('plus.activeTitle')}</Title>
-            <Muted>{t('plus.activeBody')}</Muted>
-          </Card>
-        ) : (
+
+        {entitlement.source === 'trial' ? (
+          <Muted>{t('plus.statusTrial', { days: entitlement.trialDaysLeft })}</Muted>
+        ) : null}
+        {entitlement.source === 'free' ? <Muted>{t('plus.statusFree')}</Muted> : null}
+
+        {hidePlans ? null : (
           plans.map(plan => (
             <Card key={plan.id} style={plan.featured ? styles.featured : undefined}>
               <View style={styles.planHead}>
@@ -68,9 +71,10 @@ export function PaywallScreen() {
                 {plan.featured ? <Chip label={t('plus.recommended')} tone="accent" /> : null}
               </View>
               <Text style={styles.price}>{plan.price}</Text>
+              <Muted>{plan.period}</Muted>
               <Muted>{plan.subtitle}</Muted>
               <PrimaryButton
-                label={busy ? t('plus.working') : t('plus.subscribe')}
+                label={busy ? t('plus.working') : plan.cta}
                 disabled={busy}
                 onPress={() => {
                   purchasePlan(plan.productId).catch(() => undefined);
@@ -80,16 +84,9 @@ export function PaywallScreen() {
           ))
         )}
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        {products.length === 0 && !loading ? (
+        {products.length === 0 && !loading && !hidePlans ? (
           <Muted>{t('plus.catalogHint')}</Muted>
         ) : null}
-        <GhostButton
-          label={t('plus.restore')}
-          disabled={busy}
-          onPress={() => {
-            restorePurchases().catch(() => undefined);
-          }}
-        />
         <Muted>{t('plus.legal')}</Muted>
       </ScrollView>
     </Screen>

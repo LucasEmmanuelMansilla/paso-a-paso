@@ -7,6 +7,7 @@ export type BillingSnapshot = {
   trialStartedAtWallMs: number;
   plusActive: boolean;
   productId: string | null;
+  plansIntroSeen: boolean;
 };
 
 type BillingState = BillingSnapshot & {
@@ -18,6 +19,7 @@ type BillingState = BillingSnapshot & {
   hydrateTrial: (nowWallMs: number) => void;
   setCatalog: (products: StoreProduct[]) => void;
   setPurchases: (plusActive: boolean, productId: string | null) => void;
+  markPlansIntroSeen: () => void;
   setStatus: (
     partial: Partial<Pick<BillingState, 'loading' | 'purchasing' | 'error' | 'lastSyncedAt'>>,
   ) => void;
@@ -27,6 +29,7 @@ const loaded = loadJson<BillingSnapshot>(storageKeys.billing, {
   trialStartedAtWallMs: 0,
   plusActive: false,
   productId: null,
+  plansIntroSeen: false,
 });
 
 function persistSnapshot(state: BillingSnapshot): void {
@@ -34,6 +37,7 @@ function persistSnapshot(state: BillingSnapshot): void {
     trialStartedAtWallMs: state.trialStartedAtWallMs,
     plusActive: state.plusActive,
     productId: state.productId,
+    plansIntroSeen: Boolean(state.plansIntroSeen),
   });
 }
 
@@ -46,6 +50,7 @@ export const useBillingStore = create<BillingState>(set => ({
   trialStartedAtWallMs,
   plusActive: loaded.plusActive,
   productId: loaded.productId,
+  plansIntroSeen: Boolean(loaded.plansIntroSeen),
   products: [],
   loading: false,
   purchasing: false,
@@ -66,6 +71,16 @@ export const useBillingStore = create<BillingState>(set => ({
   setPurchases: (plusActive, productId) => {
     set(state => {
       const next = { ...state, plusActive, productId };
+      persistSnapshot(next);
+      return next;
+    });
+  },
+  markPlansIntroSeen: () => {
+    set(state => {
+      if (state.plansIntroSeen) {
+        return state;
+      }
+      const next = { ...state, plansIntroSeen: true };
       persistSnapshot(next);
       return next;
     });

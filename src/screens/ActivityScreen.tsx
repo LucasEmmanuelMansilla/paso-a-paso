@@ -6,7 +6,6 @@ import { buildActivityInsights } from '../infrastructure/mocks/insights';
 import { useActivityStore } from '../stores/activityStore';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { PlusBanner } from '../components/PlusBanner';
 import { PlusLockCard } from '../components/PlusLockCard';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
@@ -26,7 +25,6 @@ export function ActivityScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Eyebrow>{t('activity.today')}</Eyebrow>
         <Title>{t('activity.title')}</Title>
-        <PlusBanner />
         <Card style={styles.heroCard}>
           <Text style={styles.hero}>{formatSteps(today.steps)}</Text>
           <Muted>{t('home.stepsToday')}</Muted>

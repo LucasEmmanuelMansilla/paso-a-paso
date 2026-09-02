@@ -20,7 +20,7 @@ import { buildActivityInsights } from '../infrastructure/mocks/insights';
 import { useHome } from '../hooks/useHome';
 import { useActivityStore } from '../stores/activityStore';
 import { useEntitlement } from '../hooks/useEntitlement';
-import { PlusBanner } from '../components/PlusBanner';
+import { PlansIntroModal } from '../components/PlansIntroModal';
 import { PlusLockCard } from '../components/PlusLockCard';
 import type { AllocationSlice } from '../domain/priorityAllocation';
 import { t } from '../i18n';
@@ -133,6 +133,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
+      <PlansIntroModal />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
@@ -141,8 +142,6 @@ export function HomeScreen() {
           </View>
           <Chip label={lockChip.label} tone={lockChip.tone} />
         </View>
-
-        <PlusBanner />
 
         <View style={styles.hero}>
           <ProgressRing value={home.progress}>

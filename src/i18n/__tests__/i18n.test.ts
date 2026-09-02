@@ -21,8 +21,10 @@ describe('i18n', () => {
     expect(t('settings.conversionConfirmBody')).toBe(
       '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
     );
-    expect(t('plus.title')).toBe('Más control, mismo candado');
-    expect(t('plus.plan.yearly.title')).toBe('Plus anual');
+    expect(t('plus.title')).toBe('Caminar y desbloquear es gratis');
+    expect(t('plus.plan.yearly.title')).toBe('Anual');
+    expect(t('plus.introUnderstood')).toBe('Entendido');
+    expect(t('plus.settingsManage')).toBe('Ver planes');
     expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
     expect(t('terms.plusTitle')).toBe('Paso Plus');
     expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
