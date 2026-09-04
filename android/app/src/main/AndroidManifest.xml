@@ -26,6 +26,12 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="com.samsung.accessibility.installed_service" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.ACCESSIBILITY_DETAILS_SETTINGS" />
+        </intent>
         <package android:name="com.instagram.android" />
         <package android:name="com.instagram.lite" />
         <package android:name="com.zhiliaoapp.musically" />

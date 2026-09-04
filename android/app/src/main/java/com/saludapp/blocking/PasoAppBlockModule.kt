@@ -1,21 +1,23 @@
 package com.saludapp.blocking
 
-import android.app.AppOpsManager
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.os.Process
-import android.provider.Settings
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
+import android.app.AppOpsManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import android.content.pm.PackageManager
 import com.saludapp.MainActivity
 
 class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
@@ -36,6 +38,12 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
       "com.snapchat.android",
       "com.netflix.mediaclient",
     )
+    private const val EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
+    private const val EXTRA_SHOW_FRAGMENT_ARGUMENTS = ":settings:show_fragment_args"
+    private const val SAMSUNG_INSTALLED_ACCESSIBILITY =
+      "com.samsung.accessibility.installed_service"
+    private const val ACTION_ACCESSIBILITY_DETAILS_SETTINGS =
+      "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
   }
 
   @ReactMethod
@@ -109,7 +117,7 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun openAccessibilitySettings(promise: Promise) {
-    open(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    openAccessibilityServiceSettings()
     promise.resolve(true)
   }
 
@@ -212,7 +220,70 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
     val intent = Intent(action)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     intent.putExtra(Settings.EXTRA_APP_PACKAGE, reactContext.packageName)
-    reactContext.startActivity(intent)
+    startExternal(intent)
+  }
+
+  /**
+   * En stock (Motorola, Pixel) ACTION_ACCESSIBILITY_SETTINGS suele listar el
+   * servicio. En Samsung One UI el interruptor está un nivel más abajo, en
+   * «Aplicaciones instaladas». Se intenta esa lista primero; si el OEM no la
+   * expone, se cae al menú general y se resalta Paso a Paso.
+   */
+  private fun openAccessibilityServiceSettings() {
+    val component = ComponentName(reactContext, AppMonitorService::class.java)
+    val serviceId = component.flattenToString()
+    if (isSamsung()) {
+      if (startExternalOrFalse(highlightedAccessibilityIntent(SAMSUNG_INSTALLED_ACCESSIBILITY, serviceId))) {
+        return
+      }
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      val details = Intent(ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+      details.putExtra(Intent.EXTRA_COMPONENT_NAME, serviceId)
+      if (startExternalOrFalse(details)) {
+        return
+      }
+    }
+    if (startExternalOrFalse(highlightedAccessibilityIntent(Settings.ACTION_ACCESSIBILITY_SETTINGS, serviceId))) {
+      return
+    }
+    try {
+      startExternal(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    } catch (_: Exception) {
+      // Sin pantalla de Accesibilidad no hay atajo; el usuario lo activa a mano.
+    }
+  }
+
+  private fun highlightedAccessibilityIntent(action: String, serviceId: String): Intent {
+    val args = Bundle()
+    args.putString(EXTRA_FRAGMENT_ARG_KEY, serviceId)
+    val intent = Intent(action)
+    intent.putExtra(EXTRA_FRAGMENT_ARG_KEY, serviceId)
+    intent.putExtra(EXTRA_SHOW_FRAGMENT_ARGUMENTS, args)
+    return intent
+  }
+
+  private fun isSamsung(): Boolean {
+    return Build.MANUFACTURER.equals("samsung", ignoreCase = true) ||
+      Build.BRAND.equals("samsung", ignoreCase = true)
+  }
+
+  private fun startExternalOrFalse(intent: Intent): Boolean {
+    return try {
+      startExternal(intent)
+      true
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  private fun startExternal(intent: Intent) {
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val activity = reactContext.currentActivity
+    if (activity != null) {
+      activity.startActivity(intent)
+    } else {
+      reactContext.startActivity(intent)
+    }
   }
 
   private fun hasUsageAccess(): Boolean {
