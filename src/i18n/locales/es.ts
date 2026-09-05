@@ -48,6 +48,10 @@ export const es = {
       'Esta explicación es solo del servicio de accesibilidad. No se mezcla con otros permisos. Léela entera, marca que la aceptas y entonces se abrirán los ajustes del sistema.',
     a11yNeedGrant:
       'Activa el servicio de Paso a Paso en Ajustes y vuelve aquí. Si lo dejas para después, podrás usar la app, pero el bloqueo no se activará.',
+    a11ySamsungChip: 'Samsung',
+    a11ySamsungTitle: 'Activa el servicio de Paso a Paso',
+    a11ySamsungBody:
+      'Si no ves Paso a Paso en la lista, abre Aplicaciones instaladas. Ahí aparece: entra y activa el servicio.',
     a11yContinue: 'Empezar a usar Paso a Paso',
     grant: 'Conceder',
     openSettings: 'Abrir ajustes',

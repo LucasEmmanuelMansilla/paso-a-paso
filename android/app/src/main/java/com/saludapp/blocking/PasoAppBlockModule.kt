@@ -14,6 +14,7 @@ import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -21,8 +22,22 @@ import com.facebook.react.bridge.ReactMethod
 import com.saludapp.MainActivity
 
 class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
-  ReactContextBaseJavaModule(reactContext) {
+  ReactContextBaseJavaModule(reactContext), LifecycleEventListener {
   override fun getName() = "PasoAppBlock"
+
+  init {
+    reactContext.addLifecycleEventListener(this)
+  }
+
+  override fun onHostResume() {
+    AccessibilityHintOverlay.onHostResumed()
+  }
+
+  override fun onHostPause() = Unit
+
+  override fun onHostDestroy() {
+    AccessibilityHintOverlay.dismiss()
+  }
 
   companion object {
     private val WELL_KNOWN_PACKAGES = listOf(
@@ -234,6 +249,7 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
     val serviceId = component.flattenToString()
     if (isSamsung()) {
       if (startExternalOrFalse(highlightedAccessibilityIntent(SAMSUNG_INSTALLED_ACCESSIBILITY, serviceId))) {
+        AccessibilityHintOverlay.showAfterOpeningSettings(reactContext)
         return
       }
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -244,10 +260,16 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
       }
     }
     if (startExternalOrFalse(highlightedAccessibilityIntent(Settings.ACTION_ACCESSIBILITY_SETTINGS, serviceId))) {
+      if (isSamsung()) {
+        AccessibilityHintOverlay.showAfterOpeningSettings(reactContext)
+      }
       return
     }
     try {
       startExternal(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+      if (isSamsung()) {
+        AccessibilityHintOverlay.showAfterOpeningSettings(reactContext)
+      }
     } catch (_: Exception) {
       // Sin pantalla de Accesibilidad no hay atajo; el usuario lo activa a mano.
     }

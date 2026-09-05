@@ -4,9 +4,11 @@ import {
   AccessibilityConsentRow,
   AccessibilityDisclosureCopy,
 } from '../../components/AccessibilityDisclosure';
+import { SamsungAccessibilityHint } from '../../components/SamsungAccessibilityHint';
 import { Chip, GhostButton, Muted, PrimaryButton } from '../../components/ui';
 import { enableSystem } from '../../application/runtime';
 import { permissionChecklist, SETUP_STEP_INDEX } from '../../domain/setupGate';
+import { isSamsungDevice } from '../../infrastructure/device';
 import { nativeAppBlock } from '../../infrastructure/native/modules';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
@@ -33,9 +35,10 @@ export function SetupAccessibilityScreen() {
             tone={granted ? 'accent' : 'warn'}
           />
           <AccessibilityConsentRow checked={checked} onToggle={() => setChecked(value => !value)} />
+          {!granted ? <SamsungAccessibilityHint /> : null}
           {!granted ? (
             <>
-              <Muted>{t('setup.a11yNeedGrant')}</Muted>
+              {isSamsungDevice() ? null : <Muted>{t('setup.a11yNeedGrant')}</Muted>}
               <PrimaryButton
                 label={t('disclosure.a11yAccept')}
                 disabled={!checked}

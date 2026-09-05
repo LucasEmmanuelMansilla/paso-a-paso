@@ -16,6 +16,7 @@ import {
 } from '../components/ui';
 import { PresetChip } from '../components/PresetChip';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
+import { SamsungAccessibilityHint } from '../components/SamsungAccessibilityHint';
 import { useSettingsStore } from '../stores/settingsStore';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { PermissionStatus } from '../infrastructure/activity/types';
@@ -296,6 +297,7 @@ export function SettingsScreen() {
           <Muted>
             {t('settings.accessibility')}: {permLabel(permissions.accessibility, true)}
           </Muted>
+          {!permissions.accessibility ? <SamsungAccessibilityHint /> : null}
           <Muted>{t('disclosure.a11yCard')}</Muted>
           <Muted>
             {t('settings.overlay')}: {permLabel(permissions.overlay)}
