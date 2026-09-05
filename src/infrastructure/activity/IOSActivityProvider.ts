@@ -14,6 +14,7 @@ export class IOSActivityProvider implements ActivityProvider {
       capturedAtWallMs: raw.wallMs,
       elapsedMs: raw.elapsedMs,
       steps: raw.sensorCounter,
+      stepsToday: raw.sensorCounter,
       distanceMeters: raw.distanceMeters,
       activeMinutes: raw.activeMinutes,
       source: raw.source === 'healthkit' ? 'healthkit' : 'core_motion',

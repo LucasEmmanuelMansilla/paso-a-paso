@@ -29,7 +29,7 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
         promise.reject("PERMISSION", "Se necesita el permiso de actividad física")
         return
       }
-      StepCounterService.start(reactContext)
+      StepTracker.start(reactContext)
       promise.resolve(true)
     } catch (error: Exception) {
       promise.reject("TRACKING", error)
@@ -38,7 +38,7 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun stopTracking(promise: Promise) {
-    StepCounterService.stop(reactContext)
+    // El diario de pasos no se detiene al pausar el bloqueo.
     promise.resolve(true)
   }
 
@@ -79,6 +79,7 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
       needed.add(Manifest.permission.POST_NOTIFICATIONS)
     }
     if (needed.isEmpty()) {
+      StepTracker.start(reactContext)
       promise.resolve(true)
       return
     }
@@ -109,6 +110,9 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
       } else {
         grantResults.getOrNull(index) == PackageManager.PERMISSION_GRANTED
       }
+    }
+    if (activityGranted) {
+      StepTracker.start(reactContext)
     }
     permissionPromise?.resolve(activityGranted)
     permissionPromise = null

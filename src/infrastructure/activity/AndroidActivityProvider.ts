@@ -16,6 +16,7 @@ export class AndroidActivityProvider implements ActivityProvider {
       // El contador acumulado del sensor es la entrada de syncActivity.
       // DailyActivity y CreditLedger se calculan en JS, no se copian desde stepsToday nativo.
       steps: raw.sensorCounter,
+      stepsToday: raw.steps,
       distanceMeters: raw.distanceMeters,
       activeMinutes: raw.activeMinutes,
       source: raw.source === 'health_connect' ? 'health_connect' : 'sensor',

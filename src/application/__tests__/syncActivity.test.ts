@@ -88,4 +88,25 @@ describe('syncActivity', () => {
     expect(result.today.rejectedSteps).toBe(0);
     expect(result.today.creditsGeneratedMs).toBe(result.creditedMs);
   });
+
+  it('no acredita en el día nuevo los pasos que quedaron del día anterior', () => {
+    const clock = new MutableClock(new Date(2026, 7, 29, 8, 0, 0).getTime(), 80_000);
+    const result = syncActivity({
+      snapshot: snapshot({ steps: 5_250, stepsToday: 50, elapsedMs: 80_000 }),
+      previousCounter: 200,
+      previousMeters: 0,
+      previousElapsedMs: 10_000,
+      today: {
+        ...emptyToday,
+        dayKey: '2026-08-28',
+        steps: 5000,
+      },
+      ledger: emptyLedger('2026-08-28'),
+      settings: DEFAULT_SETTINGS,
+      clock,
+    });
+    expect(result.today.dayKey).toBe('2026-08-29');
+    expect(result.today.steps).toBe(50);
+    expect(result.rejectedSteps).toBe(0);
+  });
 });

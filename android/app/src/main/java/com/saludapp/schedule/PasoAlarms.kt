@@ -7,20 +7,25 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import com.saludapp.blocking.PolicyStore
+import java.util.Calendar
 
 object PasoAlarms {
   const val START = 1
   const val WARNING = 2
   const val END = 3
   const val SESSION_END = 4
+  const val DAY_FLUSH = 5
+  const val DAY_ROLLOVER = 6
 
   fun sync(context: Context) {
     cancelAll(context)
+    val now = System.currentTimeMillis()
+    schedule(context, DAY_FLUSH, nextWallTime(now, 23, 59))
+    schedule(context, DAY_ROLLOVER, nextWallTime(now, 0, 0))
     val policy = PolicyStore.load(context)
     if (!policy.systemEnabled) {
       return
     }
-    val now = System.currentTimeMillis()
     val nextStart = ScheduleEvaluator.nextStartWallMs(policy, now)
     val nextEnd = ScheduleEvaluator.nextEndWallMs(policy, now)
     if (nextStart != null && nextStart > now) {
@@ -58,6 +63,21 @@ object PasoAlarms {
     cancel(context, WARNING)
     cancel(context, END)
     cancel(context, SESSION_END)
+    cancel(context, DAY_FLUSH)
+    cancel(context, DAY_ROLLOVER)
+  }
+
+  private fun nextWallTime(now: Long, hour: Int, minute: Int): Long {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = now
+    cal.set(Calendar.HOUR_OF_DAY, hour)
+    cal.set(Calendar.MINUTE, minute)
+    cal.set(Calendar.SECOND, 0)
+    cal.set(Calendar.MILLISECOND, 0)
+    if (cal.timeInMillis <= now) {
+      cal.add(Calendar.DATE, 1)
+    }
+    return cal.timeInMillis
   }
 
   private fun setAlarm(context: Context, id: Int, type: Int, triggerAtMs: Long) {

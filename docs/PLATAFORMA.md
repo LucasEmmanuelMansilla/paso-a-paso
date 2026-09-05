@@ -20,16 +20,16 @@ Una app de consumidor **no puede** matar o desinstalar Instagram. Lo que sí pue
 
 ### Actividad física
 
-Fuente primaria: `Sensor.TYPE_STEP_COUNTER` + `ACTIVITY_RECOGNITION` (Android 10+). Vive en un foreground service de tipo `health`.
+Fuente primaria: `Sensor.TYPE_STEP_COUNTER` + `ACTIVITY_RECOGNITION` (Android 10+). El listener vive con el proceso (app o AccessibilityService). El contador hardware es acumulativo: si el proceso muere, el próximo arranque recupera el delta. No hay foreground service. El aviso de conteo es una notificación normal, deslizable.
 
 Health Connect es la vía oficial para distancia y entrenamientos. `recordingMethod` **no es fiable** en datos que vienen de Google Fit (suele llegar `UNKNOWN`). Por eso los créditos no dependen de entradas manuales de Fit: el sensor del dispositivo es la fuente de verdad.
 
 ### Background y horarios
 
 - AccessibilityService sobrevive a que la UI de React Native se cierre.
-- `StepCounterService` es un FGS sticky.
-- `AlarmManager.setExactAndAllowWhileIdle` + `SCHEDULE_EXACT_ALARM`.
-- `BOOT_COMPLETED` vuelve a arrancar el contador si el sistema estaba activo.
+- `StepTracker` registra el sensor mientras el proceso vive; no es un FGS.
+- `AlarmManager.setExactAndAllowWhileIdle` + `SCHEDULE_EXACT_ALARM`, incluido el corte de medianoche.
+- `BOOT_COMPLETED` vuelve a registrar el contador.
 
 Si el usuario revoca accesibilidad, overlay o batería, el SO lo permite. Paso lo detecta y deja de poder interceptar; no hay forma legítima de impedirlo.
 

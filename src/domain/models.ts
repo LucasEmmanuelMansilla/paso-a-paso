@@ -97,6 +97,7 @@ export type ActivitySnapshot = {
   capturedAtWallMs: number;
   elapsedMs: number;
   steps: number;
+  stepsToday?: number;
   distanceMeters: number;
   activeMinutes: number;
   source: ActivitySource;
