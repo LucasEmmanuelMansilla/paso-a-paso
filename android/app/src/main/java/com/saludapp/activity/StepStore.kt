@@ -8,8 +8,8 @@ import java.util.Calendar
  * Snapshot del sensor. No es el ledger económico: los créditos se calculan
  * en JS a partir del contador acumulado (`sensorCounter`) y de la validación.
  *
- * `stepsToday` existe solo para pintar el candado nativo cuando React Native
- * no está en primer plano.
+ * `stepsToday` se reinicia con el día civil (00:00). Sirve para pintar el
+ * candado nativo cuando React Native no está en primer plano.
  */
 object StepStore {
   private const val PREFS = "paso_steps"
@@ -40,14 +40,14 @@ object StepStore {
 
   fun isNotificationDismissed(context: Context): Boolean {
     return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-      .getBoolean("notificationDismissed", false)
+      .getBoolean("noticeDismissed", false)
   }
 
   fun setNotificationDismissed(context: Context, dismissed: Boolean) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
       .edit()
-      .putBoolean("notificationDismissed", dismissed)
-      .commit()
+      .putBoolean("noticeDismissed", dismissed)
+      .apply()
   }
 
   fun snapshot(context: Context): Map<String, Any> {

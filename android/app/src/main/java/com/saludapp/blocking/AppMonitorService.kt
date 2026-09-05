@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import com.saludapp.activity.StepTracker
 
 class AppMonitorService : AccessibilityService() {
   private val handler = Handler(Looper.getMainLooper())
@@ -19,6 +20,7 @@ class AppMonitorService : AccessibilityService() {
 
   override fun onServiceConnected() {
     super.onServiceConnected()
+    StepTracker.start(this)
     handler.post(fallbackPoll)
   }
 

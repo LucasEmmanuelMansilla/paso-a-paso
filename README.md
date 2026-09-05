@@ -58,7 +58,7 @@ npm run ios
 | --- | --- | --- |
 | Bloquear apps de terceros | Sí, AccessibilityService + actividad de bloqueo | No, sin Family Controls |
 | Pasos reales | `Sensor.TYPE_STEP_COUNTER` | `CMPedometer` |
-| Horario con la app cerrada | `AlarmManager` + boot receiver + FGS | Limitado; DeviceActivity en Fase 3 |
+| Horario con la app cerrada | `AlarmManager` + boot receiver | Limitado; DeviceActivity en Fase 3 |
 | Impedir desinstalar Paso | No (limitación del SO) | No |
 
 No se usa Device Owner, APIs privadas ni `isAccessibilityTool=true`. Play Console exigirá declaración de AccessibilityService y consentimiento visible.

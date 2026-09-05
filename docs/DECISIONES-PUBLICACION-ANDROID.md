@@ -48,9 +48,9 @@ Usage Stats se conservó porque, en algunos fabricantes, los eventos de ventana 
 
 Se conservó. El candado tiene que cubrirse sobre la app bloqueada. `LockActivity` no es fiable como único mecanismo: el sistema puede no dejar lanzar una Activity desde segundo plano. El overlay es el medio proporcional al propósito declarado: **mostrar el candado de Paso a Paso**, no anuncios.
 
-### 2.5. `ACTIVITY_RECOGNITION` + FGS `health`
+### 2.5. `ACTIVITY_RECOGNITION`
 
-El producto es “pasos → créditos → tiempo”. Ese permiso y el tipo de servicio `health` coinciden con la política de apps de salud/fitness. Se mantiene la notificación persistente, ahora con texto que dice que los datos no salen del teléfono.
+El producto es “pasos → créditos → tiempo”. Ese permiso coincide con la política de apps de salud/fitness. El conteo es diario (se reinicia a medianoche) y no depende de que el bloqueo esté activo. El aviso de seguimiento es una notificación normal, deslizable; ocultarla no detiene el conteo.
 
 ### 2.6. `SystemClock.elapsedRealtime()` para sesiones
 
@@ -96,7 +96,7 @@ Hay que publicar una URL de política de privacidad (HTML público, no PDF). El 
 
 ### 3.4. Foreground services
 
-El servicio de pasos usa `foregroundServiceType="health"`. En Play Console hay que declarar ese tipo y el propósito: conteo de pasos para créditos de desbloqueo, con notificación visible. No se inicia si falta el permiso de actividad.
+Ya no hay un FGS de salud. El sensor se registra en el proceso de la app / AccessibilityService. En Play Console **no** declarar un foreground service `health` si el manifiesto ya no lo incluye.
 
 ### 3.5. Permisos no usados
 
@@ -143,7 +143,7 @@ No se eliminó `LockActivity` del todo. En dispositivos sin overlay concedido, o
 
 - **Primario:** `TYPE_WINDOW_STATE_CHANGED` en `AppMonitorService`. Ahí se marca el instante en `ForegroundWatch`.
 - **Fallback:** Usage Stats cada 5 s, **solo** si no ha habido evento de accesibilidad en los últimos 4 s.
-- `StepCounterService` **ya no vigila** el primer plano. Solo cuenta pasos y, si el overlay está visible, pide un refresco.
+- `StepTracker` **ya no vigila** el primer plano. Solo cuenta pasos y, si el overlay está visible, pide un refresco.
 
 **Por qué:** el polling duplicado gastaba CPU/batería, multiplicaba `consider()` y podía disparar dos bloqueos a la vez. Play y Android miran el abuso de APIs sensibles y el consumo en segundo plano. Un fallback lento cubre OEMs defectuosos sin parecer un scraper de Usage Stats.
 
@@ -219,8 +219,8 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 | Permiso | Decisión | Motivo |
 | --- | --- | --- |
 | `ACTIVITY_RECOGNITION` | Mantener | Núcleo: pasos → créditos |
-| `FOREGROUND_SERVICE` / `_HEALTH` | Mantener | Conteo con la app en segundo plano |
-| `POST_NOTIFICATIONS` | Mantener | Obligatorio para el FGS y avisos de horario |
+| `FOREGROUND_SERVICE` / `_HEALTH` | **Eliminar** | El conteo ya no usa un FGS |
+| `POST_NOTIFICATIONS` | Mantener | Avisos de horario de bloqueo |
 | `SYSTEM_ALERT_WINDOW` | Mantener | Candado sobre la app elegida |
 | `PACKAGE_USAGE_STATS` | Mantener | Solo fallback de primer plano |
 | `RECEIVE_BOOT_COMPLETED` | Mantener | Rearrancar el contador si el sistema estaba activo |
@@ -289,9 +289,7 @@ Permiso: `ACTIVITY_RECOGNITION` — contar pasos para generar créditos de tiemp
 
 ### 5.3. Foreground service
 
-Tipo: **health**.  
-Propósito: mantener el sensor de pasos con una notificación permanente mientras el sistema está activo.  
-No se usa para ubicación, micrófono ni cámara.
+No se declara un FGS. El conteo de pasos no usa un servicio en primer plano. El aviso de seguimiento es una notificación normal, no anclada.
 
 ### 5.4. Data safety (resumen)
 
@@ -345,6 +343,6 @@ Si este vídeo y las declaraciones coinciden con el código, la revisión tiene 
 ## 7. Resumen de riesgo residual
 
 - Google puede seguir rechazando Accessibility en apps de bloqueo; la mitigación es honestidad (`isAccessibilityTool=false`), mínimo privilegio y vídeo claro. No hay alternativa pública equivalente.
-- Algunos OEM matan el FGS de salud o retrasan Usage Stats. El fallback lento y `START_STICKY` reducen el problema; no lo eliminan.
+- Algunos OEM restringen sensores en segundo plano o retrasan Usage Stats. El `TYPE_STEP_COUNTER` acumulativo y el fallback lento de accesibilidad reducen el problema; no lo eliminan.
 - El HTML de la política está en `web/`; falta publicarlo en una URL HTTPS y completar Play Console.
 - Hay que firmar el AAB de release con un keystore propio (el `build.gradle` de release sigue usando el debug keystore).

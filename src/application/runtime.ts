@@ -123,6 +123,11 @@ export async function bootstrap(): Promise<void> {
   useSessionStore.getState().setSessions(sessions);
   try {
     await nativeActivity?.requestPermissions();
+    try {
+      await createActivityProvider().startTracking();
+    } catch {
+      // Sin permiso de actividad el resto de la app sigue; el conteo se reanudará al concederlo.
+    }
     await refreshActivity();
   } catch (error) {
     useActivityStore.getState().setStatus({
@@ -166,12 +171,10 @@ export async function enableSystem(enabled: boolean): Promise<PermissionStatus |
   }
   useSettingsStore.getState().patch({ systemEnabled: enabled });
   await pushNativePolicy();
-  if (enabled) {
-    try {
-      await createActivityProvider().startTracking();
-    } catch {
-      // Sin permiso de actividad el bloqueo sigue; el conteo se reanudará al concederlo.
-    }
+  try {
+    await createActivityProvider().startTracking();
+  } catch {
+    // Sin permiso de actividad el bloqueo sigue; el conteo se reanudará al concederlo.
   }
   await syncAlarms();
   return null;

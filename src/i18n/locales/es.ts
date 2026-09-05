@@ -321,7 +321,7 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 1 de septiembre de 2026.',
+    updated: 'Última actualización: 4 de septiembre de 2026.',
     intro:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
@@ -338,7 +338,7 @@ export const es = {
       'SYSTEM_ALERT_WINDOW se usa exclusivamente para mostrar el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay anuncios ni overlays ajenos al bloqueo.',
     healthTitle: 'Actividad física',
     health:
-      'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. Un servicio en primer plano de tipo health mantiene el conteo con una notificación visible mientras el sistema está activo y, si hay horario, solo dentro de esa ventana. Puedes ocultarla o deslizarla; en ese caso el conteo en segundo plano se detiene hasta que vuelvas a iniciar el seguimiento. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
+      'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. El conteo sigue durante todo el día, aunque el sistema de bloqueo esté en pausa o estés fuera del horario, y se reinicia a medianoche. Puede aparecer un aviso de seguimiento; no queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
     shareTitle: 'Compartir y vender datos',
     share:
       'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
@@ -351,7 +351,7 @@ export const es = {
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 1 de septiembre de 2026.',
+    updated: 'Última actualización: 4 de septiembre de 2026.',
     intro:
       'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',

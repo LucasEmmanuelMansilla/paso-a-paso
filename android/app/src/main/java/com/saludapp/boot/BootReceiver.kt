@@ -3,7 +3,7 @@ package com.saludapp.boot
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.saludapp.activity.StepCounterService
+import com.saludapp.activity.StepTracker
 import com.saludapp.schedule.PasoAlarms
 
 class BootReceiver : BroadcastReceiver() {
@@ -16,7 +16,7 @@ class BootReceiver : BroadcastReceiver() {
     }
     try {
       PasoAlarms.sync(context)
-      StepCounterService.sync(context)
+      StepTracker.start(context)
     } catch (_: Exception) {
       // Sin permiso de actividad o restricciones del SO: no hay conteo hasta el próximo arranque.
     }

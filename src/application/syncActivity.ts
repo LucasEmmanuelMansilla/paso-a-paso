@@ -31,15 +31,21 @@ export function syncActivity(params: {
 }): SyncActivityResult {
   const rules: ConversionRules = params.settings.conversion;
   const dayKey = params.clock.dayKey();
-  const todayBase =
-    params.today.dayKey === dayKey ? params.today : emptyDailyActivity(dayKey);
+  const dayChanged = params.today.dayKey !== dayKey;
+  const todayBase = dayChanged ? emptyDailyActivity(dayKey) : params.today;
+  const previousCounter =
+    dayChanged &&
+    params.previousCounter != null &&
+    params.snapshot.stepsToday != null
+      ? Math.max(0, params.snapshot.steps - params.snapshot.stepsToday)
+      : params.previousCounter;
   const elapsedDeltaMs =
     params.previousElapsedMs == null
       ? 0
       : Math.max(0, params.snapshot.elapsedMs - params.previousElapsedMs);
 
   const steps = validateStepDelta({
-    previousCounter: params.previousCounter,
+    previousCounter,
     newCounter: params.snapshot.steps,
     elapsedDeltaMs,
     stepsAlreadyToday: todayBase.steps,

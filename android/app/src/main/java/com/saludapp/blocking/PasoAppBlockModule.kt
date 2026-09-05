@@ -143,7 +143,7 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
     PolicyStore.saveJson(reactContext, json)
     try {
       com.saludapp.schedule.PasoAlarms.sync(reactContext)
-      com.saludapp.activity.StepCounterService.sync(reactContext)
+      com.saludapp.activity.StepTracker.start(reactContext)
     } catch (_: Exception) {
       // El servicio de pasos puede fallar sin permiso; el bloqueo sigue por accesibilidad.
     }
