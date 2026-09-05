@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SamsungAccessibilityHint } from './SamsungAccessibilityHint';
 import { GhostButton, Muted, PrimaryButton, Title } from './ui';
 import { t } from '../i18n';
 import { colors, radius, spacing, type } from '../theme';
@@ -72,6 +73,7 @@ export function AccessibilityDisclosureModal({
           showsVerticalScrollIndicator>
           <AccessibilityDisclosureCopy />
         </ScrollView>
+        <SamsungAccessibilityHint />
         <AccessibilityConsentRow checked={checked} onToggle={() => setChecked(value => !value)} />
         <PrimaryButton
           label={t('disclosure.a11yAccept')}

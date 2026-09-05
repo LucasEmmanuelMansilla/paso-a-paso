@@ -7,6 +7,11 @@ describe('i18n', () => {
     expect(t('home.goToApps')).toBe('Ir a desbloquear');
     expect(t('home.appReady')).toBe('Aún bloqueada');
     expect(t('setup.scheduleTitle')).toBe('Elige tu horario de bloqueo');
+    expect(t('setup.a11ySamsungChip')).toBe('Samsung');
+    expect(t('setup.a11ySamsungTitle')).toBe('Activa el servicio de Paso a Paso');
+    expect(t('setup.a11ySamsungBody')).toBe(
+      'Si no ves Paso a Paso en la lista, abre Aplicaciones instaladas. Ahí aparece: entra y activa el servicio.',
+    );
     expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
     expect(t('apps.blockSwitch')).toBe('Incluir en el bloqueo');

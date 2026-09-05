@@ -20,6 +20,7 @@ class AppMonitorService : AccessibilityService() {
 
   override fun onServiceConnected() {
     super.onServiceConnected()
+    AccessibilityHintOverlay.dismiss()
     StepTracker.start(this)
     handler.post(fallbackPoll)
   }

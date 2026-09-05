@@ -8,4 +8,8 @@
     <string name="lock_soon_body">En 15 minutos las apps seleccionadas se restringirán.</string>
     <string name="lock_now_title">Modo bloqueo activo</string>
     <string name="lock_now_body">Muévete para ganar tiempo de pantalla.</string>
+    <string name="samsung_a11y_hint_title">Aplicaciones instaladas</string>
+    <string name="samsung_a11y_hint_body">Esa opción está en esta pantalla. Entra, elige Paso a Paso y activa el servicio.</string>
+    <string name="samsung_a11y_hint_dismiss">Cerrar</string>
+    <string name="samsung_a11y_hint_kicker">Samsung</string>
 </resources>
