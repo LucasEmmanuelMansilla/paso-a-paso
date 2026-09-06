@@ -14,17 +14,21 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type KeyboardEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
+type AnchorView = ComponentRef<typeof View>;
+
 type KeyboardScrollApi = {
-  ensureVisible: (anchor: ComponentRef<typeof View> | null) => void;
+  ensureVisible: (anchor: AnchorView | null) => void;
 };
 
 const KeyboardScrollContext = createContext<KeyboardScrollApi | null>(null);
+const VISIBLE_GAP = 40;
 
 export function useKeyboardScroll() {
   return useContext(KeyboardScrollContext);
@@ -40,59 +44,73 @@ export function KeyboardScrollView({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const scrollY = useRef(0);
   const keyboardHeightRef = useRef(0);
-  const focusedAnchor = useRef<ComponentRef<typeof View> | null>(null);
+  const keyboardTopRef = useRef(Number.POSITIVE_INFINITY);
+  const focusedAnchor = useRef<AnchorView | null>(null);
   const [keyboardInset, setKeyboardInset] = useState(0);
 
-  const ensureVisible = useCallback((anchor: ComponentRef<typeof View> | null) => {
+  const ensureVisible = useCallback((anchor: AnchorView | null) => {
     focusedAnchor.current = anchor;
-    if (!anchor) {
+    const scroll = scrollRef.current;
+    if (!anchor || !scroll) {
       return;
     }
 
     const attempt = (remaining: number) => {
-      const keyboardHeight = keyboardHeightRef.current;
-      if (keyboardHeight <= 0) {
-        if (remaining > 0) {
-          setTimeout(() => attempt(remaining - 1), 50);
-        }
-        return;
-      }
-
-      anchor.measureInWindow((_x, y, _w, height) => {
-        if (y === 0 && height === 0 && remaining > 0) {
+      scroll.measureInWindow((_sx, scrollTop, _sw, scrollHeight) => {
+        if (scrollHeight <= 0 && remaining > 0) {
           setTimeout(() => attempt(remaining - 1), 50);
           return;
         }
-        const overflow = y + height + 24 - (Dimensions.get('window').height - keyboardHeight);
-        if (overflow > 0) {
-          scrollRef.current?.scrollTo({
-            y: Math.max(0, scrollY.current + overflow),
-            animated: true,
-          });
-        }
+        anchor.measureInWindow((_x, y, _w, height) => {
+          if (height <= 0 && remaining > 0) {
+            setTimeout(() => attempt(remaining - 1), 50);
+            return;
+          }
+          const visibleBottom =
+            Math.min(scrollTop + scrollHeight, keyboardTopRef.current) - VISIBLE_GAP;
+          const overflow = y + height - visibleBottom;
+          if (overflow > 1) {
+            const nextY = Math.max(0, scrollY.current + overflow);
+            scrollY.current = nextY;
+            scroll.scrollTo({ y: nextY, animated: true });
+          }
+        });
       });
     };
 
-    requestAnimationFrame(() => attempt(10));
+    requestAnimationFrame(() => attempt(12));
   }, []);
 
   useEffect(() => {
+    const applyKeyboard = (event: KeyboardEvent) => {
+      const { height, screenY } = event.endCoordinates;
+      if (height <= 0) {
+        keyboardHeightRef.current = 0;
+        keyboardTopRef.current = Number.POSITIVE_INFINITY;
+        setKeyboardInset(0);
+        return;
+      }
+      const windowTop = Dimensions.get('window').height - height;
+      keyboardHeightRef.current = height;
+      keyboardTopRef.current = screenY > 0 ? Math.min(screenY, windowTop) : windowTop;
+      setKeyboardInset(height);
+      ensureVisible(focusedAnchor.current);
+    };
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const show = Keyboard.addListener(showEvent, event => {
-      const height = event.endCoordinates.height;
-      keyboardHeightRef.current = height;
-      setKeyboardInset(height);
-    });
+    const show = Keyboard.addListener(showEvent, applyKeyboard);
+    const change = Keyboard.addListener('keyboardDidChangeFrame', applyKeyboard);
     const hide = Keyboard.addListener(hideEvent, () => {
       keyboardHeightRef.current = 0;
+      keyboardTopRef.current = Number.POSITIVE_INFINITY;
       setKeyboardInset(0);
     });
     return () => {
       show.remove();
+      change.remove();
       hide.remove();
     };
-  }, []);
+  }, [ensureVisible]);
 
   const flattened = StyleSheet.flatten(contentContainerStyle);
   const baseBottom =
@@ -103,10 +121,18 @@ export function KeyboardScrollView({
       <ScrollView
         ref={scrollRef}
         style={styles.scroll}
-        contentContainerStyle={[contentContainerStyle, { paddingBottom: baseBottom + keyboardInset }]}
+        contentContainerStyle={[
+          contentContainerStyle,
+          { paddingBottom: baseBottom + keyboardInset + (keyboardInset > 0 ? VISIBLE_GAP : 0) },
+        ]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
+        onLayout={() => {
+          if (keyboardHeightRef.current > 0) {
+            ensureVisible(focusedAnchor.current);
+          }
+        }}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           scrollY.current = event.nativeEvent.contentOffset.y;
         }}
