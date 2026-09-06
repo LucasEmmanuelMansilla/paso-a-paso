@@ -48,11 +48,7 @@ export function PlansIntroModal() {
               contentContainerStyle={styles.scroll}
               showsVerticalScrollIndicator={false}>
               <Muted>{t('plus.introLead')}</Muted>
-              <Muted>
-                {entitlement.source === 'trial'
-                  ? t('plus.introTrial', { days: entitlement.trialDaysLeft })
-                  : t('plus.introFree')}
-              </Muted>
+              <Muted>{t('plus.introFree')}</Muted>
               <Muted>{t('plus.compareTitle')}</Muted>
               <PlanCompare />
             </ScrollView>

@@ -17,12 +17,9 @@ import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
 import { colors, spacing, type } from '../theme';
 
-function statusChip(source: EntitlementSource, trialDaysLeft: number) {
+function statusChip(source: EntitlementSource) {
   if (source === 'plus' || source === 'unmanaged') {
     return t('plus.chipPlus');
-  }
-  if (source === 'trial') {
-    return t('plus.chipTrial', { days: trialDaysLeft });
   }
   return t('plus.chipFree');
 }
@@ -49,7 +46,7 @@ export function PaywallScreen() {
   return (
     <Screen safeTop={false}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Chip label={statusChip(entitlement.source, entitlement.trialDaysLeft)} tone="accent" />
+        <Chip label={statusChip(entitlement.source)} tone="accent" />
         <Title>{hidePlans ? t('plus.activeTitle') : t('plus.title')}</Title>
         <Muted>{hidePlans ? t('plus.activeBody') : t('plus.subtitle')}</Muted>
 
@@ -58,9 +55,6 @@ export function PaywallScreen() {
           <PlanCompare />
         </Card>
 
-        {entitlement.source === 'trial' ? (
-          <Muted>{t('plus.statusTrial', { days: entitlement.trialDaysLeft })}</Muted>
-        ) : null}
         {entitlement.source === 'free' ? <Muted>{t('plus.statusFree')}</Muted> : null}
 
         {hidePlans ? null : (

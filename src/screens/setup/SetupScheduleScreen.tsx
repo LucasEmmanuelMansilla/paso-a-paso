@@ -4,7 +4,7 @@ import { KeyboardScrollView } from '../../components/KeyboardScrollView';
 import { ScheduleForm } from '../../components/ScheduleForm';
 import { Muted, PrimaryButton } from '../../components/ui';
 import { applySchedule, enableSystem } from '../../application/runtime';
-import { dayKeyFromWall } from '../../domain/clock';
+import { scheduleForPlan } from '../../domain/featureGates';
 import { isScheduleConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { useEntitlement } from '../../hooks/useEntitlement';
 import { nativeAppBlock } from '../../infrastructure/native/modules';
@@ -16,11 +16,11 @@ import { SetupFrame } from './SetupFrame';
 
 export function SetupScheduleScreen() {
   const saved = useScheduleStore(s => s.schedule);
-  const [draft, setDraft] = useState(saved);
   const confirmSchedule = useOnboardingStore(s => s.confirmSchedule);
   const unconfirmApps = useOnboardingStore(s => s.unconfirmApps);
-  const canContinue = isScheduleConfigured(draft);
   const entitlement = useEntitlement();
+  const [draft, setDraft] = useState(() => scheduleForPlan(saved, entitlement.plus));
+  const canContinue = isScheduleConfigured(draft);
 
   return (
     <SetupFrame
@@ -49,6 +49,7 @@ export function SetupScheduleScreen() {
           schedule={draft}
           onChange={setDraft}
           plus={entitlement.plus}
+          showPlanLimits={false}
         />
       </KeyboardScrollView>
     </SetupFrame>

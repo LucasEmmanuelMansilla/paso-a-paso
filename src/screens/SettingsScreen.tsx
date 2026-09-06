@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Keyboard, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { KeyboardScrollView } from '../components/KeyboardScrollView';
 import {
@@ -32,6 +32,7 @@ import {
 } from '../domain/defaults';
 import { canUseAdditiveMode, canUseCustomConversion } from '../domain/featureGates';
 import { useEntitlement } from '../hooks/useEntitlement';
+import { useUpgradePlanModal } from '../components/UpgradePlanModal';
 import { t } from '../i18n';
 import { spacing } from '../theme';
 import {
@@ -62,6 +63,7 @@ export function SettingsScreen() {
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
   const entitlement = useEntitlement();
+  const upgrade = useUpgradePlanModal();
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [conversionModalOpen, setConversionModalOpen] = useState(false);
@@ -136,6 +138,7 @@ export function SettingsScreen() {
 
   return (
     <Screen>
+      {upgrade.modal}
       <AppModal
         visible={conversionModalOpen}
         onClose={() => setConversionModalOpen(false)}
@@ -161,18 +164,14 @@ export function SettingsScreen() {
             label={
               entitlement.source === 'plus' || entitlement.source === 'unmanaged'
                 ? t('plus.settingsStatusPlus')
-                : entitlement.source === 'trial'
-                  ? t('plus.settingsStatusTrial', { days: entitlement.trialDaysLeft })
-                  : t('plus.settingsStatusFree')
+                : t('plus.settingsStatusFree')
             }
             tone="accent"
           />
           <Muted>
             {entitlement.source === 'plus' || entitlement.source === 'unmanaged'
               ? t('plus.settingsBodyPlus')
-              : entitlement.source === 'trial'
-                ? t('plus.settingsBodyTrial', { days: entitlement.trialDaysLeft })
-                : t('plus.settingsBodyFree')}
+              : t('plus.settingsBodyFree')}
           </Muted>
           <GhostButton
             label={
@@ -220,7 +219,12 @@ export function SettingsScreen() {
               />
             </>
           ) : (
-            <Muted>{t('plus.conversionLocked')}</Muted>
+            <Pressable
+              onPress={upgrade.requestUpgrade}
+              accessibilityRole="button"
+              accessibilityLabel={t('plus.upgradeTitle')}>
+              <Muted>{t('plus.conversionLocked')}</Muted>
+            </Pressable>
           )}
           <Muted>{t('settings.metersPerMinute')}</Muted>
           <View style={styles.presets}>
@@ -264,7 +268,7 @@ export function SettingsScreen() {
             value={settings.conversion.mode === 'additive'}
             onValueChange={additive => {
               if (!canUseAdditiveMode(entitlement.plus)) {
-                navigation.navigate('Paywall' as never);
+                upgrade.requestUpgrade();
                 return;
               }
               useSettingsStore.getState().setConversion({

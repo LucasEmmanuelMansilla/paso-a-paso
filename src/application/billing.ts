@@ -20,11 +20,9 @@ import { useAppsStore } from '../stores/appsStore';
 import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
 
-export function currentEntitlement(nowWallMs = Date.now()): Entitlement {
+export function currentEntitlement(): Entitlement {
   const billing = useBillingStore.getState();
   return resolveEntitlement({
-    nowWallMs,
-    trialStartedAtWallMs: billing.trialStartedAtWallMs,
     plusActive: billing.plusActive,
     productId: billing.productId,
     gatesApply: isAndroid,
@@ -55,9 +53,7 @@ function pickActiveProduct(purchases: StorePurchase[]): string | null {
 }
 
 export async function refreshBilling(): Promise<Entitlement> {
-  console.log('refreshBilling: ', nativeBilling);
   const store = useBillingStore.getState();
-  store.hydrateTrial(Date.now());
   store.setStatus({ loading: true, error: null });
   try {
     if (nativeBilling) {

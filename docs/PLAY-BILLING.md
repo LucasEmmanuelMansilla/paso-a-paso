@@ -14,13 +14,13 @@ Aplicación: `com.saludapp`.
 
 Precios sugeridos (ajústalos por país): anual ~ equivalente a 3–4 meses del mensual; mensual más caro por mes; lifetime ~ 2–3 anuales.
 
-Opcional en la suscripción anual: periodo de prueba de Google (además de los 14 días locales de la app).
+Las pruebas de suscripción se configuran en Play Console (en los planes de pago). La app no implementa una prueba local.
 
 ## Licencias de prueba
 
 Añade cuentas de Gmail en Play Console → Ajustes → Licencias. En un dispositivo con esa cuenta, las compras de prueba no cobran de verdad.
 
-Hasta que los productos estén publicados (aunque sea en borrador interno), `getProducts` puede devolver lista vacía. La app sigue funcionando: 14 días de Plus y luego límites free.
+Hasta que los productos estén publicados (aunque sea en borrador interno), `getProducts` puede devolver lista vacía. La app sigue funcionando en el plan gratis.
 
 ## Qué no hace el código
 

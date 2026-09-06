@@ -30,6 +30,9 @@ describe('i18n', () => {
     expect(t('plus.plan.yearly.title')).toBe('Anual');
     expect(t('plus.introUnderstood')).toBe('Entendido');
     expect(t('plus.settingsManage')).toBe('Ver planes');
+    expect(t('plus.upgradeTitle')).toBe('Actualiza tu plan');
+    expect(t('plus.upgradeClose')).toBe('Cerrar');
+    expect(t('setup.appsLimitHint')).toBe('Puedes elegir hasta 3 apps.');
     expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
     expect(t('terms.plusTitle')).toBe('Paso Plus');
     expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
