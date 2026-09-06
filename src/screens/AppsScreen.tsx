@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardScrollView } from '../components/KeyboardScrollView';
 import {
@@ -15,6 +15,7 @@ import {
   SwitchRow,
   Title,
 } from '../components/ui';
+import { useUpgradePlanModal } from '../components/UpgradePlanModal';
 import { movePriority } from '../domain/priorityAllocation';
 import { canCustomizeSessionCost, canEnableApp } from '../domain/featureGates';
 import { useEntitlement } from '../hooks/useEntitlement';
@@ -76,6 +77,7 @@ export function AppsScreen() {
   const setApps = useAppsStore(s => s.setApps);
   const upsert = useAppsStore(s => s.upsert);
   const entitlement = useEntitlement();
+  const upgrade = useUpgradePlanModal();
   const ledger = useCreditsStore(s => s.ledger);
   const sessions = useSessionStore(s => s.sessions);
   const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
@@ -132,6 +134,7 @@ export function AppsScreen() {
 
   return (
     <Screen>
+      {upgrade.modal}
       <AppModal
         visible={copy != null}
         onClose={() => setModal({ kind: 'none' })}
@@ -193,7 +196,7 @@ export function AppsScreen() {
                     value={app.enabled}
                     onValueChange={enabled => {
                       if (enabled && !canEnableApp(apps, app.id, entitlement.plus)) {
-                        navigation.navigate('Paywall' as never);
+                        upgrade.requestUpgrade();
                         return;
                       }
                       upsert({ ...app, enabled });
@@ -224,9 +227,14 @@ export function AppsScreen() {
                       <Muted>{t('apps.costHint')}</Muted>
                     </>
                   ) : (
-                    <Muted>
-                      {t('apps.cost', { minutes: app.sessionCostMinutes })} · {t('plus.costLocked')}
-                    </Muted>
+                    <Pressable
+                      onPress={upgrade.requestUpgrade}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('plus.upgradeTitle')}>
+                      <Muted>
+                        {t('apps.cost', { minutes: app.sessionCostMinutes })} · {t('plus.costLocked')}
+                      </Muted>
+                    </Pressable>
                   )}
                   {availableMinutes > 0 &&
                   !canAffordUnlock(ledger.balanceMs, app.sessionCostMinutes) ? (

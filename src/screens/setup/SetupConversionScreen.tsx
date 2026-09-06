@@ -8,6 +8,8 @@ import {
   STEP_MINUTE_PRESETS,
 } from '../../domain/defaults';
 import { SETUP_STEP_INDEX } from '../../domain/setupGate';
+import { canUseCustomConversion } from '../../domain/featureGates';
+import { useEntitlement } from '../../hooks/useEntitlement';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -20,6 +22,8 @@ export function SetupConversionScreen() {
   const setConversion = useSettingsStore(s => s.setConversion);
   const confirmConversion = useOnboardingStore(s => s.confirmConversion);
   const unconfirmSchedule = useOnboardingStore(s => s.unconfirmSchedule);
+  const entitlement = useEntitlement();
+  const customConversion = canUseCustomConversion(entitlement.plus);
   const [stepsText, setStepsText] = useState(
     String(settings.conversion.stepsPerCreditMinute),
   );
@@ -74,12 +78,16 @@ export function SetupConversionScreen() {
               />
             ))}
           </View>
-          <Muted>{t('setup.conversionCustom')}</Muted>
-          <Field
-            keyboardType="number-pad"
-            value={stepsText}
-            onChangeText={setStepsText}
-          />
+          {customConversion ? (
+            <>
+              <Muted>{t('setup.conversionCustom')}</Muted>
+              <Field
+                keyboardType="number-pad"
+                value={stepsText}
+                onChangeText={setStepsText}
+              />
+            </>
+          ) : null}
         </Card>
         <Card>
           <Muted>{t('setup.conversionGoalLabel')}</Muted>
@@ -96,8 +104,12 @@ export function SetupConversionScreen() {
               />
             ))}
           </View>
-          <Muted>{t('setup.conversionCustom')}</Muted>
-          <Field keyboardType="number-pad" value={goalText} onChangeText={setGoalText} />
+          {customConversion ? (
+            <>
+              <Muted>{t('setup.conversionCustom')}</Muted>
+              <Field keyboardType="number-pad" value={goalText} onChangeText={setGoalText} />
+            </>
+          ) : null}
         </Card>
         {canContinue ? (
           <Muted>

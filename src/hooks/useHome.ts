@@ -33,7 +33,7 @@ export function useHome() {
   const sessions = useSessionStore(s => s.sessions);
   const schedule = useScheduleStore(s => s.schedule);
   useBillingStore(s => s.plusActive);
-  useBillingStore(s => s.trialStartedAtWallMs);
+  useBillingStore(s => s.productId);
 
   const liveSessions = restoreSessions(sessions, appClock);
   const visibleApps = appsForPlan(apps, currentEntitlement().plus);

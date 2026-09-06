@@ -98,12 +98,11 @@ describe('schedule gates', () => {
     expect(scheduleForPlan(mixed, true)).toBe(mixed);
   });
 
-  it('aplicar la ventana compartida no toca días apagados', () => {
+  it('aplicar la ventana compartida unifica todos los días', () => {
     const next = applySharedScheduleWindow(mixed, 7 * 60, 21 * 60);
-    const monday = next.days.find(day => day.weekday === 1);
-    const sunday = next.days.find(day => day.weekday === 0);
-    expect(monday).toMatchObject({ startMinutes: 7 * 60, endMinutes: 21 * 60 });
-    expect(sunday?.startMinutes).toBe(mixed.days[0].startMinutes);
+    expect(
+      next.days.every(day => day.startMinutes === 7 * 60 && day.endMinutes === 21 * 60),
+    ).toBe(true);
   });
 
   it('puede marcar y quitar la excepción de un día', () => {

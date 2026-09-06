@@ -1,5 +1,3 @@
-export const DAY_MS = 24 * 60 * 60 * 1000;
-export const TRIAL_DURATION_MS = 14 * DAY_MS;
 export const FREE_MAX_ENABLED_APPS = 3;
 
 export const PRODUCT_MONTHLY = 'paso_plus_monthly';

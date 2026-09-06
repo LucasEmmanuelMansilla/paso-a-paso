@@ -20,7 +20,7 @@ export const es = {
     welcomeContinue: 'Elegir las apps',
     scheduleTitle: 'Elige tu horario de bloqueo',
     scheduleBody:
-      'Ahora que ya elegiste las apps, decide cuándo se bloquean. Basta con un día: activa los que quieras y deja el resto apagado.',
+      'Ahora que ya elegiste las apps, decide cuándo se bloquean. Activa los días que quieras y elige un horario para todos ellos.',
     scheduleContinue: 'Continuar',
     scheduleNeedDay: 'Activa al menos un día para continuar.',
     conversionTitle: 'Tú decides cuántos pasos',
@@ -35,10 +35,11 @@ export const es = {
     conversionContinue: 'Continuar',
     appsTitle: 'Elige las apps a bloquear',
     appsBody:
-      'Selecciona al menos una aplicación. Paso a Paso solo observará y limitará las que tú marques aquí. Sin esa lista no se pide ningún permiso de seguimiento.',
+      'Puedes elegir hasta 3 apps. Paso a Paso solo observará y limitará las que tú marques aquí. Sin esa lista no se pide ningún permiso de seguimiento.',
     appsContinue: 'Continuar',
     appsNeedOne: 'Selecciona al menos una app para continuar.',
-    appsSelected: '{count} seleccionadas',
+    appsSelected: '{count} de {max} seleccionadas',
+    appsLimitHint: 'Puedes elegir hasta 3 apps.',
     permsTitle: 'Permisos para bloquear y contar pasos',
     permsBody:
       'Estos permisos aplican lo que acabas de configurar: el candado sobre las apps elegidas y el conteo de pasos. El servicio de accesibilidad se pide en el siguiente paso, en una pantalla solo para eso.',
@@ -190,11 +191,14 @@ export const es = {
     add: 'Añadir',
     added: 'Añadida',
     header: 'Seleccionar apps',
+    limitHint: 'Puedes elegir hasta 3 apps.',
   },
   schedule: {
     title: 'Horarios',
     autoHint:
       'Activa los días que quieras, uno a uno. Basta con un día. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+    sharedWindow: 'Horario',
+    sharedWindowHint: 'Este horario se aplica a todos los días que actives.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:59',
@@ -330,7 +334,7 @@ export const es = {
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de la prueba y de Paso Plus. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -348,7 +352,7 @@ export const es = {
       'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
     billingTitle: 'Compras en Google Play',
     billing:
-      'Paso Plus se vende solo en Android, con Google Play Billing. Hay una prueba de 14 días en el dispositivo, un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
+      'Paso Plus se vende solo en Android, con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
     retentionTitle: 'Conservación y control',
     retention:
       'Los datos viven en el almacenamiento local del teléfono. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
@@ -378,7 +382,7 @@ export const es = {
       'En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de saldo, o los crea si no hay créditos. Está pensado para un acceso puntual, no para sustituir el horario. No forma parte de Paso Plus: sigue disponible en el plan gratis.',
     plusTitle: 'Paso Plus',
     plus:
-      'El bucle caminar, créditos y desbloqueo es gratis. Tras 14 días de prueba, el plan gratis limita a 3 apps, un horario común y sin historial largo. Plus (mensual, anual o de por vida, vía Google Play) quita esos límites. Puedes cancelar una suscripción en Google Play. Un desbloqueo de emergencia no se cobra como función de pago.',
+      'El bucle caminar, créditos y desbloqueo es gratis. El plan gratis limita a 3 apps, un horario común y sin historial largo. Plus (mensual, anual o de por vida, vía Google Play) quita esos límites. Puedes cancelar una suscripción en Google Play. Un desbloqueo de emergencia no se cobra como función de pago.',
     notA11yTitle: 'No es una herramienta de accesibilidad',
     notA11y:
       'Paso a Paso no es una ayuda para personas con discapacidad y no se declara como tal. El servicio de accesibilidad solo aplica la regla de bloqueo que tú configuraste.',
@@ -391,11 +395,13 @@ export const es = {
     title: 'Caminar y desbloquear es gratis',
     subtitle:
       'Quita los límites: más apps, un horario distinto por día e historial ilimitado.',
-    chipTrial: 'Prueba · {days} días',
     chipFree: 'Plan gratis',
     chipPlus: 'Paso Plus',
     seePlans: 'Ver planes',
     unlockCta: 'Desbloquear con Plus',
+    upgradeTitle: 'Actualiza tu plan',
+    upgradeBody: 'Esta acción requiere actualizar tu plan actual.',
+    upgradeClose: 'Cerrar',
     compareTitle: 'Qué cambia con cada plan',
     compareFree: 'Gratis',
     comparePlus: 'Plus',
@@ -415,13 +421,9 @@ export const es = {
     introTitle: 'Como funciona Paso a Paso',
     introLead:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que vos eligís limitar.',
-    introTrial:
-      'Desbloqueá Paso Plus y accedé a todos los beneficios de Paso a Paso de manera ilimitada.',
     introFree:
       'Quedate en el plan gratis. Plus quita los límites de la tabla de abajo.',
     introUnderstood: 'Entendido',
-    statusTrial:
-      'Te quedan {days} días de prueba con todo desbloqueado. Después pasás al plan gratis, salvo que elijas Plus.',
     statusFree: 'Estás en el plan gratis. Elige un plan solo si quieres quitar esos límites.',
     recommended: 'Mejor precio',
     subscribe: 'Continuar en Google Play',
@@ -450,11 +452,8 @@ export const es = {
     insightsLockedBody: 'Hoy puedes ver tus pasos. La racha, las calorías y los días anteriores son Plus.',
     additive: 'Sumar pasos y distancia',
     additiveHint: 'Si está apagado, se usa lo que dé más créditos en cada tramo. Plus.',
-    settingsStatusTrial: 'Prueba de Plus · {days} días',
     settingsStatusFree: 'Plan gratis',
     settingsStatusPlus: 'Paso Plus activo',
-    settingsBodyTrial:
-      'Tienes Plus de prueba durante {days} días más. Después pasas al plan gratis, salvo que elijas un plan de pago.',
     settingsBodyFree: 'Hasta 3 apps y un horario común. Caminar y desbloquear no se cobra.',
     settingsBodyPlus:
       'Apps ilimitadas, horarios por día e historial están desbloqueados. Se gestiona en Google Play.',

@@ -296,6 +296,7 @@ export function AppModal({
   title,
   body,
   actionLabel,
+  closeLabel,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -307,6 +308,7 @@ export function AppModal({
   title: string;
   body: string;
   actionLabel: string;
+  closeLabel?: string;
 }) {
   const mark = markTone[chipTone];
   return (
@@ -321,7 +323,7 @@ export function AppModal({
           style={styles.modalBackdrop}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel={actionLabel}
+          accessibilityLabel={closeLabel ?? actionLabel}
         />
         <View style={styles.modalDialog} accessibilityViewIsModal>
           <Card>
@@ -347,6 +349,7 @@ export function AppModal({
                 onClose();
               }}
             />
+            {closeLabel ? <GhostButton label={closeLabel} onPress={onClose} /> : null}
           </Card>
         </View>
       </View>

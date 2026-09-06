@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Muted, PrimaryButton } from '../../components/ui';
 import { isAppsConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
+import { FREE_MAX_ENABLED_APPS } from '../../domain/plans';
 import { t } from '../../i18n';
 import { useAppsStore } from '../../stores/appsStore';
 import { useOnboardingStore } from '../../stores/onboardingStore';
@@ -26,7 +27,7 @@ export function SetupAppsScreen() {
         <>
           <Muted>
             {canContinue
-              ? t('setup.appsSelected', { count: selected })
+              ? t('setup.appsSelected', { count: selected, max: FREE_MAX_ENABLED_APPS })
               : t('setup.appsNeedOne')}
           </Muted>
           <PrimaryButton
@@ -37,7 +38,7 @@ export function SetupAppsScreen() {
         </>
       }>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <AppPickerList />
+        <AppPickerList offerUpgrade={false} />
       </ScrollView>
     </SetupFrame>
   );

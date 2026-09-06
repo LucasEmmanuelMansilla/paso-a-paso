@@ -61,12 +61,12 @@ export function sharedScheduleWindow(schedule: ScheduleConfig): {
   startMinutes: number;
   endMinutes: number | null;
 } {
-  const first = [...schedule.days]
+  const source = [...schedule.days]
     .sort((a, b) => a.weekday - b.weekday)
     .find(day => day.enabled);
   return {
-    startMinutes: first?.startMinutes ?? 8 * 60,
-    endMinutes: first?.endMinutes ?? null,
+    startMinutes: source?.startMinutes ?? 8 * 60,
+    endMinutes: source?.endMinutes ?? null,
   };
 }
 
@@ -77,9 +77,7 @@ export function applySharedScheduleWindow(
 ): ScheduleConfig {
   return {
     ...schedule,
-    days: schedule.days.map(day =>
-      day.enabled ? { ...day, startMinutes, endMinutes } : day,
-    ),
+    days: schedule.days.map(day => ({ ...day, startMinutes, endMinutes })),
   };
 }
 
