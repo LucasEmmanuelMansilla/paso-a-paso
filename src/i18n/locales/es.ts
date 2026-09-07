@@ -424,7 +424,7 @@ export const es = {
     introFree:
       'Quedate en el plan gratis. Plus quita los límites de la tabla de abajo.',
     introUnderstood: 'Entendido',
-    statusFree: 'Estás en el plan gratis. Elige un plan solo si quieres quitar esos límites.',
+    statusFree: 'Elige un plan y empieza a disfrutar de tus apps.',
     recommended: 'Mejor precio',
     subscribe: 'Continuar en Google Play',
     working: 'Abriendo Google Play…',
@@ -454,7 +454,7 @@ export const es = {
     additiveHint: 'Si está apagado, se usa lo que dé más créditos en cada tramo. Plus.',
     settingsStatusFree: 'Plan gratis',
     settingsStatusPlus: 'Paso Plus activo',
-    settingsBodyFree: 'Hasta 3 apps y un horario común. Caminar y desbloquear no se cobra.',
+    settingsBodyFree: 'Hasta 3 apps y un horario común.',
     settingsBodyPlus:
       'Apps ilimitadas, horarios por día e historial están desbloqueados. Se gestiona en Google Play.',
     settingsManage: 'Ver planes',
