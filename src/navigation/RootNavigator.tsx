@@ -23,6 +23,7 @@ import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
 import { colors } from '../theme';
 import { t } from '../i18n';
+import { AgentChat } from '../components/AgentChat';
 import { TabIcon } from './TabIcons';
 
 export type RootStackParamList = {
@@ -51,39 +52,42 @@ const navTheme = {
 
 function MainTabs() {
   return (
-    <Tabs.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarHideOnKeyboard: true,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.line,
-        },
-        tabBarLabelStyle: { fontWeight: '600' },
-        tabBarIcon: ({ color, size }) => (
-          <TabIcon name={route.name} color={color} size={size} />
-        ),
-      })}>
-      <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
-      <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
-      <Tabs.Screen
-        name="Actividad"
-        component={ActivityScreen}
-        options={{ title: t('tabs.activity') }}
-      />
-      <Tabs.Screen
-        name="Horarios"
-        component={ScheduleScreen}
-        options={{ title: t('tabs.schedule') }}
-      />
-      <Tabs.Screen
-        name="Ajustes"
-        component={SettingsScreen}
-        options={{ title: t('tabs.settings') }}
-      />
-    </Tabs.Navigator>
+    <View style={styles.tabsRoot}>
+      <Tabs.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarActiveTintColor: colors.accent,
+          tabBarInactiveTintColor: colors.muted,
+          tabBarHideOnKeyboard: true,
+          tabBarStyle: {
+            backgroundColor: colors.card,
+            borderTopColor: colors.line,
+          },
+          tabBarLabelStyle: { fontWeight: '600' },
+          tabBarIcon: ({ color, size }) => (
+            <TabIcon name={route.name} color={color} size={size} />
+          ),
+        })}>
+        <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
+        <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
+        <Tabs.Screen
+          name="Actividad"
+          component={ActivityScreen}
+          options={{ title: t('tabs.activity') }}
+        />
+        <Tabs.Screen
+          name="Horarios"
+          component={ScheduleScreen}
+          options={{ title: t('tabs.schedule') }}
+        />
+        <Tabs.Screen
+          name="Ajustes"
+          component={SettingsScreen}
+          options={{ title: t('tabs.settings') }}
+        />
+      </Tabs.Navigator>
+      <AgentChat />
+    </View>
   );
 }
 
@@ -168,6 +172,9 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
+  tabsRoot: {
+    flex: 1,
+  },
   loading: {
     flex: 1,
     alignItems: 'center',
