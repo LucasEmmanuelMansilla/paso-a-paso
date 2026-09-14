@@ -2,7 +2,6 @@ import type { Clock } from '../domain/clock';
 import {
   createChatMessage,
   isSendableChatText,
-  type AgentActivityContext,
   type ChatMessage,
 } from '../domain/chat';
 import { createAgentClient, type AgentClient } from '../infrastructure/agent';
@@ -25,7 +24,6 @@ export function buildOutgoingChatMessage(params: {
 
 export async function requestAgentReply(params: {
   message: ChatMessage;
-  context: AgentActivityContext;
   clock: Clock;
   nonce: string;
   client?: AgentClient;
@@ -35,7 +33,6 @@ export async function requestAgentReply(params: {
   const reply = await client.reply(
     {
       text: params.message.text,
-      context: params.context,
     },
     { onChunk: params.onChunk },
   );

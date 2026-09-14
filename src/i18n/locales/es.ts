@@ -396,6 +396,22 @@ export const es = {
     accept:
       'Si no estás de acuerdo con estos términos, no actives el sistema, no uses el chat o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
   },
+  auth: {
+    title: 'Tu cuenta',
+    subtitle: 'Entra para guardar tu actividad y usar el asistente.',
+    email: 'Correo',
+    password: 'Contraseña',
+    passwordConfirm: 'Repetir contraseña',
+    login: 'Entrar',
+    register: 'Crear cuenta',
+    switchToRegister: 'Crear una cuenta',
+    switchToLogin: 'Ya tengo cuenta',
+    mismatch: 'Las contraseñas no coinciden',
+    required: 'Completa correo y contraseña',
+    error: 'No se pudo completar. Inténtalo de nuevo.',
+    account: 'Cuenta',
+    logout: 'Cerrar sesión',
+  },
   chat: {
     open: 'Abrir chat del asistente',
     close: 'Cerrar',

@@ -24,6 +24,8 @@ import { useSetupGate } from '../hooks/useSetupGate';
 import { colors } from '../theme';
 import { t } from '../i18n';
 import { AgentChat } from '../components/AgentChat';
+import { AuthScreen } from '../screens/AuthScreen';
+import { useAuthStore } from '../stores/authStore';
 import { TabIcon } from './TabIcons';
 
 export type RootStackParamList = {
@@ -129,7 +131,12 @@ function SetupFlow({
 }
 
 export function RootNavigator() {
+  const session = useAuthStore(s => s.session);
   const gate = useSetupGate();
+
+  if (!session) {
+    return <AuthScreen />;
+  }
 
   return (
     <NavigationContainer theme={navTheme}>

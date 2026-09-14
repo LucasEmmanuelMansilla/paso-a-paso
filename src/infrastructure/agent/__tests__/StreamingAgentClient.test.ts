@@ -1,18 +1,4 @@
 import { StreamingAgentClient } from '../StreamingAgentClient';
-import type { AgentActivityContext } from '../../../domain/chat';
-
-const context: AgentActivityContext = {
-  steps: 4200,
-  dailyGoal: 8000,
-  distanceMeters: 3100,
-  activeMinutes: 42,
-  calories: 168,
-  streakDays: 3,
-  weeklySteps: [1000, 2000, 3000, 4000, 5000, 6000, 4200],
-  generatedTodayMs: 10 * 60_000,
-  consumedTodayMs: 0,
-  balanceMs: 10 * 60_000,
-};
 
 function streamFromText(text: string): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
@@ -32,13 +18,14 @@ describe('StreamingAgentClient', () => {
       ok: true,
       status: 200,
       body: streamFromText('Hola mundo'),
-    })) as unknown as typeof fetch;
+    }));
 
-    const client = new StreamingAgentClient('http://localhost:3000', fetchImpl);
-    const reply = await client.reply(
-      { text: 'hola', context },
-      { onChunk: text => seen.push(text) },
+    const client = new StreamingAgentClient(
+      'http://localhost:3000',
+      fetchImpl as unknown as typeof fetch,
+      () => 'token-de-prueba',
     );
+    const reply = await client.reply({ text: 'hola' }, { onChunk: text => seen.push(text) });
 
     expect(reply.text).toBe('Hola mundo');
     expect(seen.at(-1)).toBe('Hola mundo');
@@ -47,8 +34,15 @@ describe('StreamingAgentClient', () => {
       expect.objectContaining({
         method: 'POST',
         reactNative: { textStreaming: true },
+        headers: expect.objectContaining({
+          Authorization: 'Bearer token-de-prueba',
+        }),
       }),
     );
+    const firstCall = fetchImpl.mock.calls[0] as unknown as [string, { body: string }];
+    const body = JSON.parse(firstCall[1].body);
+    expect(body).toEqual({ message: 'hola' });
+    expect(body.context).toBeUndefined();
   });
 
   it('falla si el servidor responde error', async () => {
@@ -56,10 +50,11 @@ describe('StreamingAgentClient', () => {
       ok: false,
       status: 500,
       body: null,
-    })) as unknown as typeof fetch;
-    const client = new StreamingAgentClient('http://localhost:3000', fetchImpl);
-    await expect(client.reply({ text: 'hola', context })).rejects.toThrow(
-      'agent_http_500',
+    }));
+    const client = new StreamingAgentClient(
+      'http://localhost:3000',
+      fetchImpl as unknown as typeof fetch,
     );
+    await expect(client.reply({ text: 'hola' })).rejects.toThrow('agent_http_500');
   });
 });

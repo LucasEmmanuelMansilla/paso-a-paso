@@ -1,8 +1,5 @@
-import type { AgentActivityContext } from '../../domain/chat';
-
 export type AgentReplyRequest = {
   text: string;
-  context: AgentActivityContext;
 };
 
 export type AgentReply = {
