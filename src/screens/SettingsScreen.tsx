@@ -33,7 +33,9 @@ import {
 import { canUseAdditiveMode, canUseCustomConversion } from '../domain/featureGates';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { useUpgradePlanModal } from '../components/UpgradePlanModal';
+import { logout } from '../application/auth';
 import { t } from '../i18n';
+import { useAuthStore } from '../stores/authStore';
 import { spacing } from '../theme';
 import {
   commitConversionDraft,
@@ -62,6 +64,7 @@ export function SettingsScreen() {
   const navigation = useNavigation();
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
+  const email = useAuthStore(s => s.session?.email);
   const entitlement = useEntitlement();
   const upgrade = useUpgradePlanModal();
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
@@ -159,6 +162,11 @@ export function SettingsScreen() {
       />
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('settings.title')}</Title>
+        <Card>
+          <Title>{t('auth.account')}</Title>
+          {email ? <Muted>{email}</Muted> : null}
+          <GhostButton label={t('auth.logout')} onPress={logout} />
+        </Card>
         <Card>
           <Chip
             label={

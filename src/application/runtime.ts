@@ -23,6 +23,7 @@ import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { usePermissionPromptStore } from '../stores/permissionPromptStore';
 import { t } from '../i18n';
+import { queueRemoteActivitySync } from './syncRemoteActivity';
 
 let started = false;
 let billingUnsub: (() => void) | null = null;
@@ -63,6 +64,7 @@ export async function refreshActivity(): Promise<number> {
     lastElapsedMs: snapshot.elapsedMs,
     today: result.today,
   });
+  queueRemoteActivitySync();
   await pushNativePolicy();
   return result.creditedMs;
 }
