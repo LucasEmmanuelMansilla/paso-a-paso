@@ -78,4 +78,31 @@ describe('sendChatMessage', () => {
     });
     expect(agent.text).toBe('eco:pasos:4200');
   });
+
+  it('propaga chunks del stream al callback', async () => {
+    const clock = new MutableClock(1_700_000_000_000, 10_000);
+    const seen: string[] = [];
+    const client: AgentClient = {
+      reply: async (_request, handlers) => {
+        handlers?.onChunk?.('Ho');
+        handlers?.onChunk?.('Hola');
+        return { text: 'Hola' };
+      },
+    };
+    const user = buildOutgoingChatMessage({
+      text: 'hola',
+      clock,
+      nonce: '0',
+    });
+    const agent = await requestAgentReply({
+      message: user!,
+      context,
+      clock,
+      nonce: '1',
+      client,
+      onChunk: text => seen.push(text),
+    });
+    expect(seen).toEqual(['Ho', 'Hola']);
+    expect(agent.text).toBe('Hola');
+  });
 });

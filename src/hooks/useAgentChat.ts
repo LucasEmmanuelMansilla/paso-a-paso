@@ -3,8 +3,13 @@ import {
   buildOutgoingChatMessage,
   requestAgentReply,
 } from '../application/sendChatMessage';
-import type { AgentActivityContext, ChatMessage } from '../domain/chat';
-import { isSendableChatText } from '../domain/chat';
+import {
+  createChatMessage,
+  isSendableChatText,
+  type AgentActivityContext,
+  type ChatMessage,
+} from '../domain/chat';
+import { t } from '../i18n';
 import { appClock } from '../infrastructure/native/clock';
 import { createAgentClient } from '../infrastructure/agent';
 import { buildActivityInsights } from '../infrastructure/mocks/insights';
@@ -38,38 +43,75 @@ export function useAgentChat() {
       consumedTodayMs: ledger.consumedTodayMs,
       balanceMs: ledger.balanceMs,
     };
-  }, [dailyGoal, history, ledger.balanceMs, ledger.consumedTodayMs, ledger.generatedTodayMs, today]);
+  }, [
+    dailyGoal,
+    history,
+    ledger.balanceMs,
+    ledger.consumedTodayMs,
+    ledger.generatedTodayMs,
+    today,
+  ]);
 
   const canSend = isSendableChatText(draft) && !sending;
 
-  const send = useCallback(async () => {
-    if (sending) {
-      return;
-    }
-    const user = buildOutgoingChatMessage({
-      text: draft,
-      clock: appClock,
-      nonce: String(messages.length),
-    });
-    if (!user) {
-      return;
-    }
-    setDraft('');
-    setSending(true);
-    setMessages(current => [...current, user]);
-    try {
-      const agent = await requestAgentReply({
-        message: user,
-        context,
+  const send = useCallback(
+    async (message: string) => {
+      if (sending) {
+        return;
+      }
+      const outgoing = buildOutgoingChatMessage({
+        text: message,
         clock: appClock,
-        nonce: String(messages.length + 1),
-        client: agentClient,
+        nonce: String(messages.length),
       });
-      setMessages(current => [...current, agent]);
-    } finally {
-      setSending(false);
-    }
-  }, [context, draft, messages.length, sending]);
+      if (!outgoing) {
+        return;
+      }
+
+      const agentNonce = String(messages.length + 1);
+      const placeholder = createChatMessage({
+        role: 'agent',
+        text: '',
+        createdAtMs: appClock.wallMs(),
+        nonce: agentNonce,
+      });
+
+      setDraft('');
+      setSending(true);
+      setMessages(current => [...current, outgoing, placeholder]);
+
+      try {
+        const agent = await requestAgentReply({
+          message: outgoing,
+          context,
+          clock: appClock,
+          nonce: agentNonce,
+          client: agentClient,
+          onChunk: text => {
+            setMessages(current =>
+              current.map(item =>
+                item.id === placeholder.id ? { ...item, text } : item,
+              ),
+            );
+          },
+        });
+        setMessages(current =>
+          current.map(item =>
+            item.id === placeholder.id ? { ...item, text: agent.text } : item,
+          ),
+        );
+      } catch {
+        setMessages(current =>
+          current.map(item =>
+            item.id === placeholder.id ? { ...item, text: t('chat.error') } : item,
+          ),
+        );
+      } finally {
+        setSending(false);
+      }
+    },
+    [context, messages.length, sending],
+  );
 
   return {
     open,

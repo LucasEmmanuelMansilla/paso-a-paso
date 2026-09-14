@@ -16,6 +16,8 @@ export function ChatThread({
   active: boolean;
 }) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const last = messages[messages.length - 1];
+  const showTyping = sending && last?.role === 'agent' && last.text.length === 0;
 
   useEffect(() => {
     if (!active) {
@@ -38,10 +40,12 @@ export function ChatThread({
         scrollRef.current?.scrollToEnd({ animated: true });
       }}>
       {messages.length === 0 ? <Muted>{t('chat.empty')}</Muted> : null}
-      {messages.map(message => (
-        <MessageBubble key={message.id} message={message} />
-      ))}
-      {sending ? <Text style={styles.typing}>{t('chat.sending')}</Text> : null}
+      {messages.map(message =>
+        message.role === 'agent' && message.text.length === 0 ? null : (
+          <MessageBubble key={message.id} message={message} />
+        ),
+      )}
+      {showTyping ? <Text style={styles.typing}>{t('chat.sending')}</Text> : null}
     </ScrollView>
   );
 }
