@@ -244,10 +244,10 @@ export const es = {
     openTerms: 'Leer términos de uso',
     privacy: 'Privacidad',
     privacyBody:
-      'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
+      'Paso a Paso no envía tus pasos, la lista de apps ni los mensajes del chat a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
     terms: 'Términos de uso',
     termsBody:
-      'Los términos describen cuándo se aplica el candado, cómo canjear créditos desde esa pantalla y qué ocurre si una app de tu lista sigue abierta cuando se acaba el tiempo o llega el horario de bloqueo.',
+      'Los términos describen el candado, los créditos, el chat del asistente de movimiento.',
     emergency: 'Desbloqueo de emergencia',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergencyBody:
@@ -329,12 +329,12 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 4 de septiembre de 2026.',
+    updated: 'Última actualización: 13 de septiembre de 2026.',
     intro:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. El chat del asistente se queda en memoria mientras usas la app: no se persiste ni se envía. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -347,9 +347,12 @@ export const es = {
     healthTitle: 'Actividad física',
     health:
       'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. El conteo sigue durante todo el día, aunque el sistema de bloqueo esté en pausa o estés fuera del horario, y se reinicia a medianoche. Puede aparecer un aviso de seguimiento; no queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
+    assistantTitle: 'Asistente de movimiento',
+    assistant:
+      'El chat del asistente vive en la app. Hoy las respuestas se generan en el teléfono con un texto fijo; tus mensajes, pasos y estadísticas no se envían a un servidor para esa función. El historial del chat no se guarda al cerrar la app. Si el asistente pasa a una API remota, se actualizará esta política antes de que esos datos salgan del dispositivo.',
     shareTitle: 'Compartir y vender datos',
     share:
-      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
+      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas, mensajes del chat ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
     billingTitle: 'Compras en Google Play',
     billing:
       'Paso Plus se vende solo en Android, con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
@@ -359,12 +362,15 @@ export const es = {
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 4 de septiembre de 2026.',
+    updated: 'Última actualización: 13 de septiembre de 2026.',
     intro:
-      'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
+      'Estos términos describen cómo funciona el bloqueo de Paso a Paso y el chat del asistente de movimiento. Al activar el sistema o usar el chat aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
     service:
-      'Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar genera créditos. Los créditos se canjean por minutos de uso. Tú fijas la lista, el horario y cuántos pasos valen un minuto.',
+      'Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar genera créditos. Los créditos se canjean por minutos de uso. Tú fijas la lista, el horario y cuántos pasos valen un minuto. También hay un chat flotante con un asistente de IA para hablar de tus estadísticas y del movimiento.',
+    assistantTitle: 'Asistente de movimiento',
+    assistant:
+      'El chat flotante responde sobre estadísticas, el número de pasos e ideas para complementar el movimiento, como caminar un poco más, usar escaleras o estirar al terminar.',
     lockTitle: 'Cuándo se aplica el candado',
     lock:
       'Si una app de tu lista está en primer plano, el horario de bloqueo está activo y no hay una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre al abrir esa app y también si ya la tenías abierta: cuando se acaba el tiempo canjeado con créditos, o cuando llega la hora de inicio de bloqueo que configuraste. No hace falta cerrar la app y volver a entrar para que el candado se aplique.',
@@ -388,7 +394,22 @@ export const es = {
       'Paso a Paso no es una ayuda para personas con discapacidad y no se declara como tal. El servicio de accesibilidad solo aplica la regla de bloqueo que tú configuraste.',
     acceptTitle: 'Aceptación',
     accept:
-      'Si no estás de acuerdo con estos términos, no actives el sistema o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
+      'Si no estás de acuerdo con estos términos, no actives el sistema, no uses el chat o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
+  },
+  chat: {
+    open: 'Abrir chat del asistente',
+    close: 'Cerrar',
+    title: 'Asistente',
+    subtitle: 'Pasos y movimiento',
+    empty:
+      'Pregunta por tus pasos, las estadísticas del día o cómo complementar el movimiento.',
+    placeholder: 'Escribe un mensaje',
+    send: 'Enviar',
+    sending: 'Escribiendo…',
+    agentName: 'Paso',
+    you: 'Tú',
+    agentReply:
+      'Hoy puedo ayudarte con tus pasos, las estadísticas de movimiento y cómo complementar el día a pie. Una vuelta extra, las escaleras o unos minutos de estiramiento al terminar suelen encajar bien.',
   },
   plus: {
     screenTitle: 'Paso Plus',

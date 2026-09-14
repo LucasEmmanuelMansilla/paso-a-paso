@@ -34,6 +34,10 @@ describe('i18n', () => {
     expect(t('setup.appsLimitHint')).toBe('Puedes elegir hasta 3 apps.');
     expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
     expect(t('terms.plusTitle')).toBe('Paso Plus');
+    expect(t('terms.assistantTitle')).toBe('Asistente de movimiento');
+    expect(t('privacy.assistantTitle')).toBe('Asistente de movimiento');
+    expect(t('chat.send')).toBe('Enviar');
+    expect(t('chat.agentReply')).toContain('estadísticas de movimiento');
     expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
     expect(t('lock.redeemHint', { app: 'Instagram' })).toBe(
       'Elige cuántos minutos. Al canjear, el candado desaparece y Instagram vuelve a primer plano.',

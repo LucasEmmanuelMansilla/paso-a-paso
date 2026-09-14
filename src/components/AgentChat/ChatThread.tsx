@@ -1,0 +1,62 @@
+import React, { useEffect, useRef, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import type { ChatMessage } from '../../domain/chat';
+import { t } from '../../i18n';
+import { colors, spacing, type } from '../../theme';
+import { Muted } from '../ui';
+import { MessageBubble } from './MessageBubble';
+
+export function ChatThread({
+  messages,
+  sending,
+  active,
+}: {
+  messages: ChatMessage[];
+  sending: boolean;
+  active: boolean;
+}) {
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+  }, [active, messages, sending]);
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      style={styles.thread}
+      contentContainerStyle={styles.threadContent}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      onContentSizeChange={() => {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      }}>
+      {messages.length === 0 ? <Muted>{t('chat.empty')}</Muted> : null}
+      {messages.map(message => (
+        <MessageBubble key={message.id} message={message} />
+      ))}
+      {sending ? <Text style={styles.typing}>{t('chat.sending')}</Text> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  thread: {
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  threadContent: {
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  typing: {
+    ...type.caption,
+    color: colors.muted,
+  },
+});
