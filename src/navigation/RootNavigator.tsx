@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -25,6 +25,7 @@ import { colors } from '../theme';
 import { t } from '../i18n';
 import { AgentChat } from '../components/AgentChat';
 import { AuthScreen } from '../screens/AuthScreen';
+import { hydrateAuth } from '../application/auth';
 import { useAuthStore } from '../stores/authStore';
 import { TabIcon } from './TabIcons';
 
@@ -133,6 +134,23 @@ function SetupFlow({
 export function RootNavigator() {
   const session = useAuthStore(s => s.session);
   const gate = useSetupGate();
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    hydrateAuth().finally(() => {
+      if (!cancelled) {
+        setHydrated(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!hydrated) {
+    return <SetupLoadingScreen />;
+  }
 
   if (!session) {
     return <AuthScreen />;

@@ -9,6 +9,7 @@ import {
 export type AuthSession = {
   accessToken: string;
   refreshToken: string;
+  accessTokenExpiresAt: number;
   userId: string;
   email: string;
 };
