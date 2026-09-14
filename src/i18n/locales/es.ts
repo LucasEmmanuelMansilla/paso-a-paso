@@ -244,7 +244,7 @@ export const es = {
     openTerms: 'Leer términos de uso',
     privacy: 'Privacidad',
     privacyBody:
-      'Paso a Paso no envía tus pasos, la lista de apps ni los mensajes del chat a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
+      'Paso a Paso no envía la lista de apps ni el paquete en primer plano a un servidor. El conteo de pasos vive en el teléfono. Si usas el chat del asistente, el mensaje y un resumen de actividad se envían para generar la respuesta. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
     terms: 'Términos de uso',
     termsBody:
       'Los términos describen el candado, los créditos, el chat del asistente de movimiento.',
@@ -334,7 +334,7 @@ export const es = {
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. El chat del asistente se queda en memoria mientras usas la app: no se persiste ni se envía. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. El historial del chat se queda en memoria y no se persiste. No se crea una cuenta. La lista de apps y el paquete en primer plano no salen del teléfono.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -349,7 +349,7 @@ export const es = {
       'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. El conteo sigue durante todo el día, aunque el sistema de bloqueo esté en pausa o estés fuera del horario, y se reinicia a medianoche. Puede aparecer un aviso de seguimiento; no queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
     assistantTitle: 'Asistente de movimiento',
     assistant:
-      'El chat del asistente vive en la app. Hoy las respuestas se generan en el teléfono con un texto fijo; tus mensajes, pasos y estadísticas no se envían a un servidor para esa función. El historial del chat no se guarda al cerrar la app. Si el asistente pasa a una API remota, se actualizará esta política antes de que esos datos salgan del dispositivo.',
+      'Cuando usas el chat, el mensaje y un resumen de tu actividad del día (pasos, meta, minutos activos y créditos) se envían al servidor del asistente para generar la respuesta en tiempo real. El historial del chat no se guarda al cerrar la app. No se envían la lista de apps bloqueadas ni el paquete en primer plano.',
     shareTitle: 'Compartir y vender datos',
     share:
       'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas, mensajes del chat ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
@@ -406,6 +406,7 @@ export const es = {
     placeholder: 'Escribe un mensaje',
     send: 'Enviar',
     sending: 'Escribiendo…',
+    error: 'No pude responder ahora. Inténtalo de nuevo.',
     agentName: 'Paso',
     you: 'Tú',
     agentReply:

@@ -29,12 +29,16 @@ export async function requestAgentReply(params: {
   clock: Clock;
   nonce: string;
   client?: AgentClient;
+  onChunk?: (text: string) => void;
 }): Promise<ChatMessage> {
   const client = params.client ?? createAgentClient();
-  const reply = await client.reply({
-    text: params.message.text,
-    context: params.context,
-  });
+  const reply = await client.reply(
+    {
+      text: params.message.text,
+      context: params.context,
+    },
+    { onChunk: params.onChunk },
+  );
   return createChatMessage({
     role: 'agent',
     text: reply.text,

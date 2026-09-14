@@ -14,7 +14,7 @@ export function ChatComposer({
   draft: string;
   onChangeDraft: (text: string) => void;
   canSend: boolean;
-  onSend: () => void;
+  onSend: (message: string) => void;
 }) {
   return (
     <View style={styles.composer}>
@@ -25,7 +25,7 @@ export function ChatComposer({
           placeholder={t('chat.placeholder')}
           maxLength={MAX_CHAT_TEXT_LENGTH}
           returnKeyType="send"
-          onSubmitEditing={onSend}
+          onSubmitEditing={() => onSend(draft)}
           blurOnSubmit={false}
         />
       </View>
@@ -33,7 +33,7 @@ export function ChatComposer({
         accessibilityRole="button"
         accessibilityLabel={t('chat.send')}
         disabled={!canSend}
-        onPress={onSend}
+        onPress={() => onSend(draft)}
         style={({ pressed }) => [
           styles.send,
           !canSend ? styles.sendDisabled : null,

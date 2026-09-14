@@ -39,7 +39,7 @@ export function createChatMessage(params: {
   return {
     id: `${params.role}-${params.createdAtMs}-${params.nonce}`,
     role: params.role,
-    text: normalizeChatText(params.text),
+    text: params.role === 'user' ? normalizeChatText(params.text) : params.text,
     createdAtMs: params.createdAtMs,
   };
 }

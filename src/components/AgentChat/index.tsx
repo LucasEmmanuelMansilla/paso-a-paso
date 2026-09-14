@@ -31,8 +31,8 @@ export function AgentChat() {
           draft={chat.draft}
           onChangeDraft={chat.setDraft}
           canSend={chat.canSend}
-          onSend={() => {
-            chat.send().catch(() => undefined);
+          onSend={(message: string) => {
+            chat.send(message).catch(() => undefined);
           }}
         />
       </ChatSheet>

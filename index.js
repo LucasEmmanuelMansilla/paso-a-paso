@@ -3,6 +3,7 @@
  */
 
 import 'react-native-gesture-handler';
+import './src/polyfills/streamingFetch';
 import './src/infrastructure/mmkvBootstrap';
 import './src/stores/billingStore';
 import { AppRegistry } from 'react-native';
