@@ -5,7 +5,7 @@ import type { PasswordIssue } from '../../domain/passwordPolicy';
 import { t } from '../../i18n';
 import { colors, type } from '../../theme';
 
-const RULES: PasswordIssue[] = ['minLength', 'letter', 'number', 'common'];
+const RULES: PasswordIssue[] = ['minLength', 'letter', 'number'];
 
 export function PasswordRules({
   password,
