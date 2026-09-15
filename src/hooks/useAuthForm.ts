@@ -11,12 +11,21 @@ import { t } from '../i18n';
 
 export type AuthMode = 'login' | 'register';
 
+type AuthDraft = {
+  email: string;
+  password: string;
+  passwordConfirm: string;
+  showPassword: boolean;
+  showPasswordConfirm: boolean;
+};
+
 export type AuthFormModel = {
   mode: AuthMode;
   email: string;
   password: string;
   passwordConfirm: string;
   showPassword: boolean;
+  showPasswordConfirm: boolean;
   error: string | null;
   busy: boolean;
   issues: PasswordIssue[];
@@ -25,40 +34,78 @@ export type AuthFormModel = {
   setPassword: (value: string) => void;
   setPasswordConfirm: (value: string) => void;
   toggleShowPassword: () => void;
+  toggleShowPasswordConfirm: () => void;
   selectMode: (mode: AuthMode) => void;
   submit: () => Promise<void>;
 };
 
+function emptyDraft(): AuthDraft {
+  return {
+    email: '',
+    password: '',
+    passwordConfirm: '',
+    showPassword: false,
+    showPasswordConfirm: false,
+  };
+}
+
 export function useAuthForm(): AuthFormModel {
   const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [passwordConfirm, setPasswordConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [drafts, setDrafts] = useState<Record<AuthMode, AuthDraft>>({
+    login: emptyDraft(),
+    register: emptyDraft(),
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const trimmedEmail = email.trim();
+  const draft = drafts[mode];
+  const trimmedEmail = draft.email.trim();
   const issues = useMemo(
-    () => evaluatePassword(password, trimmedEmail),
-    [password, trimmedEmail],
+    () => evaluatePassword(draft.password, trimmedEmail),
+    [draft.password, trimmedEmail],
   );
   const strength = useMemo(
-    () => scorePassword(password, trimmedEmail),
-    [password, trimmedEmail],
+    () => scorePassword(draft.password, trimmedEmail),
+    [draft.password, trimmedEmail],
   );
 
+  const patchDraft = (partial: Partial<AuthDraft>) => {
+    setDrafts(current => ({
+      ...current,
+      [mode]: { ...current[mode], ...partial },
+    }));
+  };
+
   const selectMode = (next: AuthMode) => {
+    if (next === mode) {
+      return;
+    }
     setError(null);
     setMode(next);
   };
 
   const toggleShowPassword = () => {
-    setShowPassword(value => !value);
+    setDrafts(current => ({
+      ...current,
+      [mode]: {
+        ...current[mode],
+        showPassword: !current[mode].showPassword,
+      },
+    }));
+  };
+
+  const toggleShowPasswordConfirm = () => {
+    setDrafts(current => ({
+      ...current,
+      [mode]: {
+        ...current[mode],
+        showPasswordConfirm: !current[mode].showPasswordConfirm,
+      },
+    }));
   };
 
   const submit = async () => {
-    if (!trimmedEmail || !password) {
+    if (!trimmedEmail || !draft.password) {
       setError(t('auth.required'));
       return;
     }
@@ -71,7 +118,7 @@ export function useAuthForm(): AuthFormModel {
         setError(t(`auth.issues.${issues[0]}`));
         return;
       }
-      if (password !== passwordConfirm) {
+      if (draft.password !== draft.passwordConfirm) {
         setError(t('auth.mismatch'));
         return;
       }
@@ -80,9 +127,9 @@ export function useAuthForm(): AuthFormModel {
     setError(null);
     try {
       if (mode === 'register') {
-        await register(trimmedEmail, password);
+        await register(trimmedEmail, draft.password);
       } else {
-        await login(trimmedEmail, password);
+        await login(trimmedEmail, draft.password);
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t('auth.error'));
@@ -93,18 +140,20 @@ export function useAuthForm(): AuthFormModel {
 
   return {
     mode,
-    email,
-    password,
-    passwordConfirm,
-    showPassword,
+    email: draft.email,
+    password: draft.password,
+    passwordConfirm: draft.passwordConfirm,
+    showPassword: draft.showPassword,
+    showPasswordConfirm: draft.showPasswordConfirm,
     error,
     busy,
     issues,
     strength,
-    setEmail,
-    setPassword,
-    setPasswordConfirm,
+    setEmail: value => patchDraft({ email: value }),
+    setPassword: value => patchDraft({ password: value }),
+    setPasswordConfirm: value => patchDraft({ passwordConfirm: value }),
     toggleShowPassword,
+    toggleShowPasswordConfirm,
     selectMode,
     submit,
   };

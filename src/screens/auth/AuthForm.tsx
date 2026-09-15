@@ -21,13 +21,14 @@ const fieldIcon = {
 };
 
 export function AuthForm({ form }: { form: AuthFormModel }) {
-  const { mode, busy, showPassword } = form;
+  const { mode, busy, showPassword, showPasswordConfirm } = form;
 
   return (
     <Card style={styles.card}>
       <AuthField
         icon={<Mail {...fieldIcon} />}
         label={t('auth.email')}
+        autoFocus={false}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
@@ -45,6 +46,7 @@ export function AuthForm({ form }: { form: AuthFormModel }) {
         autoCorrect={false}
         autoComplete={mode === 'register' ? 'password-new' : 'password'}
         textContentType={mode === 'register' ? 'newPassword' : 'password'}
+        keyboardType="default"
         secureTextEntry={!showPassword}
         placeholder={t('auth.passwordPlaceholder')}
         value={form.password}
@@ -66,11 +68,18 @@ export function AuthForm({ form }: { form: AuthFormModel }) {
             autoCorrect={false}
             autoComplete="password-new"
             textContentType="newPassword"
-            secureTextEntry={!showPassword}
+            keyboardType="default"
+            secureTextEntry={!showPasswordConfirm}
             placeholder={t('auth.passwordConfirmPlaceholder')}
             value={form.passwordConfirm}
             editable={!busy}
             onChangeText={form.setPasswordConfirm}
+            trailing={
+              <PasswordVisibilityToggle
+                visible={showPasswordConfirm}
+                onToggle={form.toggleShowPasswordConfirm}
+              />
+            }
           />
           <PasswordMeter strength={form.strength} />
           <PasswordRules password={form.password} issues={form.issues} />
@@ -105,6 +114,7 @@ function PasswordVisibilityToggle({
 }) {
   return (
     <Pressable
+      focusable={false}
       onPress={onToggle}
       hitSlop={10}
       accessibilityRole="button"
