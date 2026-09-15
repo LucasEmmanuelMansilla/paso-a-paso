@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import Config from 'react-native-config';
 import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { fromBase64UrlUtf8 } from '../infrastructure/base64url';
 import { useAuthStore, type AuthSession } from '../stores/authStore';
 
 export function getServerUrl(): string {
@@ -16,25 +17,57 @@ const api = axios.create({
   timeout: 60_000,
 });
 
-type AuthApiSession = {
+export type AuthApiSession = {
   accessToken: string;
   refreshToken: string;
+  expiresIn?: number;
+  tokenType?: string;
   user: {
     id: string;
     email: string;
   };
 };
 
-function toSession(payload: AuthApiSession): AuthSession {
+function readJwtExpiryMs(token: string): number | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) {
+      return null;
+    }
+    const json = JSON.parse(fromBase64UrlUtf8(payload)) as { exp?: number };
+    return typeof json.exp === 'number' ? json.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+export function toAuthSession(payload: AuthApiSession): AuthSession {
+  const fromJwt = readJwtExpiryMs(payload.accessToken);
+  const fromExpiresIn =
+    typeof payload.expiresIn === 'number' ? Date.now() + payload.expiresIn * 1000 : null;
   return {
     accessToken: payload.accessToken,
     refreshToken: payload.refreshToken,
+    accessTokenExpiresAt: fromJwt ?? fromExpiresIn ?? Date.now() + 3600 * 1000,
     userId: payload.user.id,
     email: payload.user.email,
   };
 }
 
-async function refreshSession(): Promise<boolean> {
+export function sessionNeedsRefresh(session: AuthSession | null, skewMs = 30_000): boolean {
+  if (!session?.refreshToken) {
+    return false;
+  }
+  if (!session.accessToken) {
+    return true;
+  }
+  if (typeof session.accessTokenExpiresAt !== 'number') {
+    return true;
+  }
+  return session.accessTokenExpiresAt <= Date.now() + skewMs;
+}
+
+export async function refreshAuthSession(): Promise<boolean> {
   const session = useAuthStore.getState().session;
   if (!session?.refreshToken) {
     useAuthStore.getState().clear();
@@ -44,7 +77,7 @@ async function refreshSession(): Promise<boolean> {
     const { data } = await axios.post<AuthApiSession>(`${getServerUrl()}/auth/refresh`, {
       refreshToken: session.refreshToken,
     });
-    useAuthStore.getState().setSession(toSession(data));
+    useAuthStore.getState().setSession(toAuthSession(data));
     return true;
   } catch {
     useAuthStore.getState().clear();
@@ -75,7 +108,7 @@ api.interceptors.response.use(
       throw error;
     }
     if (!refreshPromise) {
-      refreshPromise = refreshSession().finally(() => {
+      refreshPromise = refreshAuthSession().finally(() => {
         refreshPromise = null;
       });
     }

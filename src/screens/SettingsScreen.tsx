@@ -165,7 +165,12 @@ export function SettingsScreen() {
         <Card>
           <Title>{t('auth.account')}</Title>
           {email ? <Muted>{email}</Muted> : null}
-          <GhostButton label={t('auth.logout')} onPress={logout} />
+          <GhostButton
+            label={t('auth.logout')}
+            onPress={() => {
+              logout().catch(() => undefined);
+            }}
+          />
         </Card>
         <Card>
           <Chip

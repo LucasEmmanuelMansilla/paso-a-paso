@@ -38,6 +38,7 @@ describe('i18n', () => {
     expect(t('privacy.assistantTitle')).toBe('Asistente de movimiento');
     expect(t('auth.login')).toBe('Entrar');
     expect(t('auth.register')).toBe('Crear cuenta');
+    expect(t('auth.issues.common')).toContain('123456');
     expect(t('chat.send')).toBe('Enviar');
     expect(t('chat.agentReply')).toContain('estadísticas de movimiento');
     expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
