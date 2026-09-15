@@ -1,3 +1,4 @@
+jest.mock('react-native-get-random-values', () => {});
 jest.mock('react-native-config', () => ({
   __esModule: true,
   default: {

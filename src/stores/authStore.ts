@@ -16,18 +16,22 @@ export type AuthSession = {
 
 type AuthState = {
   session: AuthSession | null;
+  notice: string | null;
   setSession: (session: AuthSession) => void;
+  setNotice: (notice: string | null) => void;
   clear: () => void;
 };
 
 export const useAuthStore = create<AuthState>(set => ({
   session: loadJson<AuthSession | null>(storageKeys.auth, null),
+  notice: null,
   setSession: session => {
     persistJson(storageKeys.auth, session);
-    set({ session });
+    set({ session, notice: null });
   },
+  setNotice: notice => set({ notice }),
   clear: () => {
     deletePersisted(storageKeys.auth);
-    set({ session: null });
+    set({ session: null, notice: null });
   },
 }));

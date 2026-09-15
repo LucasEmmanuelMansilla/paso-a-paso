@@ -38,6 +38,10 @@ describe('i18n', () => {
     expect(t('privacy.assistantTitle')).toBe('Asistente de movimiento');
     expect(t('auth.login')).toBe('Entrar');
     expect(t('auth.register')).toBe('Crear cuenta');
+    expect(t('auth.checkEmailTitle')).toBe('Revisa tu correo');
+    expect(t('auth.checkEmail')).toContain('correo');
+    expect(t('auth.checkEmailAction')).toBe('Entendido');
+    expect(t('auth.confirmed')).toContain('Cuenta confirmada');
     expect(t('auth.issues.common')).toContain('123456');
     expect(t('chat.send')).toBe('Enviar');
     expect(t('chat.agentReply')).toContain('estadísticas de movimiento');

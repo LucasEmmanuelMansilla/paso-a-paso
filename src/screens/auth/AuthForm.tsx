@@ -20,7 +20,13 @@ const fieldIcon = {
   importantForAccessibility: 'no' as const,
 };
 
-export function AuthForm({ form }: { form: AuthFormModel }) {
+export function AuthForm({
+  form,
+  notice,
+}: {
+  form: AuthFormModel;
+  notice?: string | null;
+}) {
   const { mode, busy, showPassword, showPasswordConfirm } = form;
 
   return (
@@ -85,6 +91,7 @@ export function AuthForm({ form }: { form: AuthFormModel }) {
           <PasswordRules password={form.password} issues={form.issues} />
         </>
       ) : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       {form.error ? <Text style={styles.error}>{form.error}</Text> : null}
       <PrimaryButton
         label={
@@ -127,6 +134,10 @@ function PasswordVisibilityToggle({
 const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
+  },
+  notice: {
+    ...type.body,
+    color: colors.success,
   },
   error: {
     ...type.body,

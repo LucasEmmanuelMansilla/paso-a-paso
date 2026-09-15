@@ -1,3 +1,5 @@
+declare module 'react-native-get-random-values';
+
 declare module 'react-native-polyfill-globals/src/encoding' {
   export function polyfill(): void;
 }

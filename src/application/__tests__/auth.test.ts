@@ -1,4 +1,5 @@
-import { login, register } from '../auth';
+import { consumeAuthDeepLink, login, register } from '../auth';
+import { toBase64Url } from '../../infrastructure/base64url';
 import { useAuthStore } from '../../stores/authStore';
 
 const mockPost = jest.fn();
@@ -94,5 +95,41 @@ describe('auth', () => {
     await register('ana@example.com', 'Caminar2026!');
     expect(mockPost.mock.calls[0][0]).toBe('/auth/register');
     expect(mockPost.mock.calls[1][0]).toBe('/auth/token');
+  });
+
+  it('no canjea código si el registro queda pendiente de confirmar el correo', async () => {
+    mockPost.mockResolvedValueOnce({ data: { ok: true } });
+
+    await register('ana@example.com', 'Caminar2026!');
+
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockPost.mock.calls[0][0]).toBe('/auth/register');
+    expect(useAuthStore.getState().session).toBeNull();
+    expect(useAuthStore.getState().notice).toContain('correo');
+  });
+
+  it('abre sesión desde el deeplink de confirmación', () => {
+    const payload = toBase64Url(
+      new TextEncoder().encode(
+        JSON.stringify({ sub: 'u9', email: 'ana@example.com', exp: 1893456000 }),
+      ),
+    );
+    const accessToken = `eyJhbGciOiJub25lIn0.${payload}.sig`;
+    expect(
+      consumeAuthDeepLink(
+        `com.saludapp://auth/callback#access_token=${accessToken}&refresh_token=refresh-9`,
+      ),
+    ).toBe(true);
+    expect(useAuthStore.getState().session).toMatchObject({
+      accessToken,
+      refreshToken: 'refresh-9',
+      email: 'ana@example.com',
+    });
+  });
+
+  it('avisa si el correo ya se confirmó pero no trae tokens', () => {
+    expect(consumeAuthDeepLink('com.saludapp://auth/callback')).toBe(true);
+    expect(useAuthStore.getState().session).toBeNull();
+    expect(useAuthStore.getState().notice).toContain('Cuenta confirmada');
   });
 });
