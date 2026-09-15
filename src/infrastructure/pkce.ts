@@ -17,7 +17,7 @@ function randomBytes(size: number): Uint8Array {
   const bytes = new Uint8Array(size);
   const cryptoApi = (globalThis as { crypto?: CryptoLike }).crypto;
   if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
-    throw new Error('No hay generador criptográfico disponible');
+    throw new Error('Ha ocurrido un error inesperado. Por favor, intenta nuevamente.');
   }
   cryptoApi.getRandomValues(bytes);
   return bytes;

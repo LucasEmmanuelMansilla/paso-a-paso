@@ -115,4 +115,43 @@ describe('useAuthForm', () => {
     expect(mockLogin).not.toHaveBeenCalled();
     expect(mockRegister).toHaveBeenCalledWith('registro@example.com', 'Caminar2026!');
   });
+
+  it('limpia el registro si queda pendiente de confirmar el correo', async () => {
+    mockRegister.mockResolvedValue(undefined);
+    const form = renderForm();
+
+    form.run(current => current.selectMode('register'));
+    form.run(current => {
+      current.setEmail('ana@example.com');
+      current.setPassword('Caminar2026!');
+      current.setPasswordConfirm('Caminar2026!');
+    });
+
+    await form.runAsync(current => current.submit());
+
+    expect(form.get().email).toBe('');
+    expect(form.get().password).toBe('');
+    expect(form.get().passwordConfirm).toBe('');
+    expect(form.get().showPassword).toBe(false);
+    expect(form.get().showPasswordConfirm).toBe(false);
+  });
+
+  it('conserva los datos si el registro falla', async () => {
+    mockRegister.mockRejectedValue(new Error('Ese correo ya tiene una cuenta'));
+    const form = renderForm();
+
+    form.run(current => current.selectMode('register'));
+    form.run(current => {
+      current.setEmail('ana@example.com');
+      current.setPassword('Caminar2026!');
+      current.setPasswordConfirm('Caminar2026!');
+    });
+
+    await form.runAsync(current => current.submit());
+
+    expect(form.get().email).toBe('ana@example.com');
+    expect(form.get().password).toBe('Caminar2026!');
+    expect(form.get().passwordConfirm).toBe('Caminar2026!');
+    expect(form.get().error).toBe('Ese correo ya tiene una cuenta');
+  });
 });

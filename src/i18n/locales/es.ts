@@ -419,6 +419,11 @@ export const es = {
     required: 'Completa correo y contraseña',
     invalidEmail: 'Indica un correo válido',
     error: 'No se pudo completar. Inténtalo de nuevo.',
+    checkEmailTitle: 'Revisa tu correo',
+    checkEmail:
+      'Te hemos enviado un correo para confirmar tu cuenta. Abre el enlace desde tu dispositivo para continuar.',
+    checkEmailAction: 'Entendido',
+    confirmed: 'Cuenta confirmada. Entra con tu correo y contraseña.',
     account: 'Cuenta',
     logout: 'Cerrar sesión',
     strengthLabel: 'Fortaleza',

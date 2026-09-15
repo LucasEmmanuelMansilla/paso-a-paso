@@ -26,6 +26,7 @@ import { t } from '../i18n';
 import { AgentChat } from '../components/AgentChat';
 import { AuthScreen } from '../screens/AuthScreen';
 import { hydrateAuth } from '../application/auth';
+import { useAuthDeepLink } from '../hooks/useAuthDeepLink';
 import { useAuthStore } from '../stores/authStore';
 import { TabIcon } from './TabIcons';
 
@@ -135,6 +136,7 @@ export function RootNavigator() {
   const session = useAuthStore(s => s.session);
   const gate = useSetupGate();
   const [hydrated, setHydrated] = useState(false);
+  useAuthDeepLink();
 
   useEffect(() => {
     let cancelled = false;

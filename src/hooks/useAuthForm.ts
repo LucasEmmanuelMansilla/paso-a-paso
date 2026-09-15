@@ -8,6 +8,7 @@ import {
   type PasswordStrength,
 } from '../domain/passwordPolicy';
 import { t } from '../i18n';
+import { useAuthStore } from '../stores/authStore';
 
 export type AuthMode = 'login' | 'register';
 
@@ -125,9 +126,14 @@ export function useAuthForm(): AuthFormModel {
     }
     setBusy(true);
     setError(null);
+    useAuthStore.getState().setNotice(null);
     try {
       if (mode === 'register') {
         await register(trimmedEmail, draft.password);
+        setDrafts(current => ({
+          ...current,
+          register: emptyDraft(),
+        }));
       } else {
         await login(trimmedEmail, draft.password);
       }
