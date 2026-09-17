@@ -10,10 +10,12 @@ export function ChatThread({
   messages,
   sending,
   active,
+  emptyLabel,
 }: {
   messages: ChatMessage[];
   sending: boolean;
   active: boolean;
+  emptyLabel?: string;
 }) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const last = messages[messages.length - 1];
@@ -39,7 +41,7 @@ export function ChatThread({
       onContentSizeChange={() => {
         scrollRef.current?.scrollToEnd({ animated: true });
       }}>
-      {messages.length === 0 ? <Muted>{t('chat.empty')}</Muted> : null}
+      {messages.length === 0 ? <Muted>{emptyLabel ?? t('chat.empty')}</Muted> : null}
       {messages.map(message =>
         message.role === 'agent' && message.text.length === 0 ? null : (
           <MessageBubble key={message.id} message={message} />
@@ -54,6 +56,7 @@ const styles = StyleSheet.create({
   thread: {
     flexGrow: 1,
     flexShrink: 1,
+    minHeight: 0,
   },
   threadContent: {
     gap: spacing.sm,

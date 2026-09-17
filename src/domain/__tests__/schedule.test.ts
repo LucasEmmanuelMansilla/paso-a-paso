@@ -1,10 +1,14 @@
 import { MutableClock } from '../clock';
-import { DEFAULT_SCHEDULE, defaultWeekSchedule } from '../defaults';
+import { DEFAULT_SCHEDULE, defaultWeekSchedule, TEMPORARY_PAUSE_MS } from '../defaults';
 import {
   evaluateSchedule,
+  isOutsideBlockingHours,
+  isTemporaryPauseActive,
   isValidDayWindowRange,
   isWithinDayWindow,
   nextEndWallMs,
+  remainingTemporaryPauseMs,
+  scheduleWithTemporaryPause,
   schedulesEqual,
 } from '../schedule';
 
@@ -43,20 +47,57 @@ describe('evaluateSchedule', () => {
     expect(decision.reason).toBe('before_start');
   });
 
-  it('respeta una pausa temporal', () => {
+  it('respeta una pausa temporal aunque el horario esté en modo siempre activo', () => {
     const clock = new MutableClock(mondayMorning, 0);
     const decision = evaluateSchedule({
       systemEnabled: true,
       schedule: {
-        enabled: true,
-        days: defaultWeekSchedule(),
-        pauseUntilWallMs: mondayMorning + 60_000,
-        exceptions: [],
+        ...DEFAULT_SCHEDULE,
+        pauseUntilWallMs: mondayMorning + TEMPORARY_PAUSE_MS,
+        pauseUntilElapsedMs: TEMPORARY_PAUSE_MS,
       },
       clock,
     });
     expect(decision.active).toBe(false);
     expect(decision.reason).toBe('paused');
+  });
+
+  it('detecta si una pausa temporal sigue vigente', () => {
+    const clock = new MutableClock(mondayMorning, 5_000);
+    const paused = scheduleWithTemporaryPause(DEFAULT_SCHEDULE, clock);
+    expect(paused.pauseUntilWallMs).toBe(mondayMorning + TEMPORARY_PAUSE_MS);
+    expect(paused.pauseUntilElapsedMs).toBe(5_000 + TEMPORARY_PAUSE_MS);
+    expect(TEMPORARY_PAUSE_MS).toBe(30 * 60_000);
+    expect(isTemporaryPauseActive(paused, clock)).toBe(true);
+    expect(remainingTemporaryPauseMs(paused, clock)).toBe(TEMPORARY_PAUSE_MS);
+    clock.advance(TEMPORARY_PAUSE_MS);
+    expect(isTemporaryPauseActive(paused, clock)).toBe(false);
+    expect(remainingTemporaryPauseMs(paused, clock)).toBe(0);
+  });
+
+  it('detecta que está fuera de la ventana de bloqueo', () => {
+    const before = evaluateSchedule({
+      systemEnabled: true,
+      schedule: { ...DEFAULT_SCHEDULE, enabled: true, days: defaultWeekSchedule() },
+      clock: new MutableClock(atLocal(2026, 8, 24, 7, 59), 0),
+    });
+    expect(isOutsideBlockingHours(before)).toBe(true);
+    const inside = evaluateSchedule({
+      systemEnabled: true,
+      schedule: { ...DEFAULT_SCHEDULE, enabled: true, days: defaultWeekSchedule() },
+      clock: new MutableClock(mondayMorning, 0),
+    });
+    expect(isOutsideBlockingHours(inside)).toBe(false);
+    const paused = evaluateSchedule({
+      systemEnabled: true,
+      schedule: {
+        ...DEFAULT_SCHEDULE,
+        pauseUntilWallMs: mondayMorning + TEMPORARY_PAUSE_MS,
+        pauseUntilElapsedMs: TEMPORARY_PAUSE_MS,
+      },
+      clock: new MutableClock(mondayMorning, 0),
+    });
+    expect(isOutsideBlockingHours(paused)).toBe(false);
   });
 
   it('prioriza una pausa medida con elapsedRealtime', () => {

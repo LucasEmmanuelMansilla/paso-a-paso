@@ -1,7 +1,6 @@
 export const es = {
   app: {
     name: 'Paso a Paso',
-    wordmark: 'Paso a Paso',
   },
   setup: {
     step: 'Paso {current} de {total}',
@@ -95,6 +94,7 @@ export const es = {
     lockOn: 'Modo bloqueo activo',
     lockOffSchedule: 'Fuera del horario de bloqueo',
     lockOffSystem: 'Activa el sistema para bloquear las apps elegidas',
+    lockOffPaused: 'Sistema pausado · quedan {minutes} min',
     pauseSystem: 'Pausar sistema',
     enableSystem: 'Activar sistema',
     emptyApps: 'Selecciona aplicaciones en la pestaña Apps.',
@@ -121,6 +121,8 @@ export const es = {
       'Pausar el sistema deja las apps libres, aunque estés en horario de bloqueo.',
     systemHintOff:
       'Al activarlo, las apps elegidas se bloquean en el horario que configuraste.',
+    systemHintPaused:
+      'El sistema está pausado. Quedan {minutes} min y las apps están libres.',
     blockingNow: 'Bloqueando ahora',
     notBlocking: 'Fuera de horario',
     systemPausedChip: 'Sistema pausado',
@@ -462,6 +464,39 @@ export const es = {
     agentReply:
       'Hoy puedo ayudarte con tus pasos, las estadísticas de movimiento y cómo complementar el día a pie. Una vuelta extra, las escaleras o unos minutos de estiramiento al terminar suelen encajar bien.',
   },
+  intervention: {
+    talkCta: 'Hablar antes de decidir',
+    skipDisable: 'Desactivar igual',
+    skipBlocked: 'Seguir en el candado',
+    back: 'Volver',
+    pauseMinutes: '{minutes} min',
+    title: 'Una pausa breve',
+    aiBadge: 'Respuesta generada por IA',
+    empty: 'Un momento…',
+    emptyIdleDisable: 'Podés escribir, desactivar igual o volver.',
+    emptyIdleDisableOffer: 'Elegí cuántos minutos, desactivar igual o volver.',
+    emptyIdleDisablePaused:
+      'Ya hay una pausa activa. Podés escribir, desactivar igual o volver y dejarla.',
+    emptyIdleDisableOutside:
+      'Estás fuera de horario. Podés escribir, desactivar igual o volver.',
+    emptyIdleBlocked: 'Podés escribir, seguir en el candado o volver.',
+    fallbackBlocked1:
+      'Antes de forzar {app_name}: ¿es urgente ahora, o puede esperar a que camines un poco?',
+    fallbackBlocked2:
+      'Hoy vas {steps_today} de {steps_goal}. Te faltan {steps_remaining} pasos para más minutos. ¿Qué te empujó a abrirla ahora?',
+    fallbackBlocked3:
+      'Sin minutos disponibles. Podés caminar, esperar, o seguir igual. ¿Qué preferís?',
+    fallbackDisable1:
+      'Vi que querés pausar el bloqueo. Contame un poco qué está pasando, sin apuro.',
+    fallbackDisable2:
+      'Si es algo de este momento, se puede pausar un rato. ¿Cuánto tiempo te vendría bien?',
+    fallbackDisable3:
+      'Sin problema. ¿Lo pausamos un rato o lo apagás ahora?',
+    fallbackDisablePaused:
+      'Ya tenés una pausa en curso ({remaining_minutes} min). ¿Querés apagar el bloqueo del todo, o dejás esta pausa?',
+    fallbackDisableOutside:
+      'Estás fuera del horario de bloqueo: las apps ya están libres. No hace falta pausar.',
+  },
   plus: {
     screenTitle: 'Paso Plus',
     title: 'Caminar y desbloquear es gratis',
@@ -521,7 +556,7 @@ export const es = {
     skipToday: 'No bloquear hoy',
     skipTodayHint: 'Salta el horario solo para hoy. Disponible en Plus.',
     insightsLockedTitle: 'Historial y racha',
-    insightsLockedBody: 'Hoy puedes ver tus pasos. La racha, las calorías y los días anteriores son Plus.',
+    insightsLockedBody: 'Desbloquea el historial, la racha y estadísticas con Plus.',
     additive: 'Sumar pasos y distancia',
     additiveHint: 'Si está apagado, se usa lo que dé más créditos en cada tramo. Plus.',
     settingsStatusFree: 'Plan gratis',

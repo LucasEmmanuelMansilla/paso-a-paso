@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingTop: spacing.xs,
+    flexShrink: 0,
   },
   inputWrap: {
     flex: 1,
