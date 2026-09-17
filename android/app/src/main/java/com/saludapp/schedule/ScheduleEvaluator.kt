@@ -14,15 +14,20 @@ object ScheduleEvaluator {
     if (!policy.systemEnabled) {
       return false
     }
-    val schedule = policy.schedule ?: return policy.lockModeActive
+    val schedule = policy.schedule
+    val pauseElapsed = maxOf(policy.pauseUntilElapsedMs, schedule?.pauseUntilElapsedMs ?: 0L)
+    if (pauseElapsed > elapsedMs) {
+      return false
+    }
+    val pauseWall = schedule?.pauseUntilWallMs ?: 0L
+    if (pauseWall > 0L && wallMs < pauseWall) {
+      return false
+    }
+    if (schedule == null) {
+      return policy.lockModeActive
+    }
     if (!schedule.enabled) {
       return true
-    }
-    if (schedule.pauseUntilElapsedMs > elapsedMs) {
-      return false
-    }
-    if (schedule.pauseUntilWallMs > 0L && wallMs < schedule.pauseUntilWallMs) {
-      return false
     }
     if (schedule.disabledDates.contains(dayKey(wallMs))) {
       return false
