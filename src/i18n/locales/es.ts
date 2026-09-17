@@ -504,7 +504,7 @@ export const es = {
     chipFree: 'Plan gratis',
     chipPlus: 'Paso Plus',
     seePlans: 'Ver planes',
-    unlockCta: 'Desbloquear con Plus',
+    unlockCta: 'Desbloquear Plus',
     upgradeTitle: 'Actualiza tu plan',
     upgradeBody: 'Esta acción requiere actualizar tu plan actual.',
     upgradeClose: 'Cerrar',
