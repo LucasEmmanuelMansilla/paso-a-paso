@@ -198,9 +198,8 @@ export const es = {
   schedule: {
     title: 'Horarios',
     autoHint:
-      'Activa los días que quieras, uno a uno. Basta con un día. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+      'El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
     sharedWindow: 'Horario',
-    sharedWindowHint: 'Este horario se aplica a todos los días que actives.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:59',
