@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -23,11 +23,6 @@ import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
 import { colors } from '../theme';
 import { t } from '../i18n';
-import { AgentChat } from '../components/AgentChat';
-import { AuthScreen } from '../screens/AuthScreen';
-import { hydrateAuth } from '../application/auth';
-import { useAuthDeepLink } from '../hooks/useAuthDeepLink';
-import { useAuthStore } from '../stores/authStore';
 import { TabIcon } from './TabIcons';
 
 export type RootStackParamList = {
@@ -56,42 +51,39 @@ const navTheme = {
 
 function MainTabs() {
   return (
-    <View style={styles.tabsRoot}>
-      <Tabs.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          tabBarActiveTintColor: colors.accent,
-          tabBarInactiveTintColor: colors.muted,
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: {
-            backgroundColor: colors.card,
-            borderTopColor: colors.line,
-          },
-          tabBarLabelStyle: { fontWeight: '600' },
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name={route.name} color={color} size={size} />
-          ),
-        })}>
-        <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
-        <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
-        <Tabs.Screen
-          name="Actividad"
-          component={ActivityScreen}
-          options={{ title: t('tabs.activity') }}
-        />
-        <Tabs.Screen
-          name="Horarios"
-          component={ScheduleScreen}
-          options={{ title: t('tabs.schedule') }}
-        />
-        <Tabs.Screen
-          name="Ajustes"
-          component={SettingsScreen}
-          options={{ title: t('tabs.settings') }}
-        />
-      </Tabs.Navigator>
-      <AgentChat />
-    </View>
+    <Tabs.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.line,
+        },
+        tabBarLabelStyle: { fontWeight: '600' },
+        tabBarIcon: ({ color, size }) => (
+          <TabIcon name={route.name} color={color} size={size} />
+        ),
+      })}>
+      <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
+      <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
+      <Tabs.Screen
+        name="Actividad"
+        component={ActivityScreen}
+        options={{ title: t('tabs.activity') }}
+      />
+      <Tabs.Screen
+        name="Horarios"
+        component={ScheduleScreen}
+        options={{ title: t('tabs.schedule') }}
+      />
+      <Tabs.Screen
+        name="Ajustes"
+        component={SettingsScreen}
+        options={{ title: t('tabs.settings') }}
+      />
+    </Tabs.Navigator>
   );
 }
 
@@ -133,30 +125,7 @@ function SetupFlow({
 }
 
 export function RootNavigator() {
-  const session = useAuthStore(s => s.session);
   const gate = useSetupGate();
-  const [hydrated, setHydrated] = useState(false);
-  useAuthDeepLink();
-
-  useEffect(() => {
-    let cancelled = false;
-    hydrateAuth().finally(() => {
-      if (!cancelled) {
-        setHydrated(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (!hydrated) {
-    return <SetupLoadingScreen />;
-  }
-
-  if (!session) {
-    return <AuthScreen />;
-  }
 
   return (
     <NavigationContainer theme={navTheme}>
@@ -199,9 +168,6 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  tabsRoot: {
-    flex: 1,
-  },
   loading: {
     flex: 1,
     alignItems: 'center',

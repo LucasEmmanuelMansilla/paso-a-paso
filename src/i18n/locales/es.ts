@@ -1,6 +1,7 @@
 export const es = {
   app: {
     name: 'Paso a Paso',
+    wordmark: 'Paso a Paso',
   },
   setup: {
     step: 'Paso {current} de {total}',
@@ -94,7 +95,6 @@ export const es = {
     lockOn: 'Modo bloqueo activo',
     lockOffSchedule: 'Fuera del horario de bloqueo',
     lockOffSystem: 'Activa el sistema para bloquear las apps elegidas',
-    lockOffPaused: 'Sistema pausado · quedan {minutes} min',
     pauseSystem: 'Pausar sistema',
     enableSystem: 'Activar sistema',
     emptyApps: 'Selecciona aplicaciones en la pestaña Apps.',
@@ -121,8 +121,6 @@ export const es = {
       'Pausar el sistema deja las apps libres, aunque estés en horario de bloqueo.',
     systemHintOff:
       'Al activarlo, las apps elegidas se bloquean en el horario que configuraste.',
-    systemHintPaused:
-      'El sistema está pausado. Quedan {minutes} min y las apps están libres.',
     blockingNow: 'Bloqueando ahora',
     notBlocking: 'Fuera de horario',
     systemPausedChip: 'Sistema pausado',
@@ -198,8 +196,9 @@ export const es = {
   schedule: {
     title: 'Horarios',
     autoHint:
-      'El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
+      'Activa los días que quieras, uno a uno. Basta con un día. Si una app de tu lista sigue abierta, el candado se aplica en ese momento, sin que tengas que cerrarla. El sistema programa el bloqueo aunque Paso a Paso no esté abierta.',
     sharedWindow: 'Horario',
+    sharedWindowHint: 'Este horario se aplica a todos los días que actives.',
     start: 'Inicio',
     end: 'Fin opcional (vacío = resto del día)',
     endPlaceholder: '23:59',
@@ -245,10 +244,10 @@ export const es = {
     openTerms: 'Leer términos de uso',
     privacy: 'Privacidad',
     privacyBody:
-      'Paso a Paso no envía la lista de apps ni el paquete en primer plano a un servidor. El conteo de pasos vive en el teléfono. Si usas el chat del asistente, el mensaje y un resumen de actividad se envían para generar la respuesta. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
+      'Paso a Paso no envía tus pasos ni la lista de apps a un servidor. Todo vive en el teléfono. El servicio de accesibilidad solo lee el paquete en primer plano para interceptar las apps que tú elegiste. No lee el contenido de otras aplicaciones.',
     terms: 'Términos de uso',
     termsBody:
-      'Los términos describen el candado, los créditos, el chat del asistente de movimiento.',
+      'Los términos describen cuándo se aplica el candado, cómo canjear créditos desde esa pantalla y qué ocurre si una app de tu lista sigue abierta cuando se acaba el tiempo o llega el horario de bloqueo.',
     emergency: 'Desbloqueo de emergencia',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergencyBody:
@@ -330,12 +329,12 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 13 de septiembre de 2026.',
+    updated: 'Última actualización: 4 de septiembre de 2026.',
     intro:
       'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. El historial del chat se queda en memoria y no se persiste. No se crea una cuenta. La lista de apps y el paquete en primer plano no salen del teléfono.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos y, en Android, el estado local de Paso Plus. No se crea una cuenta. No hay servidor propio al que se envíen estos datos.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -348,12 +347,9 @@ export const es = {
     healthTitle: 'Actividad física',
     health:
       'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. El conteo sigue durante todo el día, aunque el sistema de bloqueo esté en pausa o estés fuera del horario, y se reinicia a medianoche. Puede aparecer un aviso de seguimiento; no queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Los datos de salud no se comparten con terceros. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
-    assistantTitle: 'Asistente de movimiento',
-    assistant:
-      'Cuando usas el chat, el mensaje y un resumen de tu actividad del día (pasos, meta, minutos activos y créditos) se envían al servidor del asistente para generar la respuesta en tiempo real. El historial del chat no se guarda al cerrar la app. No se envían la lista de apps bloqueadas ni el paquete en primer plano.',
     shareTitle: 'Compartir y vender datos',
     share:
-      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas, mensajes del chat ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
+      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
     billingTitle: 'Compras en Google Play',
     billing:
       'Paso Plus se vende solo en Android, con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
@@ -363,15 +359,12 @@ export const es = {
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 13 de septiembre de 2026.',
+    updated: 'Última actualización: 4 de septiembre de 2026.',
     intro:
-      'Estos términos describen cómo funciona el bloqueo de Paso a Paso y el chat del asistente de movimiento. Al activar el sistema o usar el chat aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
+      'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
     service:
-      'Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar genera créditos. Los créditos se canjean por minutos de uso. Tú fijas la lista, el horario y cuántos pasos valen un minuto. También hay un chat flotante con un asistente de IA para hablar de tus estadísticas y del movimiento.',
-    assistantTitle: 'Asistente de movimiento',
-    assistant:
-      'El chat flotante responde sobre estadísticas, el número de pasos e ideas para complementar el movimiento, como caminar un poco más, usar escaleras o estirar al terminar.',
+      'Paso a Paso te ayuda a usar menos las apps que tú eliges. Caminar genera créditos. Los créditos se canjean por minutos de uso. Tú fijas la lista, el horario y cuántos pasos valen un minuto.',
     lockTitle: 'Cuándo se aplica el candado',
     lock:
       'Si una app de tu lista está en primer plano, el horario de bloqueo está activo y no hay una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre al abrir esa app y también si ya la tenías abierta: cuando se acaba el tiempo canjeado con créditos, o cuando llega la hora de inicio de bloqueo que configuraste. No hace falta cerrar la app y volver a entrar para que el candado se aplique.',
@@ -395,106 +388,7 @@ export const es = {
       'Paso a Paso no es una ayuda para personas con discapacidad y no se declara como tal. El servicio de accesibilidad solo aplica la regla de bloqueo que tú configuraste.',
     acceptTitle: 'Aceptación',
     accept:
-      'Si no estás de acuerdo con estos términos, no actives el sistema, no uses el chat o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
-  },
-  auth: {
-    title: 'Tu cuenta',
-    eyebrow: 'Paso a Paso',
-    loginTitle: 'Sigue caminando',
-    registerTitle: 'Empieza el camino',
-    email: 'Correo',
-    emailPlaceholder: 'tu@correo.com',
-    password: 'Contraseña',
-    passwordPlaceholder: 'Contraseña',
-    passwordConfirm: 'Repetir contraseña',
-    passwordConfirmPlaceholder: 'Vuelve a escribir la contraseña',
-    showPassword: 'Mostrar contraseña',
-    hidePassword: 'Ocultar contraseña',
-    login: 'Entrar',
-    register: 'Crear cuenta',
-    switchToRegister: 'Crear una cuenta',
-    switchToLogin: 'Ya tengo cuenta',
-    busyLogin: 'Entrando…',
-    busyRegister: 'Creando cuenta…',
-    mismatch: 'Las contraseñas no coinciden',
-    required: 'Completa correo y contraseña',
-    invalidEmail: 'Indica un correo válido',
-    error: 'No se pudo completar. Inténtalo de nuevo.',
-    checkEmailTitle: 'Revisa tu correo',
-    checkEmail:
-      'Te hemos enviado un correo para confirmar tu cuenta. Abre el enlace desde tu dispositivo para continuar.',
-    checkEmailAction: 'Entendido',
-    confirmed: 'Cuenta confirmada. Entra con tu correo y contraseña.',
-    account: 'Cuenta',
-    logout: 'Cerrar sesión',
-    strengthLabel: 'Fortaleza',
-    strength: {
-      empty: 'Escribe una contraseña',
-      weak: 'Débil',
-      fair: 'Mejorable',
-      good: 'Buena',
-      strong: 'Fuerte',
-    },
-    rulesTitle: 'Tu contraseña debe cumplir:',
-    issues: {
-      minLength: 'Usa al menos 10 caracteres',
-      maxLength: 'Acórtala: máximo 128 caracteres',
-      letter: 'Incluye al menos una letra',
-      number: 'Incluye al menos un número',
-      common: 'Esa clave es demasiado común (como 123456)',
-      repeat: 'No repitas el mismo carácter',
-      sequence: 'Evita secuencias fáciles como 123456 o qwerty',
-      email: 'No uses tu correo como contraseña',
-    },
-  },
-  chat: {
-    open: 'Abrir chat del asistente',
-    close: 'Cerrar',
-    title: 'Asistente',
-    subtitle: 'Pasos y movimiento',
-    empty:
-      'Pregunta por tus pasos, las estadísticas del día o cómo complementar el movimiento.',
-    placeholder: 'Escribe un mensaje',
-    send: 'Enviar',
-    sending: 'Escribiendo…',
-    error: 'No pude responder ahora. Inténtalo de nuevo.',
-    agentName: 'Paso',
-    you: 'Tú',
-    agentReply:
-      'Hoy puedo ayudarte con tus pasos, las estadísticas de movimiento y cómo complementar el día a pie. Una vuelta extra, las escaleras o unos minutos de estiramiento al terminar suelen encajar bien.',
-  },
-  intervention: {
-    talkCta: 'Hablar antes de decidir',
-    skipDisable: 'Desactivar igual',
-    skipBlocked: 'Seguir en el candado',
-    back: 'Volver',
-    pauseMinutes: '{minutes} min',
-    title: 'Una pausa breve',
-    aiBadge: 'Respuesta generada por IA',
-    empty: 'Un momento…',
-    emptyIdleDisable: 'Podés escribir, desactivar igual o volver.',
-    emptyIdleDisableOffer: 'Elegí cuántos minutos, desactivar igual o volver.',
-    emptyIdleDisablePaused:
-      'Ya hay una pausa activa. Podés escribir, desactivar igual o volver y dejarla.',
-    emptyIdleDisableOutside:
-      'Estás fuera de horario. Podés escribir, desactivar igual o volver.',
-    emptyIdleBlocked: 'Podés escribir, seguir en el candado o volver.',
-    fallbackBlocked1:
-      'Antes de forzar {app_name}: ¿es urgente ahora, o puede esperar a que camines un poco?',
-    fallbackBlocked2:
-      'Hoy vas {steps_today} de {steps_goal}. Te faltan {steps_remaining} pasos para más minutos. ¿Qué te empujó a abrirla ahora?',
-    fallbackBlocked3:
-      'Sin minutos disponibles. Podés caminar, esperar, o seguir igual. ¿Qué preferís?',
-    fallbackDisable1:
-      'Vi que querés pausar el bloqueo. Contame un poco qué está pasando, sin apuro.',
-    fallbackDisable2:
-      'Si es algo de este momento, se puede pausar un rato. ¿Cuánto tiempo te vendría bien?',
-    fallbackDisable3:
-      'Sin problema. ¿Lo pausamos un rato o lo apagás ahora?',
-    fallbackDisablePaused:
-      'Ya tenés una pausa en curso ({remaining_minutes} min). ¿Querés apagar el bloqueo del todo, o dejás esta pausa?',
-    fallbackDisableOutside:
-      'Estás fuera del horario de bloqueo: las apps ya están libres. No hace falta pausar.',
+      'Si no estás de acuerdo con estos términos, no actives el sistema o desinstala la app. El tratamiento de datos se describe en la política de privacidad.',
   },
   plus: {
     screenTitle: 'Paso Plus',
@@ -504,7 +398,7 @@ export const es = {
     chipFree: 'Plan gratis',
     chipPlus: 'Paso Plus',
     seePlans: 'Ver planes',
-    unlockCta: 'Desbloquear Plus',
+    unlockCta: 'Desbloquear con Plus',
     upgradeTitle: 'Actualiza tu plan',
     upgradeBody: 'Esta acción requiere actualizar tu plan actual.',
     upgradeClose: 'Cerrar',
@@ -555,7 +449,7 @@ export const es = {
     skipToday: 'No bloquear hoy',
     skipTodayHint: 'Salta el horario solo para hoy. Disponible en Plus.',
     insightsLockedTitle: 'Historial y racha',
-    insightsLockedBody: 'Desbloquea el historial, la racha y estadísticas con Plus.',
+    insightsLockedBody: 'Hoy puedes ver tus pasos. La racha, las calorías y los días anteriores son Plus.',
     additive: 'Sumar pasos y distancia',
     additiveHint: 'Si está apagado, se usa lo que dé más créditos en cada tramo. Plus.',
     settingsStatusFree: 'Plan gratis',

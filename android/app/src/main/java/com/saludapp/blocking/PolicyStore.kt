@@ -34,6 +34,9 @@ data class NativePolicy(
     if (!ScheduleEvaluator.isLockWindowActive(this, System.currentTimeMillis(), elapsedRealtime)) {
       return false
     }
+    if (pauseUntilElapsedMs > elapsedRealtime) {
+      return false
+    }
     if (!blockedPackages.contains(packageName)) {
       return false
     }
@@ -152,7 +155,7 @@ object PolicyStore {
         blockedPackages = packages,
         sessionCosts = sessionCosts,
         sessions = sessions,
-        pauseUntilElapsedMs = jsonLong(obj, "pauseUntilElapsedMs"),
+        pauseUntilElapsedMs = obj.optLong("pauseUntilElapsedMs", 0),
         display = obj.optJSONObject("display") ?: JSONObject(),
         schedule = parseSchedule(obj.optJSONObject("schedule")),
       )
@@ -197,20 +200,9 @@ object PolicyStore {
     return NativeSchedule(
       enabled = obj.optBoolean("enabled", false),
       days = days,
-      pauseUntilWallMs = jsonLong(obj, "pauseUntilWallMs"),
-      pauseUntilElapsedMs = jsonLong(obj, "pauseUntilElapsedMs"),
+      pauseUntilWallMs = obj.optLong("pauseUntilWallMs", 0),
+      pauseUntilElapsedMs = obj.optLong("pauseUntilElapsedMs", 0),
       disabledDates = disabledDates,
     )
-  }
-
-  private fun jsonLong(obj: JSONObject, key: String, fallback: Long = 0L): Long {
-    if (!obj.has(key) || obj.isNull(key)) {
-      return fallback
-    }
-    val value = obj.optDouble(key, Double.NaN)
-    if (value.isNaN()) {
-      return fallback
-    }
-    return value.toLong()
   }
 }

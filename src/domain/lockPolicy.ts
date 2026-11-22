@@ -106,7 +106,7 @@ export function buildNativeLockPolicy(params: {
     blockedPackages: enabled.map(app => app.packageName),
     sessionCosts,
     sessions,
-    pauseUntilElapsedMs: Math.max(0, Math.round(params.pauseUntilElapsedMs ?? 0)),
+    pauseUntilElapsedMs: params.pauseUntilElapsedMs ?? 0,
     schedule: {
       enabled: params.schedule.enabled,
       days: params.schedule.days.map(day => ({
@@ -115,11 +115,8 @@ export function buildNativeLockPolicy(params: {
         startMinutes: day.startMinutes,
         endMinutes: day.endMinutes,
       })),
-      pauseUntilWallMs: Math.max(0, Math.round(params.schedule.pauseUntilWallMs ?? 0)),
-      pauseUntilElapsedMs: Math.max(
-        0,
-        Math.round(params.schedule.pauseUntilElapsedMs ?? 0),
-      ),
+      pauseUntilWallMs: params.schedule.pauseUntilWallMs,
+      pauseUntilElapsedMs: params.schedule.pauseUntilElapsedMs ?? 0,
       exceptions: params.schedule.exceptions.map(item => ({
         dateKey: item.dateKey,
         disabled: item.disabled,

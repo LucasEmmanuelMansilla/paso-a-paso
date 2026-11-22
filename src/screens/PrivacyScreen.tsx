@@ -34,10 +34,6 @@ export function PrivacyScreen() {
           <Muted>{t('privacy.health')}</Muted>
         </Card>
         <Card>
-          <Title style={styles.heading}>{t('privacy.assistantTitle')}</Title>
-          <Muted>{t('privacy.assistant')}</Muted>
-        </Card>
-        <Card>
           <Title style={styles.heading}>{t('privacy.shareTitle')}</Title>
           <Muted>{t('privacy.share')}</Muted>
         </Card>

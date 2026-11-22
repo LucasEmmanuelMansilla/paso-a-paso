@@ -4,7 +4,7 @@ import { previewNextUnlock } from '../domain/lockPolicy';
 import { allocateUnlockTime } from '../domain/priorityAllocation';
 import { appsForPlan } from '../domain/featureGates';
 import { currentEntitlement } from '../application/billing';
-import { evaluateSchedule, isTemporaryPauseActive, remainingTemporaryPauseMs } from '../domain/schedule';
+import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
 import { canAffordUnlock, startUnlock } from '../application/startUnlock';
 import { appClock } from '../infrastructure/native/clock';
@@ -50,10 +50,6 @@ export function useHome() {
     schedule,
     clock: appClock,
   });
-  const pauseActive = isTemporaryPauseActive(schedule, appClock);
-  const pauseRemainingMinutes = pauseActive
-    ? Math.max(1, Math.ceil(remainingTemporaryPauseMs(schedule, appClock) / 60_000))
-    : 0;
   const activeSession = liveSessions[0];
   const unlockedByAppId: Record<string, number> = {};
   for (const session of liveSessions) {
@@ -80,8 +76,6 @@ export function useHome() {
     nextSteps: preview.stepsForNextMinute,
     systemEnabled: settings.systemEnabled,
     lockActive: lock.active,
-    pauseActive,
-    pauseRemainingMinutes,
     error,
     apps: visibleApps,
     allocation,

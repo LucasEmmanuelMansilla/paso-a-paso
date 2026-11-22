@@ -88,6 +88,7 @@ function FreeScheduleForm({
   return (
     <>
       <Muted>{t('schedule.autoHint')}</Muted>
+      {!showPlanLimits ? <Muted>{t('schedule.sharedWindowHint')}</Muted> : null}
       {showPlanLimits ? (
         onRequestUpgrade ? (
           <Pressable

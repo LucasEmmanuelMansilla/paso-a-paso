@@ -21,8 +21,6 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { PermissionStatus } from '../infrastructure/activity/types';
 import { enableSystem, pushNativePolicy } from '../application/runtime';
-import { applyDisableInterventionOutcome } from '../application/applyDisableIntervention';
-import { InterventionSheet } from '../components/InterventionSheet';
 import { consumeCredits } from '../domain/creditLedger';
 import { appClock } from '../infrastructure/native/clock';
 import { useCreditsStore } from '../stores/creditsStore';
@@ -35,9 +33,7 @@ import {
 import { canUseAdditiveMode, canUseCustomConversion } from '../domain/featureGates';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { useUpgradePlanModal } from '../components/UpgradePlanModal';
-import { logout } from '../application/auth';
 import { t } from '../i18n';
-import { useAuthStore } from '../stores/authStore';
 import { spacing } from '../theme';
 import {
   commitConversionDraft,
@@ -66,13 +62,11 @@ export function SettingsScreen() {
   const navigation = useNavigation();
   const settings = useSettingsStore(s => s.settings);
   const patch = useSettingsStore(s => s.patch);
-  const email = useAuthStore(s => s.session?.email);
   const entitlement = useEntitlement();
   const upgrade = useUpgradePlanModal();
   const [permissions, setPermissions] = useState<PermissionStatus>(EMPTY_PERMISSIONS);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [conversionModalOpen, setConversionModalOpen] = useState(false);
-  const [disableInterventionOpen, setDisableInterventionOpen] = useState(false);
   const [draft, setDraft] = useState<ConversionDraft>(() =>
     conversionDraftFromSettings(settings),
   );
@@ -163,27 +157,8 @@ export function SettingsScreen() {
           nativeAppBlock?.openAccessibilitySettings();
         }}
       />
-      <InterventionSheet
-        visible={disableInterventionOpen}
-        trigger="disable_system_attempt"
-        onFinished={(outcome, pauseMinutes) => {
-          applyDisableInterventionOutcome(outcome, pauseMinutes)
-            .catch(() => undefined)
-            .finally(() => setDisableInterventionOpen(false));
-        }}
-      />
       <KeyboardScrollView contentContainerStyle={styles.content}>
         <Title>{t('settings.title')}</Title>
-        <Card>
-          <Title>{t('auth.account')}</Title>
-          {email ? <Muted>{email}</Muted> : null}
-          <GhostButton
-            label={t('auth.logout')}
-            onPress={() => {
-              logout().catch(() => undefined);
-            }}
-          />
-        </Card>
         <Card>
           <Chip
             label={
@@ -212,11 +187,7 @@ export function SettingsScreen() {
             title={t('settings.system')}
             value={settings.systemEnabled}
             onValueChange={value => {
-              if (!value) {
-                setDisableInterventionOpen(true);
-                return;
-              }
-              enableSystem(true).catch(() => undefined);
+              enableSystem(value).catch(() => undefined);
             }}
           />
           <SwitchRow

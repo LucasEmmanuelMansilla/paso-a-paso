@@ -27,10 +27,6 @@ export function persistJson<T>(key: string, value: T): void {
   kv.set(key, JSON.stringify(value));
 }
 
-export function deletePersisted(key: string): void {
-  kv.delete(key);
-}
-
 export function loadJson<T>(key: string, fallback: T): T {
   const raw = kv.getString(key);
   if (!raw) {
@@ -52,5 +48,4 @@ export const storageKeys = {
   sessions: 'paso.sessions',
   onboarding: 'paso.onboarding',
   billing: 'paso.billing',
-  auth: 'paso.auth',
 } as const;

@@ -15,8 +15,6 @@ import {
 } from '../components/ui';
 import { formatMinutes, greetingForHour } from '../domain/format';
 import { blockingPermissionHint } from '../application/runtime';
-import { applyDisableInterventionOutcome } from '../application/applyDisableIntervention';
-import { InterventionSheet } from '../components/InterventionSheet';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import { buildActivityInsights } from '../infrastructure/mocks/insights';
 import { useHome } from '../hooks/useHome';
@@ -68,7 +66,6 @@ export function HomeScreen() {
   const history = useActivityStore(s => s.history);
   const [tick, setTick] = useState(0);
   const [permHint, setPermHint] = useState<string | null>(null);
-  const [disableInterventionOpen, setDisableInterventionOpen] = useState(false);
   const insights = buildActivityInsights({
     today,
     history,
@@ -78,7 +75,7 @@ export function HomeScreen() {
   const unlockingApp = home.activeSession
     ? home.apps.find(app => app.id === home.activeSession?.appId)
     : undefined;
-  const lockChip = !home.systemEnabled || home.pauseActive
+  const lockChip = !home.systemEnabled
     ? { label: t('home.systemPausedChip'), tone: 'muted' as const }
     : home.lockActive
       ? { label: t('home.blockingNow'), tone: 'warn' as const }
@@ -137,20 +134,11 @@ export function HomeScreen() {
   return (
     <Screen>
       <PlansIntroModal />
-      <InterventionSheet
-        visible={disableInterventionOpen}
-        trigger="disable_system_attempt"
-        onFinished={(outcome, pauseMinutes) => {
-          applyDisableInterventionOutcome(outcome, pauseMinutes)
-            .catch(() => undefined)
-            .finally(() => setDisableInterventionOpen(false));
-        }}
-      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
             <Eyebrow>{greetingForHour(new Date().getHours())}</Eyebrow>
-            <Text style={styles.brand}>{t('app.name')}</Text>
+            <Text style={styles.brand}>{t('app.wordmark')}</Text>
           </View>
           <Chip label={lockChip.label} tone={lockChip.tone} />
         </View>
@@ -172,13 +160,7 @@ export function HomeScreen() {
           {home.lockActive ? (
             <Chip label={t('home.lockOn')} tone="warn" />
           ) : (
-            <Muted>
-              {home.pauseActive
-                ? t('home.lockOffPaused', { minutes: home.pauseRemainingMinutes })
-                : home.systemEnabled
-                  ? t('home.lockOffSchedule')
-                  : t('home.lockOffSystem')}
-            </Muted>
+            <Muted>{home.systemEnabled ? t('home.lockOffSchedule') : t('home.lockOffSystem')}</Muted>
           )}
         </Card>
 
@@ -235,25 +217,15 @@ export function HomeScreen() {
 
         <Card>
           <Muted>
-            {home.pauseActive
-              ? t('home.systemHintPaused', { minutes: home.pauseRemainingMinutes })
-              : home.systemEnabled
-                ? t('home.systemHintOn')
-                : t('home.systemHintOff')}
+            {home.systemEnabled ? t('home.systemHintOn') : t('home.systemHintOff')}
           </Muted>
-          {home.pauseActive && home.systemEnabled ? null : (
-            <PrimaryButton
-              label={home.systemEnabled ? t('home.pauseSystem') : t('home.enableSystem')}
-              onPress={() => {
-                if (home.systemEnabled) {
-                  setDisableInterventionOpen(true);
-                  return;
-                }
-                home.enableSystem(true).catch(() => undefined);
-              }}
-              variant={home.systemEnabled ? 'warn' : 'soft'}
-            />
-          )}
+          <PrimaryButton
+            label={home.systemEnabled ? t('home.pauseSystem') : t('home.enableSystem')}
+            onPress={() => {
+              home.enableSystem(!home.systemEnabled).catch(() => undefined);
+            }}
+            variant={home.systemEnabled ? 'warn' : 'soft'}
+          />
         </Card>
 
         {entitlement.plus ? (

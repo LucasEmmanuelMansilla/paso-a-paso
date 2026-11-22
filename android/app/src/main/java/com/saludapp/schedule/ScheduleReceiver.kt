@@ -41,12 +41,6 @@ class ScheduleReceiver : BroadcastReceiver() {
         AppBlocker.enforceForeground(context)
         PasoAlarms.sync(context)
       }
-      PasoAlarms.PAUSE_END -> {
-        val active = ScheduleEvaluator.isLockWindowActive(PolicyStore.load(context))
-        PolicyStore.setLockMode(context, active)
-        AppBlocker.enforceForeground(context)
-        PasoAlarms.sync(context)
-      }
       else -> {
         PolicyStore.setLockMode(context, true)
         StepTracker.start(context)

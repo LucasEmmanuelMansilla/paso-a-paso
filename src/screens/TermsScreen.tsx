@@ -18,10 +18,6 @@ export function TermsScreen() {
           <Muted>{t('terms.service')}</Muted>
         </Card>
         <Card>
-          <Title style={styles.heading}>{t('terms.assistantTitle')}</Title>
-          <Muted>{t('terms.assistant')}</Muted>
-        </Card>
-        <Card>
           <Title style={styles.heading}>{t('terms.lockTitle')}</Title>
           <Muted>{t('terms.lock')}</Muted>
         </Card>

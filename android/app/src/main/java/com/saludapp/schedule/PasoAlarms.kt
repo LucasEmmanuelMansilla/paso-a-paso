@@ -16,7 +16,6 @@ object PasoAlarms {
   const val SESSION_END = 4
   const val DAY_FLUSH = 5
   const val DAY_ROLLOVER = 6
-  const val PAUSE_END = 7
 
   fun sync(context: Context) {
     cancelAll(context)
@@ -40,13 +39,6 @@ object PasoAlarms {
       schedule(context, END, nextEnd)
     }
     val nowElapsed = SystemClock.elapsedRealtime()
-    val pauseUntil = maxOf(
-      policy.pauseUntilElapsedMs,
-      policy.schedule?.pauseUntilElapsedMs ?: 0L,
-    )
-    if (pauseUntil > nowElapsed) {
-      scheduleElapsed(context, PAUSE_END, pauseUntil)
-    }
     val nextSessionEnd = policy.sessions.values.filter { it > nowElapsed }.minOrNull()
     if (nextSessionEnd != null) {
       scheduleElapsed(context, SESSION_END, nextSessionEnd)
@@ -73,7 +65,6 @@ object PasoAlarms {
     cancel(context, SESSION_END)
     cancel(context, DAY_FLUSH)
     cancel(context, DAY_ROLLOVER)
-    cancel(context, PAUSE_END)
   }
 
   private fun nextWallTime(now: Long, hour: Int, minute: Int): Long {

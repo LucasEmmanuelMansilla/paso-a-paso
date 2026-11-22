@@ -27,7 +27,6 @@ import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { t } from '../i18n';
 import { colors, radius, spacing, type } from '../theme';
-import { InterventionSheet } from '../components/InterventionSheet';
 
 type Props = {
   packageName?: string;
@@ -74,7 +73,6 @@ export function LockOverlay({
   const sessionMs = current ? sessionRemainingMs(current, appClock) : 0;
   const [remaining, setRemaining] = useState(sessionMs);
   const [creditsModal, setCreditsModal] = useState<'none' | 'empty' | 'insufficient'>('none');
-  const [talkOpen, setTalkOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>(() => {
     if (sessionMs > 0) {
       return 'resuming';
@@ -206,17 +204,6 @@ export function LockOverlay({
         body={modalCopy.body}
         actionLabel={modalCopy.actionLabel}
       />
-      <InterventionSheet
-        visible={talkOpen}
-        trigger="blocked_app_attempt"
-        appName={displayName || undefined}
-        onFinished={outcome => {
-          setTalkOpen(false);
-          if (outcome === 'walked') {
-            nativeAppBlock?.goHome();
-          }
-        }}
-      />
       <Screen style={styles.screen} safeBottom>
         <View style={styles.center}>
           {busy ? (
@@ -259,13 +246,6 @@ export function LockOverlay({
               <Muted>
                 {t('lock.stepsToMinute', { steps: preview.stepsForNextMinute })}
               </Muted>
-              {action.kind === 'empty' ? (
-                <PrimaryButton
-                  label={t('intervention.talkCta')}
-                  variant="soft"
-                  onPress={() => setTalkOpen(true)}
-                />
-              ) : null}
               <ProgressBar
                 value={
                   settings.dailyStepGoal === 0

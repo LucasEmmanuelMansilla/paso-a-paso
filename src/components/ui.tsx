@@ -275,7 +275,6 @@ export function Field({
       placeholderTextColor={colors.muted}
       {...props}
       style={[styles.field, style]}
-      multiline={true}
     />
   );
 }
