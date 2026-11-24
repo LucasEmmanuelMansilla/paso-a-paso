@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { AppModal, AppText, Card, GhostButton, Icon, Muted, PrimaryButton } from '../../components/ui';
+import { ScrollView } from 'react-native';
+import { PermissionRow } from '../../components/PermissionRow';
+import { AppModal, PrimaryButton, RowGroup } from '../../components/ui';
 import { enableSystem } from '../../application/runtime';
 import {
   areRuntimePermissionsGranted,
@@ -10,14 +11,14 @@ import {
 import { nativeActivity, nativeAppBlock } from '../../infrastructure/native/modules';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
-import { makeStyles, spacing, useTheme } from '../../theme';
 import { SetupFrame } from './SetupFrame';
 
-type PendingConfirm = {
+type Request = {
   title: string;
   body: string;
   action: () => void;
-} | null;
+  actionLabel: string;
+};
 
 export function SetupPermissionsScreen() {
   const permissions = useOnboardingStore(s => s.permissions);
@@ -27,8 +28,7 @@ export function SetupPermissionsScreen() {
   const nativeAvailable = Boolean(nativeAppBlock);
   const checklist = permissionChecklist(permissions);
   const canContinue = areRuntimePermissionsGranted(permissions, nativeAvailable);
-  const [pending, setPending] = useState<PendingConfirm>(null);
-  const styles = useStyles();
+  const [pending, setPending] = useState<Request | null>(null);
 
   const refreshAfterGrant = () => {
     if (!nativeAppBlock) {
@@ -41,22 +41,26 @@ export function SetupPermissionsScreen() {
       .catch(() => setPermissions(null, true));
   };
 
+  // La explicación completa se muestra antes de cada permiso del sistema (lo exige Google Play).
   const requests = {
     motion: {
-      title: t('disclosure.motionTitle'),
+      title: t('permissions.motion'),
       body: t('disclosure.motionBody'),
+      actionLabel: t('common.continue'),
       action: () => {
         nativeActivity?.requestPermissions().then(() => refreshAfterGrant());
       },
     },
     overlay: {
-      title: t('disclosure.overlayTitle'),
+      title: t('permissions.overlay'),
       body: t('disclosure.overlayBody'),
+      actionLabel: t('setup.openSettings'),
       action: () => nativeAppBlock?.openOverlaySettings(),
     },
     usage: {
-      title: t('disclosure.usageTitle'),
+      title: t('permissions.usage'),
       body: t('disclosure.usageBody'),
+      actionLabel: t('setup.openSettings'),
       action: () => nativeAppBlock?.openUsageAccessSettings(),
     },
   };
@@ -69,116 +73,48 @@ export function SetupPermissionsScreen() {
         onAction={pending?.action}
         title={pending?.title ?? ''}
         body={pending?.body ?? ''}
-        actionLabel={t('disclosure.continue')}
-        closeLabel={t('runtime.later')}
+        actionLabel={pending?.actionLabel ?? ''}
+        closeLabel={t('common.later')}
       />
       <SetupFrame
         step={SETUP_STEP_INDEX.permissions}
         title={t('setup.permsTitle')}
-        body={t('setup.permsBody')}
         onBack={unconfirmConversion}
         footer={
-          <>
-            {!canContinue ? <Muted small>{t('setup.permsNeedRuntime')}</Muted> : null}
-            <PrimaryButton
-              label={t('setup.permsContinue')}
-              disabled={!canContinue}
-              onPress={() => {
-                confirmRuntimePermissions();
-                if (!nativeAvailable) {
-                  enableSystem(true).catch(() => undefined);
-                }
-              }}
-            />
-          </>
+          <PrimaryButton
+            label={t('common.continue')}
+            disabled={!canContinue}
+            onPress={() => {
+              confirmRuntimePermissions();
+              if (!nativeAvailable) {
+                enableSystem(true).catch(() => undefined);
+              }
+            }}
+          />
         }>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <PermissionCard
-            title={t('settings.motion')}
-            body={t('disclosure.motionBody')}
-            granted={checklist.motion}
-            onPress={() => setPending(requests.motion)}
-          />
-          <PermissionCard
-            title={t('settings.overlay')}
-            body={t('disclosure.overlayBody')}
-            granted={checklist.overlay}
-            onPress={() => setPending(requests.overlay)}
-          />
-          <PermissionCard
-            title={t('settings.usage')}
-            body={t('disclosure.usageBody')}
-            granted={checklist.usageStats}
-            onPress={() => setPending(requests.usage)}
-          />
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <RowGroup>
+            <PermissionRow
+              title={t('permissions.motion')}
+              body={t('permissions.motionShort')}
+              granted={checklist.motion}
+              onPress={() => setPending(requests.motion)}
+            />
+            <PermissionRow
+              title={t('permissions.overlay')}
+              body={t('permissions.overlayShort')}
+              granted={checklist.overlay}
+              onPress={() => setPending(requests.overlay)}
+            />
+            <PermissionRow
+              title={t('permissions.usage')}
+              body={t('permissions.usageShort')}
+              granted={checklist.usageStats}
+              onPress={() => setPending(requests.usage)}
+            />
+          </RowGroup>
         </ScrollView>
       </SetupFrame>
     </>
   );
 }
-
-function PermissionCard({
-  title,
-  body,
-  granted,
-  onPress,
-}: {
-  title: string;
-  body: string;
-  granted: boolean;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  const { c } = useTheme();
-  return (
-    <Card style={styles.card}>
-      <View style={styles.permHeader}>
-        <View style={[styles.mark, granted ? styles.markOn : null]}>
-          <Icon
-            name={granted ? 'check' : 'lock'}
-            size={16}
-            color={granted ? c.bg : c.ink}
-            strokeWidth={2.2}
-          />
-        </View>
-        <AppText variant="subtitle" style={styles.permTitle}>
-          {title}
-        </AppText>
-        <AppText variant="caption" tone={granted ? 'ink' : 'muted'}>
-          {granted ? t('setup.granted') : t('setup.pending')}
-        </AppText>
-      </View>
-      <Muted small>{body}</Muted>
-      {!granted ? <GhostButton label={t('setup.openSettings')} onPress={onPress} /> : null}
-    </Card>
-  );
-}
-
-const useStyles = makeStyles(c => ({
-  content: {
-    gap: spacing.sm + 2,
-    paddingBottom: spacing.md,
-  },
-  card: {
-    gap: spacing.sm,
-  },
-  permHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  mark: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: c.sunken,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markOn: {
-    backgroundColor: c.ink,
-  },
-  permTitle: {
-    flex: 1,
-  },
-}));

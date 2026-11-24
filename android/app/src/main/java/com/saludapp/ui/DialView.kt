@@ -81,7 +81,7 @@ class DialView(context: Context) : View(context) {
       handPaint,
     )
     valuePaint.textSize = 64f * unit
-    labelPaint.textSize = 15f * unit
+    labelPaint.textSize = 18f * unit
     canvas.drawText(value, cx, cy + 14f * unit, valuePaint)
     canvas.drawText(label, cx, cy + 42f * unit, labelPaint)
   }

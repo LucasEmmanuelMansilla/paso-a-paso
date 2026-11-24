@@ -138,24 +138,22 @@ export async function bootstrap(): Promise<void> {
   await syncAlarms();
 }
 
-export function blockingPermissionHint(status: PermissionStatus | null): string | null {
+/** Nombres de los permisos sin los que el bloqueo no funciona. */
+export function missingBlockingPermissions(status: PermissionStatus | null): string[] {
   if (!status) {
-    return null;
+    return [];
   }
   const missing: string[] = [];
   if (!status.accessibility) {
-    missing.push(t('settings.accessibility'));
+    missing.push(t('permissions.accessibility'));
   }
   if (!status.overlay) {
-    missing.push(t('runtime.permOverlay'));
+    missing.push(t('permissions.overlay'));
   }
   if (!status.usageStats) {
-    missing.push(t('runtime.permUsage'));
+    missing.push(t('permissions.usage'));
   }
-  if (missing.length === 0) {
-    return null;
-  }
-  return t('runtime.permHint', { list: missing.join(', ') });
+  return missing;
 }
 
 export async function enableSystem(enabled: boolean): Promise<PermissionStatus | null> {

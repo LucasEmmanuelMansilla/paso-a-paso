@@ -1,0 +1,478 @@
+import React from 'react';
+import { AppState, Text } from 'react-native';
+import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer';
+
+jest.mock('react-native-svg', () => {
+  const mockReact = require('react');
+  const mockView = require('react-native').View;
+  const make = () => (props: object) => mockReact.createElement(mockView, props);
+  return {
+    __esModule: true,
+    default: make(),
+    Circle: make(),
+    Line: make(),
+    Path: make(),
+    Rect: make(),
+    Text: make(),
+  };
+});
+
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: { View },
+    Easing: { out: () => undefined, cubic: undefined },
+    FadeIn: { duration: () => undefined },
+    useAnimatedStyle: () => ({}),
+    useReducedMotion: () => true,
+    useSharedValue: (value: unknown) => ({ value }),
+    withTiming: (value: unknown) => value,
+  };
+});
+
+const mockNavigate = jest.fn();
+const mockGoBack = jest.fn();
+jest.mock('@react-navigation/native', () => {
+  const mockReact = require('react');
+  return {
+    NavigationContext: mockReact.createContext({ navigate: () => undefined }),
+    useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack }),
+    useFocusEffect: (effect: () => void | (() => void)) =>
+      mockReact.useEffect(() => effect(), [effect]),
+  };
+});
+
+const mockPermissions = {
+  activityRecognition: true,
+  usageStats: true,
+  overlay: true,
+  accessibility: true,
+  notifications: true,
+  exactAlarms: true,
+  healthConnect: false,
+  motion: true,
+};
+
+jest.mock('../../infrastructure/native/modules', () => ({
+  nativeClock: { elapsedMs: async () => Date.now() },
+  nativeActivity: undefined,
+  nativeSchedule: undefined,
+  nativeAppBlock: {
+    getPermissionStatus: async () => ({ ...mockPermissions }),
+    getInstalledApps: async () => [],
+    syncPolicy: async () => undefined,
+    dismissLock: async () => undefined,
+  },
+  activityEvents: () => null,
+  syncNativePolicy: async () => undefined,
+  isAndroid: true,
+  isIOS: false,
+}));
+
+jest.mock('../../application/runtime', () => ({
+  ...jest.requireActual('../../application/runtime'),
+  bootstrap: async () => undefined,
+  refreshActivity: async () => 0,
+  pushNativePolicy: async () => undefined,
+  enableSystem: async () => null,
+  applySchedule: () => undefined,
+}));
+
+import { LockOverlay } from '../../lock/LockOverlay';
+import { defaultWeekSchedule, DEFAULT_SCHEDULE, DEFAULT_SETTINGS } from '../../domain/defaults';
+import { dayKeyFromWall } from '../../domain/clock';
+import type { BlockedApp } from '../../domain/models';
+import { useActivityStore } from '../../stores/activityStore';
+import { useAppsStore } from '../../stores/appsStore';
+import { useBillingStore } from '../../stores/billingStore';
+import { useCreditsStore } from '../../stores/creditsStore';
+import { useScheduleStore } from '../../stores/scheduleStore';
+import { useSessionStore } from '../../stores/sessionStore';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { ActivityScreen } from '../ActivityScreen';
+import { AppPickerScreen } from '../AppPickerScreen';
+import { BlockScreen } from '../BlockScreen';
+import { ConversionScreen } from '../ConversionScreen';
+import { HomeScreen } from '../HomeScreen';
+import { LegalScreen } from '../LegalScreen';
+import { PaywallScreen } from '../PaywallScreen';
+import { PermissionsScreen } from '../PermissionsScreen';
+import { ScheduleScreen } from '../ScheduleScreen';
+import { SettingsScreen } from '../SettingsScreen';
+import { SetupAccessibilityScreen } from '../setup/SetupAccessibilityScreen';
+import { SetupAppsScreen } from '../setup/SetupAppsScreen';
+import { SetupConversionScreen } from '../setup/SetupConversionScreen';
+import { SetupPermissionsScreen } from '../setup/SetupPermissionsScreen';
+import { SetupScheduleScreen } from '../setup/SetupScheduleScreen';
+import { SetupWelcomeScreen } from '../setup/SetupWelcomeScreen';
+
+const MINUTE = 60_000;
+const today = dayKeyFromWall(Date.now());
+
+function app(id: string, displayName: string, priority: number): BlockedApp {
+  return {
+    id,
+    packageName: `com.${id}`,
+    displayName,
+    enabled: true,
+    priority,
+    sessionCostMinutes: 10,
+  };
+}
+
+const mounted: ReactTestRenderer[] = [];
+
+async function render(element: React.ReactElement): Promise<ReactTestRenderer> {
+  let tree!: ReactTestRenderer;
+  await act(async () => {
+    tree = TestRenderer.create(element);
+  });
+  mounted.push(tree);
+  return tree;
+}
+
+function plain(node: unknown): string {
+  if (node == null || typeof node === 'boolean') {
+    return '';
+  }
+  return Array.isArray(node) ? node.map(plain).join('') : String(node);
+}
+
+/** Textos visibles, sin los de hojas cerradas. */
+function texts(tree: ReactTestRenderer): string[] {
+  return tree.root.findAllByType(Text).map(node => plain(node.props.children));
+}
+
+function press(tree: ReactTestRenderer, label: string) {
+  const target = tree.root.findAll(
+    node =>
+      typeof node.props.onPress === 'function' &&
+      (node.props.accessibilityLabel === label ||
+        node.findAllByType(Text).some(text => plain(text.props.children) === label)),
+  );
+  const last = target[target.length - 1];
+  return act(async () => {
+    last.props.onPress();
+  });
+}
+
+function setBalance(minutes: number) {
+  useCreditsStore.setState(state => ({
+    ledger: { ...state.ledger, dayKey: today, balanceMs: minutes * MINUTE },
+  }));
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'nextTick', 'Date'] });
+  jest
+    .spyOn(AppState, 'addEventListener')
+    .mockReturnValue({ remove: () => undefined } as never);
+  Object.assign(mockPermissions, {
+    accessibility: true,
+    overlay: true,
+    usageStats: true,
+    exactAlarms: true,
+  });
+  mockNavigate.mockClear();
+  mockGoBack.mockClear();
+  useAppsStore.setState({
+    apps: [app('ig', 'Instagram', 1), app('tt', 'TikTok', 2), app('yt', 'YouTube', 3)],
+  });
+  useSessionStore.setState({ sessions: [] });
+  useBillingStore.setState({ plusActive: false, productId: null, products: [], error: null });
+  useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS, systemEnabled: true } });
+  useScheduleStore.setState({
+    schedule: {
+      ...DEFAULT_SCHEDULE,
+      enabled: true,
+      days: defaultWeekSchedule().map(day => ({ ...day, startMinutes: 0, endMinutes: null })),
+    },
+  });
+  useActivityStore.setState(state => ({
+    error: null,
+    history: [],
+    today: { ...state.today, dayKey: today, steps: 4280 },
+  }));
+  setBalance(42);
+});
+
+afterEach(async () => {
+  await act(async () => {
+    mounted.splice(0).forEach(tree => tree.unmount());
+  });
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('Hoy', () => {
+  it('dice el estado, los minutos, los pasos y qué hacer con cada app', async () => {
+    const shown = texts(await render(<HomeScreen />));
+    expect(shown).toEqual([
+      'Bloqueo activo',
+      'Hasta medianoche',
+      'Pausar',
+      '42',
+      'min',
+      '4280 de 6000 pasos',
+      'I',
+      'Instagram',
+      'Usar',
+      'T',
+      'TikTok',
+      'Usar',
+      'Y',
+      'YouTube',
+      'Usar',
+    ]);
+  });
+
+  it('al tocar Usar se eligen los minutos y la fila pasa a Quedan', async () => {
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Usar minutos en TikTok');
+    expect(texts(tree)).toEqual(expect.arrayContaining(['Tienes 42 min', 'Usar 10 minutos']));
+    await press(tree, 'Un minuto más');
+    await press(tree, 'Usar 11 minutos');
+    const shown = texts(tree);
+    expect(shown).toContain('Quedan 11 min');
+    expect(shown).toContain('31');
+    expect(shown).not.toContain('Tienes 42 min');
+  });
+
+  it('sin minutos no ofrece usarlos', async () => {
+    setBalance(0);
+    const shown = texts(await render(<HomeScreen />));
+    expect(shown).toContain('Faltan 100 pasos para 1 minuto');
+    expect(shown.filter(text => text === 'Bloqueada')).toHaveLength(3);
+    expect(shown).not.toContain('Usar');
+  });
+
+  it('en pausa las apps están libres y se puede activar', async () => {
+    useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS, systemEnabled: false } });
+    const shown = texts(await render(<HomeScreen />));
+    expect(shown).toEqual(expect.arrayContaining(['Bloqueo en pausa', 'Activar']));
+    expect(shown.filter(text => text === 'Libre')).toHaveLength(3);
+    expect(shown).not.toContain('Usar');
+  });
+
+  it('avisa si falta un permiso y lleva a activarlo', async () => {
+    mockPermissions.accessibility = false;
+    const tree = await render(<HomeScreen />);
+    const shown = texts(tree);
+    expect(shown).toEqual(
+      expect.arrayContaining(['El bloqueo no funciona', 'Falta activar Accesibilidad']),
+    );
+    expect(shown).not.toContain('Bloqueo activo');
+    await press(tree, 'Activar');
+    expect(mockNavigate).toHaveBeenCalledWith('Permissions');
+  });
+
+  it('sin apps invita a elegirlas', async () => {
+    useAppsStore.setState({ apps: [] });
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Elegir apps');
+    expect(mockNavigate).toHaveBeenCalledWith('AppPicker');
+  });
+});
+
+describe('Bloqueo', () => {
+  it('muestra apps y horario en una pantalla', async () => {
+    const tree = await render(<BlockScreen />);
+    expect(texts(tree)).toEqual([
+      'Bloqueo',
+      'Apps',
+      'I',
+      'Instagram',
+      'T',
+      'TikTok',
+      'Y',
+      'YouTube',
+      'Agregar apps',
+      'Horario',
+      'Todos los días',
+      '00:00 a medianoche',
+    ]);
+    await press(tree, 'Todos los días');
+    expect(mockNavigate).toHaveBeenCalledWith('Schedule');
+  });
+
+  it('el detalle permite quitar la app', async () => {
+    const tree = await render(<BlockScreen />);
+    await press(tree, 'TikTok');
+    expect(texts(tree)).toEqual(expect.arrayContaining(['Minutos por uso', 'Quitar de la lista']));
+    await press(tree, 'Quitar de la lista');
+    expect(useAppsStore.getState().apps.map(item => item.id)).toEqual(['ig', 'yt']);
+  });
+
+  it('en Plus el detalle permite cambiar los minutos', async () => {
+    useBillingStore.setState({ plusActive: true, productId: 'paso_plus_yearly' });
+    const tree = await render(<BlockScreen />);
+    await press(tree, 'Instagram');
+    await press(tree, 'Un minuto más');
+    expect(useAppsStore.getState().apps[0].sessionCostMinutes).toBe(11);
+  });
+
+  it('el horario guarda y vuelve', async () => {
+    const tree = await render(<ScheduleScreen />);
+    expect(texts(tree)).toEqual(expect.arrayContaining(['Días', 'Horas', 'Guardar', 'Plus']));
+    await press(tree, 'Lunes');
+    await press(tree, 'Guardar');
+    expect(mockGoBack).toHaveBeenCalled();
+  });
+
+  it('en Plus el horario muestra un día por fila', async () => {
+    useBillingStore.setState({ plusActive: true, productId: 'paso_plus_yearly' });
+    const tree = await render(<ScheduleScreen />);
+    expect(texts(tree)).not.toContain('Desde');
+    await press(tree, 'Lunes');
+    expect(texts(tree).filter(text => text === 'Desde')).toHaveLength(1);
+  });
+});
+
+describe('Actividad', () => {
+  it('Hoy muestra pasos y minutos', async () => {
+    const shown = texts(await render(<ActivityScreen />));
+    expect(shown).toEqual(expect.arrayContaining(['4280', 'de 6000 pasos', 'Ganados', 'Usados']));
+    expect(shown).not.toContain('Racha');
+  });
+
+  it('en gratis, Semana explica que es de Plus', async () => {
+    const tree = await render(<ActivityScreen />);
+    await press(tree, 'Semana');
+    expect(texts(tree)).toContain('Con Plus ves tu semana, tu racha y los días anteriores.');
+  });
+
+  it('en Plus, Semana muestra racha y días', async () => {
+    useBillingStore.setState({ plusActive: true, productId: 'paso_plus_yearly' });
+    const tree = await render(<ActivityScreen />);
+    await press(tree, 'Semana');
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining(['Racha', '1 día', 'Aún no hay días anteriores.']),
+    );
+  });
+});
+
+describe('Ajustes', () => {
+  it('es una lista corta', async () => {
+    mockPermissions.exactAlarms = false;
+    expect(texts(await render(<SettingsScreen />))).toEqual([
+      'Ajustes',
+      'Bloqueo activado',
+      'Pasos y minutos',
+      'Permisos',
+      'Falta 1',
+      'Paso Plus',
+      'Gratis',
+      'Desbloqueo de emergencia',
+      'Privacidad y términos',
+    ]);
+  });
+
+  it('la emergencia libera la app elegida y lo confirma', async () => {
+    setBalance(4);
+    const tree = await render(<SettingsScreen />);
+    await press(tree, 'Desbloqueo de emergencia');
+    await press(tree, 'Desbloquear Instagram 15 minutos');
+    expect(texts(tree)).toContain('Instagram está libre 15 minutos');
+    expect(useSessionStore.getState().sessions[0].appId).toBe('ig');
+    expect(useCreditsStore.getState().ledger.balanceMs).toBe(0);
+  });
+
+  it('Pasos y minutos guarda de una vez', async () => {
+    const tree = await render(<ConversionScreen />);
+    expect(texts(tree)).toContain('Con 6000 pasos al día ganas 60 min.');
+    expect(texts(tree)).not.toContain('Metros por minuto');
+    await press(tree, '200');
+    expect(texts(tree)).toContain('Con 6000 pasos al día ganas 30 min.');
+    await press(tree, 'Guardar');
+    expect(useSettingsStore.getState().settings.conversion.stepsPerCreditMinute).toBe(200);
+    expect(mockGoBack).toHaveBeenCalled();
+  });
+
+  it('las opciones avanzadas se abren al tocarlas', async () => {
+    const tree = await render(<ConversionScreen />);
+    await press(tree, 'Opciones avanzadas');
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining(['Metros por minuto', 'Sumar pasos y distancia']),
+    );
+  });
+
+  it('Permisos marca lo que falta', async () => {
+    mockPermissions.usageStats = false;
+    const shown = texts(await render(<PermissionsScreen />));
+    expect(shown.filter(text => text === 'Activar')).toHaveLength(1);
+  });
+
+  it('Privacidad y términos lleva a los dos documentos', async () => {
+    const tree = await render(<LegalScreen />);
+    await press(tree, 'Términos de uso');
+    expect(mockNavigate).toHaveBeenCalledWith('Terms');
+  });
+
+  it('Paso Plus dice qué incluye', async () => {
+    const shown = texts(await render(<PaywallScreen />));
+    expect(shown).toEqual(expect.arrayContaining(['Sin límites', 'Apps ilimitadas', 'Anual']));
+  });
+});
+
+describe('Configuración inicial', () => {
+  it.each([
+    ['bienvenida', <SetupWelcomeScreen />, 'Camina y gana tiempo para tus apps'],
+    ['apps', <SetupAppsScreen />, '3 de 3 elegidas'],
+    ['horario', <SetupScheduleScreen />, '¿Cuándo se bloquean?'],
+    ['pasos', <SetupConversionScreen />, 'Con 6000 pasos al día ganas 60 min.'],
+    ['permisos', <SetupPermissionsScreen />, 'Activa 3 permisos'],
+    ['accesibilidad', <SetupAccessibilityScreen />, 'Uso del servicio de accesibilidad'],
+    ['elegir apps', <AppPickerScreen />, '3 de 3 elegidas'],
+  ])('%s se muestra', async (_name, element, expected) => {
+    expect(texts(await render(element))).toContain(expected);
+  });
+
+  it('antes de cada permiso se explica para qué sirve', async () => {
+    const tree = await render(<SetupPermissionsScreen />);
+    await press(tree, 'Activar Acceso de uso');
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        'Sirve de respaldo para saber qué app está abierta y volver a bloquearla. No se guarda un historial ni se envía fuera del teléfono.',
+        'Abrir ajustes',
+      ]),
+    );
+  });
+
+  it('el texto legal de accesibilidad aparece completo', async () => {
+    const shown = texts(await render(<SetupAccessibilityScreen />));
+    ['Qué datos se usan', 'Para qué se usa', 'Qué no hace', 'Con quién se comparte'].forEach(title =>
+      expect(shown).toContain(title),
+    );
+  });
+});
+
+describe('Pantalla de bloqueo', () => {
+  it('con minutos, se eligen y se usan', async () => {
+    const shown = texts(await render(<LockOverlay packageName="com.ig" appName="Instagram" />));
+    expect(shown).toEqual([
+      'I',
+      'Instagram está bloqueada',
+      '42',
+      'min',
+      '10',
+      'minutos',
+      'Usar 10 minutos',
+      'Salir',
+    ]);
+  });
+
+  it('sin minutos, dice cuánto falta caminar', async () => {
+    setBalance(0);
+    const shown = texts(await render(<LockOverlay packageName="com.ig" appName="Instagram" />));
+    expect(shown).toEqual([
+      'I',
+      'Instagram está bloqueada',
+      '0',
+      'min',
+      'Faltan 100 pasos para 1 minuto',
+      'Salir y caminar',
+      'Abrir Paso a Paso',
+    ]);
+  });
+});

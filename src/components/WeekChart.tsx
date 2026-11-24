@@ -8,7 +8,7 @@ const DAY_INITIALS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
 /**
  * Pasos de los últimos 7 días. Hoy va en tinta con la punta ámbar; la línea
- * punteada es el objetivo diario. Todo en la misma escala.
+ * punteada es el objetivo diario. Un día sin registro queda vacío.
  */
 export function WeekChart({
   steps,
@@ -67,14 +67,16 @@ export function WeekChart({
           const weekday = (todayWeekday - (steps.length - 1 - index) + 70) % 7;
           return (
             <React.Fragment key={index}>
-              <Rect
-                x={x}
-                y={top + plotH - h}
-                width={barW}
-                height={h}
-                rx={3}
-                fill={isToday ? c.ink : c.tick}
-              />
+              {value > 0 ? (
+                <Rect
+                  x={x}
+                  y={top + plotH - h}
+                  width={barW}
+                  height={h}
+                  rx={3}
+                  fill={isToday ? c.ink : c.tick}
+                />
+              ) : null}
               {isToday && value > 0 ? (
                 <Rect x={x} y={top + plotH - h} width={barW} height={3} rx={1.5} fill={c.accent} />
               ) : null}

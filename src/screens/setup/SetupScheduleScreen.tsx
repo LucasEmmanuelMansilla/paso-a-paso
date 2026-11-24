@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { StyleSheet } from 'react-native';
 import { KeyboardScrollView } from '../../components/KeyboardScrollView';
 import { ScheduleForm } from '../../components/ScheduleForm';
 import { Muted, PrimaryButton } from '../../components/ui';
@@ -11,7 +10,7 @@ import { nativeAppBlock } from '../../infrastructure/native/modules';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useScheduleStore } from '../../stores/scheduleStore';
-import { spacing } from '../../theme';
+import { makeStyles, spacing } from '../../theme';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupScheduleScreen() {
@@ -21,18 +20,22 @@ export function SetupScheduleScreen() {
   const entitlement = useEntitlement();
   const [draft, setDraft] = useState(() => scheduleForPlan(saved, entitlement.plus));
   const canContinue = isScheduleConfigured(draft);
+  const styles = useStyles();
 
   return (
     <SetupFrame
       step={SETUP_STEP_INDEX.schedule}
       title={t('setup.scheduleTitle')}
-      body={t('setup.scheduleBody')}
       onBack={unconfirmApps}
       footer={
         <>
-          {!canContinue ? <Muted small>{t('setup.scheduleNeedDay')}</Muted> : null}
+          {canContinue ? null : (
+            <Muted small style={styles.center}>
+              {t('schedule.needDay')}
+            </Muted>
+          )}
           <PrimaryButton
-            label={t('setup.scheduleContinue')}
+            label={t('common.continue')}
             disabled={!canContinue}
             onPress={() => {
               applySchedule({ ...draft, enabled: true });
@@ -45,20 +48,18 @@ export function SetupScheduleScreen() {
         </>
       }>
       <KeyboardScrollView contentContainerStyle={styles.content}>
-        <ScheduleForm
-          schedule={draft}
-          onChange={setDraft}
-          plus={entitlement.plus}
-          showPlanLimits={false}
-        />
+        <ScheduleForm schedule={draft} onChange={setDraft} plus={entitlement.plus} />
       </KeyboardScrollView>
     </SetupFrame>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   content: {
-    gap: spacing.md,
+    gap: spacing.xl,
     paddingBottom: spacing.md,
   },
-});
+  center: {
+    textAlign: 'center',
+  },
+}));

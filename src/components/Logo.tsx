@@ -1,7 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { fonts, useTheme } from '../theme';
+import { useTheme } from '../theme';
 import { t } from '../i18n';
 
 /** La marca: una esfera con una sola aguja ámbar, a las dos en punto. */
@@ -16,26 +15,3 @@ export function LogoMark({ size = 44 }: { size?: number }) {
     </Svg>
   );
 }
-
-export function Wordmark({ size = 18 }: { size?: number }) {
-  const { c } = useTheme();
-  return (
-    <View style={styles.row} accessibilityRole="header">
-      <LogoMark size={size * 1.25} />
-      <Text style={[styles.text, { color: c.ink, fontSize: size, lineHeight: size * 1.2 }]}>
-        {t('app.wordmark')}
-      </Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  text: {
-    fontFamily: fonts.condensed,
-  },
-});

@@ -5,6 +5,11 @@ export function formatMinutes(ms: number): string {
   return `${total} min`;
 }
 
+/** Tiempo que queda, redondeado hacia arriba: mientras quede algo nunca dice «0 min». */
+export function formatRemaining(ms: number): string {
+  return `${Math.max(0, Math.ceil(ms / MINUTE_MS))} min`;
+}
+
 export function formatClock(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);

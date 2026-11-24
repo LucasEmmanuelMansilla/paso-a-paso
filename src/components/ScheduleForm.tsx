@@ -1,57 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { TimeField } from './TimeField';
-import { Card, Icon, Muted, Section, SwitchRow } from './ui';
+import { AppText, ListRow, PlusTag, RowGroup, SplitSwitchRow } from './ui';
 import type { DaySchedule, ScheduleConfig } from '../domain/models';
 import { isValidDayWindowRange } from '../domain/schedule';
 import { applySharedScheduleWindow, sharedScheduleWindow } from '../domain/featureGates';
 import { t, weekdayLabel } from '../i18n';
-import { makeStyles, radius, spacing, type, useTheme } from '../theme';
-
-/** La semana empieza el lunes. */
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-
-function sortDays(days: DaySchedule[]) {
-  return days
-    .slice()
-    .sort((a, b) => WEEK_ORDER.indexOf(a.weekday) - WEEK_ORDER.indexOf(b.weekday));
-}
+import { hoursSummary, sortWeek } from './scheduleSummary';
+import { makeStyles, radius, spacing, type } from '../theme';
 
 export function ScheduleForm({
   schedule,
   onChange,
   plus,
-  showPlanLimits = true,
   onRequestUpgrade,
 }: {
   schedule: ScheduleConfig;
   onChange: (next: ScheduleConfig) => void;
   plus: boolean;
-  showPlanLimits?: boolean;
+  /** Si se indica, en el plan gratis se ofrece el horario distinto por día. */
   onRequestUpgrade?: () => void;
 }) {
-  const days = sortDays(schedule.days);
+  const days = sortWeek(schedule.days);
 
   if (!plus) {
     return (
-      <FreeScheduleForm
+      <SharedScheduleForm
         schedule={schedule}
         days={days}
         onChange={onChange}
-        showPlanLimits={showPlanLimits}
         onRequestUpgrade={onRequestUpgrade}
       />
     );
   }
 
-  return (
-    <>
-      <Muted small>{t('schedule.autoHint')}</Muted>
-      {days.map(day => (
-        <DayScheduleCard key={day.weekday} day={day} schedule={schedule} onChange={onChange} />
-      ))}
-    </>
-  );
+  return <DailyScheduleForm schedule={schedule} days={days} onChange={onChange} />;
 }
 
 function WeekdayPicker({
@@ -88,23 +71,62 @@ function WeekdayPicker({
   );
 }
 
-function FreeScheduleForm({
+/** Desde y hasta. «Hasta» vacío llega al final del día. */
+function HoursFields({
+  startMinutes,
+  endMinutes,
+  onChange,
+}: {
+  startMinutes: number;
+  endMinutes: number | null;
+  onChange: (startMinutes: number, endMinutes: number | null) => void;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.times}>
+      <TimeField
+        label={t('schedule.start')}
+        minutes={startMinutes}
+        invalidMessage={t('schedule.invalidRange')}
+        isAllowed={value => isValidDayWindowRange(value, endMinutes)}
+        onCommit={value => {
+          if (value == null || !isValidDayWindowRange(value, endMinutes)) {
+            return;
+          }
+          onChange(value, endMinutes);
+        }}
+      />
+      <TimeField
+        label={t('schedule.end')}
+        minutes={endMinutes}
+        allowEmpty
+        placeholder={t('schedule.endPlaceholder')}
+        invalidMessage={t('schedule.invalidRange')}
+        isAllowed={value => isValidDayWindowRange(startMinutes, value)}
+        onCommit={value => {
+          if (value != null && !isValidDayWindowRange(startMinutes, value)) {
+            return;
+          }
+          onChange(startMinutes, value);
+        }}
+      />
+    </View>
+  );
+}
+
+function SharedScheduleForm({
   schedule,
   days,
   onChange,
-  showPlanLimits,
   onRequestUpgrade,
 }: {
   schedule: ScheduleConfig;
   days: DaySchedule[];
   onChange: (next: ScheduleConfig) => void;
-  showPlanLimits: boolean;
   onRequestUpgrade?: () => void;
 }) {
   const styles = useStyles();
-  const { c } = useTheme();
   const window = sharedScheduleWindow(schedule);
-  const enabledCount = days.filter(day => day.enabled).length;
 
   const setDays = (nextDays: DaySchedule[]) => {
     const next = {
@@ -115,16 +137,12 @@ function FreeScheduleForm({
     onChange(applySharedScheduleWindow(next, window.startMinutes, window.endMinutes));
   };
 
-  const updateWindow = (startMinutes: number, endMinutes: number | null) => {
-    onChange({
-      ...applySharedScheduleWindow(schedule, startMinutes, endMinutes),
-      enabled: schedule.days.some(item => item.enabled),
-    });
-  };
-
   return (
     <>
-      <Section first title={t('schedule.daysTitle')} caption={t('schedule.daysCount', { count: enabledCount })}>
+      <View style={styles.block}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('schedule.days')}
+        </AppText>
         <WeekdayPicker
           days={days}
           onToggle={(weekday, enabled) =>
@@ -133,119 +151,99 @@ function FreeScheduleForm({
             )
           }
         />
-      </Section>
-      <Section title={t('schedule.sharedWindow')} caption={t('schedule.sharedWindowHint')}>
-        <View style={styles.times}>
-          <TimeField
-            label={t('schedule.start')}
-            minutes={window.startMinutes}
-            invalidMessage={t('schedule.invalidRange')}
-            isAllowed={startMinutes => isValidDayWindowRange(startMinutes, window.endMinutes)}
-            onCommit={startMinutes => {
-              if (startMinutes == null || !isValidDayWindowRange(startMinutes, window.endMinutes)) {
-                return;
-              }
-              updateWindow(startMinutes, window.endMinutes);
-            }}
-          />
-          <TimeField
-            label={t('schedule.end')}
-            minutes={window.endMinutes}
-            allowEmpty
-            placeholder={t('schedule.endPlaceholder')}
-            invalidMessage={t('schedule.invalidRange')}
-            isAllowed={endMinutes => isValidDayWindowRange(window.startMinutes, endMinutes)}
-            onCommit={endMinutes => {
-              if (endMinutes != null && !isValidDayWindowRange(window.startMinutes, endMinutes)) {
-                return;
-              }
-              updateWindow(window.startMinutes, endMinutes);
-            }}
-          />
-        </View>
-        <Muted small>{t('schedule.endHint')}</Muted>
-      </Section>
-      <Muted small>{t('schedule.autoHint')}</Muted>
-      {showPlanLimits ? (
-        <Pressable
+      </View>
+      <View style={styles.block}>
+        <AppText variant="subtitle" accessibilityRole="header">
+          {t('schedule.hours')}
+        </AppText>
+        <HoursFields
+          startMinutes={window.startMinutes}
+          endMinutes={window.endMinutes}
+          onChange={(startMinutes, endMinutes) =>
+            onChange({
+              ...applySharedScheduleWindow(schedule, startMinutes, endMinutes),
+              enabled: schedule.days.some(item => item.enabled),
+            })
+          }
+        />
+      </View>
+      {onRequestUpgrade ? (
+        <ListRow
+          title={t('schedule.differentHours')}
+          trailing={<PlusTag />}
           onPress={onRequestUpgrade}
-          disabled={!onRequestUpgrade}
-          accessibilityRole={onRequestUpgrade ? 'button' : undefined}
-          accessibilityLabel={t('plus.upgradeTitle')}
-          style={styles.plusNote}>
-          <Icon name="star" size={16} color={c.muted} />
-          <Muted small style={styles.grow}>
-            {t('plus.scheduleShared')}
-          </Muted>
-        </Pressable>
+        />
       ) : null}
     </>
   );
 }
 
-function DayScheduleCard({
-  day,
+/** Un día por fila. Solo se ven las horas del día que se toca. */
+function DailyScheduleForm({
   schedule,
+  days,
   onChange,
 }: {
-  day: DaySchedule;
   schedule: ScheduleConfig;
+  days: DaySchedule[];
   onChange: (next: ScheduleConfig) => void;
 }) {
   const styles = useStyles();
-  const updateDay = (patch: Partial<DaySchedule>) => {
-    const days = schedule.days.map(item =>
-      item.weekday === day.weekday ? { ...item, ...patch } : item,
+  const [openDay, setOpenDay] = useState<number | null>(null);
+
+  const updateDay = (weekday: number, patch: Partial<DaySchedule>) => {
+    const nextDays = schedule.days.map(item =>
+      item.weekday === weekday ? { ...item, ...patch } : item,
     );
     onChange({
       ...schedule,
-      days,
-      enabled: days.some(item => item.enabled),
+      days: nextDays,
+      enabled: nextDays.some(item => item.enabled),
     });
   };
 
   return (
-    <Card style={styles.dayCard}>
-      <SwitchRow
-        title={weekdayLabel(day.weekday)}
-        value={day.enabled}
-        onValueChange={enabled => updateDay({ enabled })}
-      />
-      {day.enabled ? (
-        <View style={styles.times}>
-          <TimeField
-            label={t('schedule.start')}
-            minutes={day.startMinutes}
-            invalidMessage={t('schedule.invalidRange')}
-            isAllowed={startMinutes => isValidDayWindowRange(startMinutes, day.endMinutes)}
-            onCommit={startMinutes => {
-              if (startMinutes == null || !isValidDayWindowRange(startMinutes, day.endMinutes)) {
-                return;
+    <RowGroup>
+      {days.map(day => {
+        const label = weekdayLabel(day.weekday);
+        return (
+          <View key={day.weekday}>
+            <SplitSwitchRow
+              title={label}
+              subtitle={
+                day.enabled
+                  ? hoursSummary(day.startMinutes, day.endMinutes)
+                  : t('schedule.off')
               }
-              updateDay({ startMinutes, endMinutes: day.endMinutes });
-            }}
-          />
-          <TimeField
-            label={t('schedule.end')}
-            minutes={day.endMinutes}
-            allowEmpty
-            placeholder={t('schedule.endPlaceholder')}
-            invalidMessage={t('schedule.invalidRange')}
-            isAllowed={endMinutes => isValidDayWindowRange(day.startMinutes, endMinutes)}
-            onCommit={endMinutes => {
-              if (endMinutes != null && !isValidDayWindowRange(day.startMinutes, endMinutes)) {
-                return;
+              value={day.enabled}
+              switchLabel={label}
+              onValueChange={enabled => updateDay(day.weekday, { enabled })}
+              onPress={() =>
+                setOpenDay(current => (current === day.weekday ? null : day.weekday))
               }
-              updateDay({ startMinutes: day.startMinutes, endMinutes });
-            }}
-          />
-        </View>
-      ) : null}
-    </Card>
+            />
+            {day.enabled && openDay === day.weekday ? (
+              <View style={styles.dayHours}>
+                <HoursFields
+                  startMinutes={day.startMinutes}
+                  endMinutes={day.endMinutes}
+                  onChange={(startMinutes, endMinutes) =>
+                    updateDay(day.weekday, { startMinutes, endMinutes })
+                  }
+                />
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+    </RowGroup>
   );
 }
 
 const useStyles = makeStyles(c => ({
+  block: {
+    gap: spacing.sm + 2,
+  },
   week: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -280,16 +278,7 @@ const useStyles = makeStyles(c => ({
     flexDirection: 'row',
     gap: spacing.sm + 2,
   },
-  plusNote: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    alignItems: 'flex-start',
-  },
-  grow: {
-    flex: 1,
-  },
-  dayCard: {
-    gap: spacing.sm,
+  dayHours: {
+    paddingBottom: spacing.md,
   },
 }));
-

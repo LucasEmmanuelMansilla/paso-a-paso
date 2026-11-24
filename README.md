@@ -40,14 +40,14 @@ npm run ios
 ## Cómo probar el flujo real en Android
 
 1. Instala la app en un dispositivo físico: `npm run android`.
-2. Abre **Ajustes** en Paso y concede:
+2. Abre **Ajustes > Permisos** en Paso y concede:
    - Actividad física / reconocimiento de actividad
    - Servicio de accesibilidad de Paso (obligatorio para interceptar apps)
    - Mostrar sobre otras apps (recomendado)
    - Acceso a uso (complementario)
    - Alarmas exactas (para el horario de las 08:00)
-3. En **Apps**, selecciona Instagram, TikTok o YouTube y ordénalas.
-4. En **Horarios**, activa el bloqueo automático o, en **Hoy**, pulsa **Activar sistema**.
+3. En **Bloqueo**, agrega Instagram, TikTok o YouTube y elige el horario.
+4. En **Hoy**, comprueba que diga **Bloqueo activo**. Si dice **Bloqueo en pausa**, pulsa **Activar**.
 5. Camina. Los créditos salen del **contador de pasos del hardware**, no de un botón.
 6. Abre una app bloqueada: debe aparecer la pantalla de interceptación.
 7. Gasta créditos. El temporizador usa `elapsedRealtime`, así que cambiar la hora del sistema no alarga la sesión.

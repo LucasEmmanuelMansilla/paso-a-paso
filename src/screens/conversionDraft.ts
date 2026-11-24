@@ -4,6 +4,7 @@ import {
   clampStepsPerCreditMinute,
 } from '../domain/defaults';
 import type { UserSettings } from '../domain/models';
+import { t } from '../i18n';
 
 export type ConversionDraft = {
   stepsText: string;
@@ -55,6 +56,16 @@ export function commitConversionDraft(
       metersPerCreditMinute: clampMetersPerCreditMinute(Number(draft.metersText)),
     },
   };
+}
+
+/** Qué se gana con el objetivo diario, en una frase. */
+export function conversionPreview(draft: Pick<ConversionDraft, 'stepsText' | 'goalText'>): string {
+  const goal = clampDailyStepGoal(Number(draft.goalText));
+  const steps = clampStepsPerCreditMinute(Number(draft.stepsText));
+  return t('conversion.preview', {
+    goal: goal.toLocaleString('es-ES'),
+    minutes: Math.floor(goal / steps),
+  });
 }
 
 function isPositiveNumber(value: string): boolean {

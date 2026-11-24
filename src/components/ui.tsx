@@ -16,8 +16,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { t } from '../i18n';
 import { makeStyles, radius, spacing, type, useTheme, type Palette } from '../theme';
-import { Dial } from './Dial';
 import { Icon, type IconName } from './icons';
 
 export { Dial } from './Dial';
@@ -121,126 +121,13 @@ export function Muted({
   );
 }
 
-/** Etiqueta corta sobre un dato. En minúsculas, sin mayúsculas sostenidas. */
-export function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <AppText variant="caption" tone="muted">
-      {children}
-    </AppText>
-  );
-}
-
-/** Superficie elevada. Usarla solo cuando el bloque es un objeto aparte. */
-export function Card({
-  children,
-  style,
-  padded = true,
-}: {
-  children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
-  padded?: boolean;
-}) {
-  const s = useStyles();
-  return <View style={[s.card, padded ? s.cardPad : null, style]}>{children}</View>;
-}
-
-/** Grupo de contenido separado por una línea fina, sin caja. */
-export function Section({
-  title,
-  caption,
-  children,
-  style,
-  first,
-}: {
-  title?: string;
-  caption?: string;
-  children?: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
-  first?: boolean;
-}) {
-  const s = useStyles();
-  return (
-    <View style={[s.section, first ? null : s.sectionRule, style]}>
-      {title ? (
-        <AppText variant="subtitle" accessibilityRole="header">
-          {title}
-        </AppText>
-      ) : null}
-      {caption ? <Muted small>{caption}</Muted> : null}
-      {children}
-    </View>
-  );
-}
-
-export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
-  const s = useStyles();
-  return <View style={[s.divider, style]} />;
-}
-
 /** Cifra con su etiqueta. */
-export function Figure({
-  value,
-  label,
-  tone = 'ink',
-  style,
-}: {
-  value: string;
-  label: string;
-  tone?: ColorToken;
-  style?: StyleProp<ViewStyle>;
-}) {
+export function Figure({ value, label }: { value: string; label: string }) {
   const s = useStyles();
   return (
-    <View style={[s.figure, style]}>
-      <AppText variant="figure" tone={tone}>
-        {value}
-      </AppText>
-      <AppText variant="caption" tone="muted">
-        {label}
-      </AppText>
-    </View>
-  );
-}
-
-/** Fila de cifras separadas por líneas finas. */
-export function FigureRow({
-  children,
-  flush,
-}: {
-  children: React.ReactNode;
-  /** Sin línea superior, para usar bajo el título de una sección. */
-  flush?: boolean;
-}) {
-  const s = useStyles();
-  const items = React.Children.toArray(children).filter(Boolean);
-  return (
-    <View style={[s.figureRow, flush ? s.figureRowFlush : null]}>
-      {items.map((child, index) => (
-        <View key={index} style={[s.figureCell, index > 0 ? s.figureCellRule : null]}>
-          {child}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function StatCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
-  const s = useStyles();
-  return (
-    <View style={[s.grow, s.figure]}>
+    <View style={s.figure}>
       <AppText variant="figure">{value}</AppText>
-      <AppText variant="caption" tone="muted">
-        {label}
-      </AppText>
-      {hint ? <Muted small>{hint}</Muted> : null}
+      <Muted small>{label}</Muted>
     </View>
   );
 }
@@ -258,63 +145,44 @@ export function ProgressBar({ value }: { value: number }) {
   );
 }
 
-export function ProgressRing({
-  value,
-  children,
-  size = 236,
-}: {
-  value: number;
-  children: React.ReactNode;
-  size?: number;
-}) {
-  return (
-    <Dial value={value} size={size}>
-      {children}
-    </Dial>
-  );
-}
-
-type ButtonVariant = 'primary' | 'soft' | 'ghost' | 'warn' | 'danger';
+type ButtonVariant = 'primary' | 'ghost';
 
 export function PrimaryButton({
   label,
   variant = 'primary',
+  size = 'md',
   disabled,
-  icon,
   style,
   ...props
 }: Omit<PressableProps, 'style'> & {
   label: string;
   variant?: ButtonVariant;
-  icon?: IconName;
+  /** `sm` es para botones dentro de una fila. */
+  size?: 'md' | 'sm';
   style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
   const s = useStyles();
-  const tones: Record<ButtonVariant, { bg: string; fg: string; border?: string }> = {
-    primary: { bg: c.button, fg: c.buttonInk },
-    soft: { bg: c.sunken, fg: c.ink },
-    ghost: { bg: 'transparent', fg: c.ink, border: c.line },
-    warn: { bg: c.accentSoft, fg: c.ink },
-    danger: { bg: c.dangerSoft, fg: c.danger },
-  };
-  const tone = tones[variant];
+  const ghost = variant === 'ghost';
+  const small = size === 'sm';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
+      hitSlop={small ? 6 : undefined}
       {...props}
       disabled={disabled}
       style={({ pressed }) => [
         s.button,
-        { backgroundColor: tone.bg },
-        tone.border ? [s.chipBorder, { borderColor: tone.border }] : null,
+        small ? s.buttonSm : null,
+        ghost ? s.buttonGhost : s.buttonPrimary,
         pressed ? s.pressed : null,
         disabled ? s.disabled : null,
         style,
       ]}>
-      {icon ? <Icon name={icon} size={18} color={tone.fg} strokeWidth={2} /> : null}
-      <Text style={[type.button, { color: tone.fg }]}>{label}</Text>
+      <Text style={[small ? type.bodyStrong : type.button, { color: ghost ? c.ink : c.buttonInk }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -322,7 +190,7 @@ export function PrimaryButton({
 export function GhostButton({
   label,
   ...props
-}: Omit<PressableProps, 'style'> & { label: string; icon?: IconName; style?: StyleProp<ViewStyle> }) {
+}: Omit<PressableProps, 'style'> & { label: string; style?: StyleProp<ViewStyle> }) {
   return <PrimaryButton {...props} label={label} variant="ghost" />;
 }
 
@@ -330,15 +198,20 @@ export function GhostButton({
 export function TextButton({
   label,
   tone = 'ink',
+  center,
   ...props
-}: Omit<PressableProps, 'style'> & { label: string; tone?: ColorToken }) {
+}: Omit<PressableProps, 'style'> & { label: string; tone?: ColorToken; center?: boolean }) {
   const s = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={8}
       {...props}
-      style={({ pressed }) => [s.textButton, pressed ? s.pressed : null]}>
+      style={({ pressed }) => [
+        s.textButton,
+        center ? s.textButtonCenter : null,
+        pressed ? s.pressed : null,
+      ]}>
       <AppText variant="bodyStrong" tone={tone} style={s.textButtonLabel}>
         {label}
       </AppText>
@@ -365,60 +238,67 @@ export function IconButton({
   );
 }
 
-/** Estado corto. accent = disponible/activo; warn = requiere atención; muted = neutro. */
-export function Chip({
-  label,
-  tone = 'muted',
+/** Lista de filas separadas por líneas finas, con un título opcional. */
+export function RowGroup({
+  title,
+  children,
 }: {
-  label: string;
-  tone?: 'muted' | 'accent' | 'warn';
+  title?: string;
+  children: React.ReactNode;
 }) {
-  const { c } = useTheme();
   const s = useStyles();
-  const palette = {
-    muted: { bg: c.sunken, fg: c.muted, dot: null as string | null, border: undefined as string | undefined },
-    accent: { bg: c.accentSoft, fg: c.ink, dot: c.accent, border: undefined },
-    warn: { bg: 'transparent', fg: c.ink, dot: c.ink, border: c.line },
-  }[tone];
   return (
-    <View
-      style={[
-        s.chip,
-        { backgroundColor: palette.bg },
-        palette.border ? [s.chipBorder, { borderColor: palette.border }] : null,
-      ]}>
-      {palette.dot ? <View style={[s.chipDot, { backgroundColor: palette.dot }]} /> : null}
-      <Text style={[type.caption, { color: palette.fg }]}>{label}</Text>
+    <View>
+      {title ? (
+        <AppText variant="small" tone="muted" accessibilityRole="header">
+          {title}
+        </AppText>
+      ) : null}
+      {React.Children.toArray(children).map((child, index) => (
+        <View key={index} style={index > 0 ? s.rowRule : null}>
+          {child}
+        </View>
+      ))}
     </View>
   );
 }
 
+/** Una fila: título, como mucho una línea de detalle y un dato o control a la derecha. */
 export function ListRow({
   title,
   subtitle,
-  trailing,
+  value,
   leading,
+  trailing,
+  chevron,
+  tone = 'ink',
   onPress,
 }: {
   title: string;
   subtitle?: string;
-  trailing?: React.ReactNode;
+  /** Dato corto a la derecha. */
+  value?: string;
   leading?: React.ReactNode;
+  trailing?: React.ReactNode;
+  /** Indica que la fila abre otra pantalla. */
+  chevron?: boolean;
+  tone?: ColorToken;
   onPress?: () => void;
 }) {
+  const { c } = useTheme();
   const s = useStyles();
   const content = (
     <>
       {leading}
       <View style={s.grow}>
-        <AppText variant="subtitle">{title}</AppText>
-        {subtitle ? (
-          <Muted small style={s.rowSub}>
-            {subtitle}
-          </Muted>
-        ) : null}
+        <AppText variant="subtitle" tone={tone}>
+          {title}
+        </AppText>
+        {subtitle ? <Muted small>{subtitle}</Muted> : null}
       </View>
+      {value ? <Muted>{value}</Muted> : null}
       {trailing}
+      {chevron ? <Icon name="chevron" size={20} color={c.muted} /> : null}
     </>
   );
   if (onPress) {
@@ -434,37 +314,130 @@ export function ListRow({
   return <View style={s.listRow}>{content}</View>;
 }
 
+export function Toggle({
+  value,
+  onValueChange,
+  label,
+}: {
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  label: string;
+}) {
+  const { c } = useTheme();
+  return (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      accessibilityLabel={label}
+      trackColor={{ true: c.ink, false: c.tick }}
+      thumbColor={value ? c.bg : c.muted}
+      ios_backgroundColor={c.tick}
+    />
+  );
+}
+
 export function SwitchRow({
   title,
   subtitle,
   value,
   onValueChange,
-  disabled,
 }: {
   title: string;
   subtitle?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
-  disabled?: boolean;
 }) {
-  const { c } = useTheme();
   return (
     <ListRow
       title={title}
       subtitle={subtitle}
-      trailing={
-        <Switch
-          value={value}
-          disabled={disabled}
-          onValueChange={onValueChange}
-          accessibilityLabel={title}
-          trackColor={{ true: c.ink, false: c.tick }}
-          thumbColor={value ? c.bg : c.muted}
-          ios_backgroundColor={c.tick}
-        />
-      }
+      trailing={<Toggle value={value} onValueChange={onValueChange} label={title} />}
     />
   );
+}
+
+/** Fila con dos zonas: a la izquierda se abre el detalle, a la derecha se activa. */
+export function SplitSwitchRow({
+  title,
+  subtitle,
+  leading,
+  value,
+  onValueChange,
+  switchLabel,
+  onPress,
+}: {
+  title: string;
+  subtitle?: string;
+  leading?: React.ReactNode;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  switchLabel: string;
+  onPress: () => void;
+}) {
+  const s = useStyles();
+  return (
+    <View style={s.splitRow}>
+      <View style={s.grow}>
+        <ListRow title={title} subtitle={subtitle} leading={leading} onPress={onPress} />
+      </View>
+      <View style={s.splitRule} />
+      <Toggle value={value} onValueChange={onValueChange} label={switchLabel} />
+    </View>
+  );
+}
+
+/** Marca discreta de una función de Paso Plus. */
+export function PlusTag() {
+  const s = useStyles();
+  return (
+    <View style={s.plusTag}>
+      <AppText variant="caption" tone="muted">
+        {t('plus.tag')}
+      </AppText>
+    </View>
+  );
+}
+
+/** Dos o más vistas de una misma pantalla. */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: Array<{ value: T; label: string }>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const s = useStyles();
+  return (
+    <View style={s.segmented} accessibilityRole="tablist">
+      {options.map(option => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={({ pressed }) => [
+              s.segment,
+              selected ? s.segmentOn : null,
+              pressed ? s.pressed : null,
+            ]}>
+            <AppText variant="bodyStrong" tone={selected ? 'ink' : 'muted'}>
+              {option.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Acción fija al pie de una pantalla. */
+export function Footer({ children }: { children: React.ReactNode }) {
+  const s = useStyles();
+  return <View style={s.footer}>{children}</View>;
 }
 
 export function Field({
@@ -538,14 +511,22 @@ export function Sheet({
   );
 }
 
+/** Título y frase de una hoja. */
+export function SheetHead({ title, body }: { title: string; body?: string }) {
+  const s = useStyles();
+  return (
+    <View style={s.sheetHead}>
+      <Title>{title}</Title>
+      {body ? <Muted>{body}</Muted> : null}
+    </View>
+  );
+}
+
+/** Diálogo corto: un título, una frase y hasta dos botones. */
 export function AppModal({
   visible,
   onClose,
   onAction,
-  eyebrow,
-  chip,
-  chipTone = 'warn',
-  markLabel,
   title,
   body,
   actionLabel,
@@ -554,11 +535,6 @@ export function AppModal({
   visible: boolean;
   onClose: () => void;
   onAction?: () => void;
-  eyebrow?: string;
-  chip?: string;
-  chipTone?: 'muted' | 'accent' | 'warn';
-  /** Cifra grande que resume el diálogo, por ejemplo los minutos disponibles. */
-  markLabel?: string;
   title: string;
   body: string;
   actionLabel: string;
@@ -567,21 +543,7 @@ export function AppModal({
   const s = useStyles();
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={closeLabel ?? actionLabel}>
-      <View style={s.sheetBody}>
-        {eyebrow || chip ? (
-          <View style={s.sheetMeta}>
-            {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-            {chip ? <Chip label={chip} tone={chipTone} /> : null}
-          </View>
-        ) : null}
-        {markLabel ? (
-          <AppText variant="hero" style={s.sheetMark}>
-            {markLabel}
-          </AppText>
-        ) : null}
-        <Title>{title}</Title>
-        <Muted>{body}</Muted>
-      </View>
+      <SheetHead title={title} body={body} />
       <View style={s.sheetActions}>
         <PrimaryButton
           label={actionLabel}
@@ -604,44 +566,8 @@ const useStyles = makeStyles(c => ({
     flex: 1,
     backgroundColor: c.bg,
   },
-  card: {
-    backgroundColor: c.surface,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  cardPad: {
-    padding: spacing.md + 2,
-    gap: spacing.sm,
-  },
-  section: {
-    gap: spacing.sm,
-    paddingTop: spacing.md,
-  },
-  sectionRule: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: c.line,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: c.line,
-  },
-  figureRow: {
-    flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-  },
-  figureRowFlush: {
-    borderTopWidth: 0,
-  },
-  figureCell: {
-    flex: 1,
-    paddingVertical: spacing.sm + 2,
-  },
-  figureCellRule: {
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: c.line,
-    paddingLeft: spacing.md,
+  figure: {
+    gap: 2,
   },
   track: {
     height: 4,
@@ -661,12 +587,26 @@ const useStyles = makeStyles(c => ({
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
+  },
+  buttonSm: {
+    minHeight: 40,
+    paddingVertical: 8,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radius.sm,
+  },
+  buttonPrimary: {
+    backgroundColor: c.button,
+  },
+  buttonGhost: {
+    borderWidth: 1,
+    borderColor: c.line,
   },
   textButton: {
     paddingVertical: spacing.xs,
     alignSelf: 'flex-start',
+  },
+  textButtonCenter: {
+    alignSelf: 'center',
   },
   textButtonLabel: {
     textDecorationLine: 'underline',
@@ -678,34 +618,54 @@ const useStyles = makeStyles(c => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chip: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-  },
-  chipBorder: {
-    borderWidth: 1,
-  },
-  figure: {
-    gap: 2,
-  },
-  chipDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+  rowRule: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: c.line,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 2,
-    minHeight: 48,
+    minHeight: 60,
+    paddingVertical: spacing.sm,
   },
-  rowSub: {
-    marginTop: 2,
+  splitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  splitRule: {
+    width: 1,
+    height: 28,
+    backgroundColor: c.line,
+  },
+  plusTag: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: c.line,
+  },
+  segmented: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: radius.md,
+    backgroundColor: c.sunken,
+  },
+  segment: {
+    flex: 1,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+  },
+  segmentOn: {
+    backgroundColor: c.surface,
+  },
+  footer: {
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
   },
   grow: {
     flex: 1,
@@ -755,17 +715,8 @@ const useStyles = makeStyles(c => ({
     borderRadius: 2,
     backgroundColor: c.tick,
   },
-  sheetBody: {
-    gap: spacing.sm,
-  },
-  sheetMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  sheetMark: {
-    marginTop: spacing.xs,
+  sheetHead: {
+    gap: spacing.xs,
   },
   sheetActions: {
     gap: spacing.sm,

@@ -3,33 +3,30 @@ import { NavigationContext } from '@react-navigation/native';
 import { AppModal } from './ui';
 import { t } from '../i18n';
 
-export function UpgradePlanModal({
-  visible,
-  onClose,
-}: {
-  visible: boolean;
-  onClose: () => void;
-}) {
-  const navigation = useContext(NavigationContext);
-  return (
-    <AppModal
-      visible={visible}
-      onClose={onClose}
-      title={t('plus.upgradeTitle')}
-      body={t('plus.upgradeBody')}
-      actionLabel={t('plus.seePlans')}
-      closeLabel={t('plus.upgradeClose')}
-      onAction={() => {
-        navigation?.navigate('Paywall' as never);
-      }}
-    />
-  );
-}
+/** Función de Plus que se tocó. Decide la frase del aviso. */
+export type PlusFeature = 'apps' | 'schedule' | 'minutes' | 'numbers' | 'additive' | 'week';
 
 export function useUpgradePlanModal() {
+  const navigation = useContext(NavigationContext);
   const [visible, setVisible] = useState(false);
+  const [feature, setFeature] = useState<PlusFeature>('apps');
   return {
-    requestUpgrade: () => setVisible(true),
-    modal: <UpgradePlanModal visible={visible} onClose={() => setVisible(false)} />,
+    requestUpgrade: (next: PlusFeature) => {
+      setFeature(next);
+      setVisible(true);
+    },
+    modal: (
+      <AppModal
+        visible={visible}
+        onClose={() => setVisible(false)}
+        title={t('plus.upgradeTitle')}
+        body={t(`plus.upgradeBody.${feature}`)}
+        actionLabel={t('plus.seePlans')}
+        closeLabel={t('common.later')}
+        onAction={() => {
+          navigation?.navigate('Paywall' as never);
+        }}
+      />
+    ),
   };
 }
