@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatTimeMinutes, maskClockInput, parseTimeMinutes } from '../domain/format';
-import { colors } from '../theme';
+import { fonts } from '../theme';
 import { useKeyboardScroll } from './KeyboardScrollView';
 import { AppText, Field } from './ui';
 
@@ -12,7 +12,9 @@ export function TimeField({
   isAllowed,
   invalidMessage,
   onCommit,
+  label,
 }: {
+  label?: string;
   minutes: number | null;
   allowEmpty?: boolean;
   placeholder?: string;
@@ -39,8 +41,15 @@ export function TimeField({
   const accepts = (value: number) => !isAllowed || isAllowed(value);
 
   return (
-    <View ref={anchorRef} collapsable={false}>
+    <View ref={anchorRef} collapsable={false} style={styles.root}>
+      {label ? (
+        <AppText variant="caption" tone="muted" style={styles.label}>
+          {label}
+        </AppText>
+      ) : null}
       <Field
+        accessibilityLabel={label}
+        style={styles.input}
         value={text}
         placeholder={placeholder}
         keyboardType="number-pad"
@@ -98,7 +107,7 @@ export function TimeField({
         }}
       />
       {error ? (
-        <AppText variant="body" color={colors.danger} style={styles.error}>
+        <AppText variant="small" tone="danger" style={styles.error}>
           {error}
         </AppText>
       ) : null}
@@ -107,8 +116,20 @@ export function TimeField({
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  label: {
+    marginBottom: 6,
+  },
+  input: {
+    fontFamily: fonts.figure,
+    fontSize: 30,
+    lineHeight: 36,
+    paddingVertical: 8,
+    fontVariant: ['tabular-nums'],
+  },
   error: {
-    fontSize: 13,
     marginTop: 6,
   },
 });

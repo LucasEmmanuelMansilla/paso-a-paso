@@ -8,7 +8,6 @@ import type {
 } from './models';
 
 export const MINUTE_MS = 60_000;
-export const TEMPORARY_PAUSE_MS = 30 * MINUTE_MS;
 
 export const MIN_STEPS_PER_CREDIT_MINUTE = 1;
 export const MIN_DAILY_STEP_GOAL = 500;

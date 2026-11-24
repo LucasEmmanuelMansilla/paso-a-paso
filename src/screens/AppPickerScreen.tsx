@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, Chip, Field, Muted, Screen, Title } from '../components/ui';
+import { Pressable, ScrollView, View } from 'react-native';
+import { AppText, Field, Icon, Muted, Screen } from '../components/ui';
+import { AppBadge } from '../components/AppBadge';
 import { useUpgradePlanModal } from '../components/UpgradePlanModal';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { InstalledApp } from '../infrastructure/activity/types';
@@ -9,7 +10,7 @@ import { pushNativePolicy } from '../application/runtime';
 import { canAddEnabledApp, canEnableApp } from '../domain/featureGates';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
-import { colors, spacing, type } from '../theme';
+import { makeStyles, spacing, useTheme } from '../theme';
 import {
   filterInstalledApps,
   mergeInstalledWithSuggestions,
@@ -27,6 +28,9 @@ export function AppPickerList({
   const remove = useAppsStore(s => s.remove);
   const entitlement = useEntitlement();
   const upgrade = useUpgradePlanModal();
+  const styles = useStyles();
+  const { c } = useTheme();
+  const selectedCount = apps.filter(item => item.enabled).length;
 
   useEffect(() => {
     nativeAppBlock
@@ -80,60 +84,110 @@ export function AppPickerList({
   return (
     <>
       {offerUpgrade ? upgrade.modal : null}
-      <Field
-        placeholder={t('picker.search')}
-        value={query}
-        onChangeText={setQuery}
-      />
-      {!entitlement.plus ? <Muted>{t('picker.limitHint')}</Muted> : null}
-      {filtered.map(app => {
-        const selected = apps.some(item => item.packageName === app.packageName);
-        return (
-          <Pressable key={app.packageName} onPress={() => toggle(app)}>
-            <Card>
-              <View style={styles.row}>
-                <Text style={[styles.name, styles.grow]}>{app.displayName}</Text>
-                <Chip
-                  label={selected ? t('picker.added') : t('picker.add')}
-                  tone={selected ? 'accent' : 'muted'}
-                />
+      <View style={styles.search}>
+        <View style={styles.searchIcon} pointerEvents="none">
+          <Icon name="search" size={18} color={c.muted} />
+        </View>
+        <Field
+          placeholder={t('picker.search')}
+          accessibilityLabel={t('picker.search')}
+          value={query}
+          onChangeText={setQuery}
+          style={styles.searchField}
+        />
+      </View>
+      {!entitlement.plus ? (
+        <Muted small>
+          {t('picker.limitCount', { count: selectedCount, max: 3 })}
+        </Muted>
+      ) : null}
+      <View>
+        {filtered.map((app, index) => {
+          const selected = apps.some(
+            item => item.packageName === app.packageName && item.enabled,
+          );
+          return (
+            <Pressable
+              key={app.packageName}
+              onPress={() => toggle(app)}
+              accessibilityRole="checkbox"
+              accessibilityLabel={app.displayName}
+              accessibilityState={{ checked: selected }}
+              style={({ pressed }) => [
+                styles.row,
+                index > 0 ? styles.rowRule : null,
+                pressed ? styles.pressed : null,
+              ]}>
+              <AppBadge name={app.displayName} />
+              <AppText variant="subtitle" style={styles.grow}>
+                {app.displayName}
+              </AppText>
+              <View style={[styles.check, selected ? styles.checkOn : null]}>
+                {selected ? <Icon name="check" size={16} color={c.bg} strokeWidth={2.4} /> : null}
               </View>
-            </Card>
-          </Pressable>
-        );
-      })}
+            </Pressable>
+          );
+        })}
+      </View>
     </>
   );
 }
 
 export function AppPickerScreen() {
+  const styles = useStyles();
   return (
     <Screen safeTop={false}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Title>{t('picker.title')}</Title>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Muted>{t('picker.intro')}</Muted>
         <AppPickerList />
       </ScrollView>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   content: {
-    gap: spacing.sm,
-    paddingBottom: 40,
+    gap: spacing.md,
+    paddingBottom: spacing.xxl,
+  },
+  search: {
+    justifyContent: 'center',
+  },
+  searchField: {
+    paddingLeft: 42,
+  },
+  searchIcon: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 1,
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm + 2,
+    paddingVertical: spacing.sm + 2,
+  },
+  rowRule: {
+    borderTopWidth: 1,
+    borderTopColor: c.line,
+  },
+  pressed: {
+    opacity: 0.75,
   },
   grow: {
     flex: 1,
   },
-  name: {
-    ...type.subtitle,
-    fontSize: 16,
-    color: colors.ink,
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1.5,
+    borderColor: c.tick,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-});
+  checkOn: {
+    backgroundColor: c.ink,
+    borderColor: c.ink,
+  },
+}));

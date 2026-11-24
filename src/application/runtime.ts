@@ -1,7 +1,6 @@
-import { TEMPORARY_PAUSE_MS } from '../domain/defaults';
 import type { ScheduleConfig } from '../domain/models';
 import { areBlockingPermissionsGranted } from '../domain/setupGate';
-import { evaluateSchedule, scheduleWithTemporaryPause } from '../domain/schedule';
+import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
 import { syncActivity } from '../application/syncActivity';
@@ -24,11 +23,9 @@ import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { usePermissionPromptStore } from '../stores/permissionPromptStore';
 import { t } from '../i18n';
-import { queueRemoteActivitySync } from './syncRemoteActivity';
 
 let started = false;
 let billingUnsub: (() => void) | null = null;
-let nativePolicyQueue: Promise<void> = Promise.resolve();
 
 function gatedSettings() {
   const settings = useSettingsStore.getState().settings;
@@ -66,21 +63,11 @@ export async function refreshActivity(): Promise<number> {
     lastElapsedMs: snapshot.elapsedMs,
     today: result.today,
   });
-  queueRemoteActivitySync();
   await pushNativePolicy();
   return result.creditedMs;
 }
 
-export function pushNativePolicy(): Promise<void> {
-  const pending = nativePolicyQueue.then(writeNativePolicy, writeNativePolicy);
-  nativePolicyQueue = pending.then(
-    () => undefined,
-    () => undefined,
-  );
-  return pending;
-}
-
-async function writeNativePolicy(): Promise<void> {
+export async function pushNativePolicy(): Promise<void> {
   await appClock.refresh();
   const settings = gatedSettings();
   const plus = currentEntitlement().plus;
@@ -191,17 +178,4 @@ export async function enableSystem(enabled: boolean): Promise<PermissionStatus |
   }
   await syncAlarms();
   return null;
-}
-
-export async function pauseSystemTemporarily(
-  durationMs = TEMPORARY_PAUSE_MS,
-): Promise<void> {
-  await appClock.refresh();
-  const current = useScheduleStore.getState().schedule;
-  useScheduleStore.getState().setSchedule(
-    scheduleWithTemporaryPause(current, appClock, durationMs),
-  );
-  await pushNativePolicy();
-  await nativeAppBlock?.dismissLock('');
-  await syncAlarms();
 }

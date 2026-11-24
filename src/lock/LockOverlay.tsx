@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StatusBar, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   AppModal,
-  Card,
-  Chip,
-  Eyebrow,
+  AppText,
+  Dial,
+  Display,
+  Icon,
   Muted,
   PrimaryButton,
-  ProgressBar,
   Screen,
-  Title,
 } from '../components/ui';
+import { AppBadge } from '../components/AppBadge';
 import { formatClock, formatSteps } from '../domain/format';
 import { clampLockMinutes, lockCreditAction } from '../domain/lockCreditAction';
 import { previewNextUnlock } from '../domain/lockPolicy';
@@ -26,8 +26,7 @@ import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { t } from '../i18n';
-import { colors, radius, spacing, type } from '../theme';
-import { InterventionSheet } from '../components/InterventionSheet';
+import { makeStyles, radius, spacing, useTheme } from '../theme';
 
 type Props = {
   packageName?: string;
@@ -62,6 +61,8 @@ export function LockOverlay({
   const today = useActivityStore(s => s.today);
   const settings = useSettingsStore(s => s.settings);
   const bootstrapped = useRef(false);
+  const styles = useStyles();
+  const { c, dark } = useTheme();
 
   const app =
     apps.find(item => item.packageName === packageName) ??
@@ -74,7 +75,6 @@ export function LockOverlay({
   const sessionMs = current ? sessionRemainingMs(current, appClock) : 0;
   const [remaining, setRemaining] = useState(sessionMs);
   const [creditsModal, setCreditsModal] = useState<'none' | 'empty' | 'insufficient'>('none');
-  const [talkOpen, setTalkOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>(() => {
     if (sessionMs > 0) {
       return 'resuming';
@@ -175,7 +175,7 @@ export function LockOverlay({
   const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
   const insufficientCopy = {
     chip: t('apps.insufficientChip'),
-    markLabel: String(availableMinutes),
+    markLabel: `${availableMinutes} min`,
     title: t('apps.insufficientTitle'),
     body: t('apps.insufficientBody', {
       available: availableMinutes,
@@ -185,140 +185,126 @@ export function LockOverlay({
   };
   const emptyCopy = {
     chip: t('apps.noCreditsChip'),
-    markLabel: '0',
+    markLabel: '0 min',
     title: t('apps.noCreditsTitle'),
     body: t('apps.noCreditsBody'),
     actionLabel: t('apps.noCreditsCta'),
   };
   const modalCopy = creditsModal === 'insufficient' ? insufficientCopy : emptyCopy;
   const busy = phase === 'redeeming' || phase === 'resuming';
+  const name = displayName || t('app.name');
+  const remainingMinutes = Math.ceil(remaining / 60000);
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <AppModal
         visible={creditsModal !== 'none'}
         onClose={() => setCreditsModal('none')}
-        eyebrow={t('home.credits')}
         chip={modalCopy.chip}
         markLabel={modalCopy.markLabel}
         title={modalCopy.title}
         body={modalCopy.body}
         actionLabel={modalCopy.actionLabel}
       />
-      <InterventionSheet
-        visible={talkOpen}
-        trigger="blocked_app_attempt"
-        appName={displayName || undefined}
-        onFinished={outcome => {
-          setTalkOpen(false);
-          if (outcome === 'walked') {
-            nativeAppBlock?.goHome();
-          }
-        }}
-      />
-      <Screen style={styles.screen} safeBottom>
-        <View style={styles.center}>
-          {busy ? (
-            <Card>
-              <Chip
-                label={phase === 'redeeming' ? t('lock.redeemingChip') : t('lock.resumingChip')}
-                tone="accent"
-              />
-              <Title>
-                {phase === 'redeeming'
-                  ? t('lock.redeemingTitle')
-                  : t('lock.resumingTitle', { app: displayName || t('app.name') })}
-              </Title>
-              <Muted>{t('lock.resumingBody')}</Muted>
-              <ActivityIndicator color={colors.accent} style={styles.spinner} />
-              <PrimaryButton
-                label={t('lock.openApp', { app: displayName || t('app.name') })}
-                onPress={() => closeLock().catch(() => undefined)}
-              />
-            </Card>
-          ) : unlocked ? (
-            <Card>
-              <Chip label={t('lock.unlocked')} tone="accent" />
-              <Title>{displayName}</Title>
-              <Muted>{t('lock.remaining')}</Muted>
-              <Text style={styles.timer}>{formatClock(remaining)}</Text>
-              <PrimaryButton
-                label={t('lock.openApp', { app: displayName || t('app.name') })}
-                onPress={() => closeLock().catch(() => undefined)}
-              />
-            </Card>
-          ) : (
-            <Card>
-              <Eyebrow>{t('lock.access')}</Eyebrow>
-              <Chip label={t('lock.blocked')} tone="warn" />
-              <Title>{(displayName || t('app.name')).toUpperCase()}</Title>
-              <Text style={styles.steps}>
+      <Screen safeBottom>
+        {busy ? (
+          <View style={styles.center}>
+            <AppBadge name={name} size={56} />
+            <Display style={styles.centerText}>
+              {phase === 'redeeming' ? t('lock.redeemingTitle') : t('lock.resumingTitle', { app: name })}
+            </Display>
+            <Muted style={styles.centerText}>{t('lock.resumingBody')}</Muted>
+            <ActivityIndicator color={c.ink} style={styles.spinner} />
+            <PrimaryButton
+              label={t('lock.openApp', { app: name })}
+              onPress={() => closeLock().catch(() => undefined)}
+              style={styles.fullWidth}
+            />
+          </View>
+        ) : unlocked ? (
+          <View style={styles.center}>
+            <AppBadge name={name} size={56} />
+            <Display style={styles.centerText}>{t('lock.unlockedTitle', { app: name })}</Display>
+            <Dial
+              value={(Math.min(remainingMinutes, 60) / 60) * 100}
+              size={200}
+              accessibilityLabel={t('lock.remaining')}>
+              <AppText variant="hero" style={styles.timer}>
+                {formatClock(remaining)}
+              </AppText>
+              <Muted small>{t('lock.remaining')}</Muted>
+            </Dial>
+            <PrimaryButton
+              label={t('lock.openApp', { app: name })}
+              onPress={() => closeLock().catch(() => undefined)}
+              style={styles.fullWidth}
+            />
+          </View>
+        ) : (
+          <View style={styles.blocked}>
+            <View style={styles.top}>
+              <AppBadge name={name} size={52} />
+              <Display style={styles.centerText}>{t('lock.blockedTitle', { app: name })}</Display>
+              <Muted small style={styles.centerText}>
                 {t('lock.stepsToday', { steps: formatSteps(today.steps) })}
-              </Text>
-              <Muted>
-                {t('lock.stepsToMinute', { steps: preview.stepsForNextMinute })}
+                {preview.stepsForNextMinute > 0
+                  ? ` ${t('lock.stepsToMinute', { steps: preview.stepsForNextMinute })}`
+                  : ''}
               </Muted>
-              {action.kind === 'empty' ? (
-                <PrimaryButton
-                  label={t('intervention.talkCta')}
-                  variant="soft"
-                  onPress={() => setTalkOpen(true)}
-                />
-              ) : null}
-              <ProgressBar
-                value={
-                  settings.dailyStepGoal === 0
-                    ? 0
-                    : (today.steps / settings.dailyStepGoal) * 100
-                }
-              />
-              <View style={styles.creditBox}>
-                <View style={styles.creditRow}>
-                  <View style={styles.creditStat}>
-                    <Muted>{t('lock.balanceLabel')}</Muted>
-                    <Text style={styles.creditValue}>
-                      {t('lock.minutesShort', { minutes: action.availableMinutes })}
-                    </Text>
-                  </View>
-                  <View style={styles.creditStat}>
-                    <Muted>{t('lock.costLabel')}</Muted>
-                    <Text style={styles.creditValue}>
-                      {t('lock.minutesShort', { minutes })}
-                    </Text>
-                  </View>
-                </View>
-                {action.kind === 'redeem' ? (
+              <Dial
+                value={(Math.min(action.availableMinutes, 60) / 60) * 100}
+                size={168}
+                accessibilityLabel={t('lock.balanceA11y', { minutes: action.availableMinutes })}>
+                <AppText variant="hero" style={styles.balance}>
+                  {action.availableMinutes}
+                </AppText>
+                <Muted small>{t('lock.balanceLabel')}</Muted>
+              </Dial>
+            </View>
+            <View style={styles.actions}>
+              {action.kind === 'redeem' ? (
+                <>
                   <View style={styles.stepper}>
                     <Pressable
-                      accessibilityLabel="-"
+                      accessibilityRole="button"
+                      accessibilityLabel={t('lock.lessMinutes')}
+                      disabled={minutes <= 1}
                       onPress={() =>
                         setMinutes(value => clampLockMinutes(value - 1, action.availableMinutes))
                       }
-                      style={({ pressed }) => [styles.stepperBtn, pressed ? styles.stepperPressed : null]}>
-                      <Text style={styles.stepperGlyph}>−</Text>
+                      style={({ pressed }) => [
+                        styles.stepperBtn,
+                        pressed ? styles.stepperPressed : null,
+                        minutes <= 1 ? styles.stepperDisabled : null,
+                      ]}>
+                      <Icon name="minus" size={22} color={c.ink} strokeWidth={2} />
                     </Pressable>
-                    <Text style={styles.stepperValue}>
-                      {t('lock.minutesShort', { minutes })}
-                    </Text>
+                    <View
+                      style={styles.stepperValue}
+                      accessible
+                      accessibilityLabel={t('lock.minutesToUnlock')}
+                      accessibilityValue={{ text: t('lock.minutesShort', { minutes }) }}>
+                      <AppText variant="figure" style={styles.stepperFigure}>
+                        {minutes}
+                      </AppText>
+                      <Muted small>{t('lock.minutesUnit')}</Muted>
+                    </View>
                     <Pressable
-                      accessibilityLabel="+"
+                      accessibilityRole="button"
+                      accessibilityLabel={t('lock.moreMinutes')}
+                      disabled={minutes >= action.availableMinutes}
                       onPress={() =>
                         setMinutes(value => clampLockMinutes(value + 1, action.availableMinutes))
                       }
-                      style={({ pressed }) => [styles.stepperBtn, pressed ? styles.stepperPressed : null]}>
-                      <Text style={styles.stepperGlyph}>+</Text>
+                      style={({ pressed }) => [
+                        styles.stepperBtn,
+                        pressed ? styles.stepperPressed : null,
+                        minutes >= action.availableMinutes ? styles.stepperDisabled : null,
+                      ]}>
+                      <Icon name="plus" size={22} color={c.ink} strokeWidth={2} />
                     </Pressable>
                   </View>
-                ) : null}
-                <Text style={styles.creditHint}>
-                  {action.kind === 'redeem'
-                    ? t('lock.redeemHint', { app: displayName || t('app.name') })
-                    : t('lock.emptyHint')}
-                </Text>
-              </View>
-              {action.kind === 'redeem' ? (
-                <>
                   <PrimaryButton
                     label={t('lock.useCreditsMinutes', { minutes })}
                     onPress={() => onUnlock().catch(() => undefined)}
@@ -331,6 +317,9 @@ export function LockOverlay({
                 </>
               ) : (
                 <>
+                  <Muted small style={styles.centerText}>
+                    {t('lock.emptyHint')}
+                  </Muted>
                   <PrimaryButton
                     label={t('lock.keepMoving')}
                     onPress={() => nativeAppBlock?.goHome()}
@@ -342,83 +331,80 @@ export function LockOverlay({
                   />
                 </>
               )}
-            </Card>
-          )}
-        </View>
+            </View>
+          </View>
+        )}
       </Screen>
     </SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: colors.overlay,
-  },
+const useStyles = makeStyles(c => ({
   center: {
     flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-  },
-  timer: {
-    ...type.display,
-    color: colors.accent,
-  },
-  steps: {
-    color: colors.ink,
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  spinner: {
-    marginVertical: spacing.md,
-  },
-  creditBox: {
-    backgroundColor: colors.cardHigh,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  creditRow: {
-    flexDirection: 'row',
     gap: spacing.md,
   },
-  creditStat: {
+  centerText: {
+    textAlign: 'center',
+  },
+  fullWidth: {
+    alignSelf: 'stretch',
+  },
+  spinner: {
+    marginVertical: spacing.sm,
+  },
+  timer: {
+    fontSize: 52,
+    lineHeight: 54,
+  },
+  blocked: {
     flex: 1,
-    gap: 4,
+    justifyContent: 'space-between',
+    paddingTop: spacing.lg,
   },
-  creditValue: {
-    ...type.subtitle,
-    color: colors.accent,
+  top: {
+    alignItems: 'center',
+    gap: spacing.sm + 2,
   },
-  creditHint: {
-    ...type.body,
-    color: colors.muted,
-    fontSize: 13,
+  balance: {
+    fontSize: 56,
+    lineHeight: 58,
+  },
+  actions: {
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
   },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    padding: 6,
+    borderRadius: radius.lg,
+    backgroundColor: c.surface,
+    borderWidth: 1,
+    borderColor: c.line,
   },
   stepperBtn: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
     borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: c.sunken,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperPressed: {
-    opacity: 0.8,
+    opacity: 0.75,
   },
-  stepperGlyph: {
-    ...type.title,
-    color: colors.accent,
-    lineHeight: 32,
+  stepperDisabled: {
+    opacity: 0.35,
   },
   stepperValue: {
-    ...type.subtitle,
-    color: colors.ink,
-    minWidth: 88,
-    textAlign: 'center',
+    flex: 1,
+    alignItems: 'center',
   },
-});
+  stepperFigure: {
+    fontSize: 30,
+    lineHeight: 32,
+  },
+}));

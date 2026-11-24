@@ -5,7 +5,7 @@ import {
   AccessibilityDisclosureCopy,
 } from '../../components/AccessibilityDisclosure';
 import { SamsungAccessibilityHint } from '../../components/SamsungAccessibilityHint';
-import { Chip, GhostButton, Muted, PrimaryButton } from '../../components/ui';
+import { GhostButton, Muted, PrimaryButton } from '../../components/ui';
 import { enableSystem } from '../../application/runtime';
 import { permissionChecklist, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { isSamsungDevice } from '../../infrastructure/device';
@@ -30,15 +30,11 @@ export function SetupAccessibilityScreen() {
       onBack={unconfirmRuntimePermissions}
       footer={
         <>
-          <Chip
-            label={granted ? t('setup.granted') : t('setup.pending')}
-            tone={granted ? 'accent' : 'warn'}
-          />
           <AccessibilityConsentRow checked={checked} onToggle={() => setChecked(value => !value)} />
           {!granted ? <SamsungAccessibilityHint /> : null}
           {!granted ? (
             <>
-              {isSamsungDevice() ? null : <Muted>{t('setup.a11yNeedGrant')}</Muted>}
+              {isSamsungDevice() ? null : <Muted small>{t('setup.a11yNeedGrant')}</Muted>}
               <PrimaryButton
                 label={t('disclosure.a11yAccept')}
                 disabled={!checked}

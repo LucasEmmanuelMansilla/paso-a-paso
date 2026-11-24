@@ -1,40 +1,37 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { isSamsungDevice } from '../infrastructure/device';
 import { t } from '../i18n';
-import { colors, radius, spacing, type } from '../theme';
-import { Muted } from './ui';
+import { makeStyles, radius, spacing, useTheme } from '../theme';
+import { AppText, Icon, Muted } from './ui';
 
 export function SamsungAccessibilityHint() {
+  const styles = useStyles();
+  const { c } = useTheme();
   if (!isSamsungDevice()) {
     return null;
   }
   return (
     <View style={styles.panel}>
-      <Text style={styles.kicker}>{t('setup.a11ySamsungChip')}</Text>
-      <Text style={styles.title}>{t('setup.a11ySamsungTitle')}</Text>
-      <Muted>{t('setup.a11ySamsungBody')}</Muted>
+      <Icon name="alert" size={20} color={c.ink} />
+      <View style={styles.text}>
+        <AppText variant="subtitle">{t('setup.a11ySamsungTitle')}</AppText>
+        <Muted small>{t('setup.a11ySamsungBody')}</Muted>
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   panel: {
-    backgroundColor: '#3A2A14',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.warn,
-    padding: spacing.md,
+    flexDirection: 'row',
     gap: spacing.sm,
+    backgroundColor: c.accentSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
   },
-  kicker: {
-    ...type.caption,
-    color: colors.warn,
-    textTransform: 'uppercase',
+  text: {
+    flex: 1,
+    gap: 2,
   },
-  title: {
-    ...type.subtitle,
-    color: colors.ink,
-    fontSize: 16,
-  },
-});
+}));

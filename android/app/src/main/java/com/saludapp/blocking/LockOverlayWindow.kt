@@ -24,6 +24,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.saludapp.MainActivity
 import com.saludapp.activity.StepStore
+import com.saludapp.ui.DialView
+import com.saludapp.ui.PasoTheme
 import kotlin.math.max
 
 object LockOverlayWindow {
@@ -32,16 +34,6 @@ object LockOverlayWindow {
   private const val TAG_MINUTES = "paso_lock_minutes"
   private const val TAG_REDEEM = "paso_lock_redeem"
   private const val MIN_UPDATE_MS = 700L
-
-  private val colorBg = Color.parseColor("#070A08")
-  private val colorCard = Color.parseColor("#161C19")
-  private val colorInk = Color.parseColor("#F3F7F4")
-  private val colorMuted = Color.parseColor("#8B9D93")
-  private val colorAccent = Color.parseColor("#3EE6A0")
-  private val colorAccentFg = Color.parseColor("#04150E")
-  private val colorWarn = Color.parseColor("#E8A54B")
-  private val colorWarnSoft = Color.parseColor("#3A2A14")
-  private val colorLine = Color.parseColor("#2A3530")
 
   private val main = Handler(Looper.getMainLooper())
   private var view: View? = null
@@ -138,7 +130,7 @@ object LockOverlayWindow {
     val copy = copyForDisplay(context, policy)
     val stepsView = root.findViewWithTag<TextView>(TAG_STEPS) ?: return
     val hintView = root.findViewWithTag<TextView>(TAG_HINT) ?: return
-    stepsView.text = "Hoy llevas ${copy.steps} pasos"
+    stepsView.text = "Hoy llevas ${copy.steps} pasos."
     hintView.text = copy.stepsHint
   }
 
@@ -158,9 +150,9 @@ object LockOverlayWindow {
     val next = max(0, nextAtSnapshot - gained)
     val steps = max(live, snapshot)
     val stepsHint = if (next > 0) {
-      "Te faltan $next pasos para desbloquear 1 minuto."
+      "Te faltan $next para otro minuto."
     } else {
-      "Ya puedes generar el siguiente minuto; el canje es inmediato si tienes saldo."
+      "Ya ganaste otro minuto."
     }
     val balanceMinutes = policy.display.optInt("balanceMinutes", 0)
     val kind = if (balanceMinutes <= 0) "empty" else "redeem"
@@ -203,8 +195,10 @@ object LockOverlayWindow {
         WindowInsets.Type.navigationBars() or WindowInsets.Type.mandatorySystemGestures(),
       )
       val gestures = metrics.windowInsets.getInsets(WindowInsets.Type.systemGestures())
+      // La ventana se coloca bajo la barra de estado: hay que descontarla o el final queda tapado.
+      val status = metrics.windowInsets.getInsets(WindowInsets.Type.statusBars())
       params.width = (bounds.width() - gestures.left - gestures.right).coerceAtLeast(1)
-      params.height = (bounds.height() - nav.bottom).coerceAtLeast(1)
+      params.height = (bounds.height() - nav.bottom - status.top).coerceAtLeast(1)
       params.x = gestures.left
       params.y = 0
       return
@@ -234,51 +228,69 @@ object LockOverlayWindow {
     appName: String,
     policy: NativePolicy,
   ): View {
-    val pad = dp(context, 24)
+    val p = PasoTheme.palette(context)
+    val pad = dp(context, 20)
+    val copy = copyForDisplay(context, policy, packageName)
+    val appLabel = appName.ifBlank { packageName }
+
     val screen = LinearLayout(context).apply {
       orientation = LinearLayout.VERTICAL
-      setBackgroundColor(colorBg)
-      setPadding(pad, pad, pad, pad)
-      gravity = Gravity.CENTER
-    }
-    val copy = copyForDisplay(context, policy, packageName)
-    val label = appName.ifBlank { packageName }
-    val card = LinearLayout(context).apply {
-      orientation = LinearLayout.VERTICAL
-      background = rounded(colorCard, dp(context, 22).toFloat())
-      setPadding(pad, pad, pad, pad)
+      setBackgroundColor(p.bg)
+      setPadding(pad, dp(context, 48), pad, pad)
     }
 
-    card.addView(eyebrow(context, "ACCESO BLOQUEADO"))
-    card.addView(chip(context, "BLOQUEADA", colorWarnSoft, colorWarn))
-    card.addView(
-      text(context, label.uppercase(), 26, colorInk, true).apply {
-        setPadding(0, dp(context, 8), 0, dp(context, 12))
+    val top = LinearLayout(context).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = Gravity.CENTER_HORIZONTAL
+    }
+    top.addView(badge(context, appLabel))
+    top.addView(
+      text(context, "$appLabel está bloqueada", 30, p.ink, PasoTheme.condensed(context)).apply {
+        setPadding(0, dp(context, 14), 0, dp(context, 6))
       },
     )
-    card.addView(
-      text(context, "Hoy llevas ${copy.steps} pasos", 16, colorInk, true).apply {
+    top.addView(
+      text(context, "Hoy llevas ${copy.steps} pasos.", 14, p.muted).apply {
         tag = TAG_STEPS
       },
     )
-    card.addView(
-      text(context, copy.stepsHint, 14, colorMuted).apply {
+    top.addView(
+      text(context, copy.stepsHint, 14, p.muted).apply {
         tag = TAG_HINT
-        setPadding(0, dp(context, 6), 0, dp(context, 16))
+        setPadding(0, dp(context, 2), 0, dp(context, 18))
       },
     )
-    card.addView(creditBlock(context, copy, label))
-    addActions(context, card, packageName, label, copy)
+    val dial = DialView(context)
+    dial.progress = copy.balanceMinutes.coerceAtMost(60) / 60f
+    dial.value = copy.balanceMinutes.toString()
+    dial.label = "min disponibles"
+    top.addView(dial, LinearLayout.LayoutParams(dp(context, 176), dp(context, 176)))
+    screen.addView(top)
 
-    screen.addView(
-      card,
-      LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-      ),
-    )
+    screen.addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+
+    val actions = LinearLayout(context).apply {
+      orientation = LinearLayout.VERTICAL
+      setPadding(0, dp(context, 24), 0, 0)
+    }
+    addActions(context, actions, packageName, appLabel, copy)
+    screen.addView(actions)
+
+    val topPad = dp(context, 48)
     return ScrollView(context).apply {
       isFillViewport = true
+      setBackgroundColor(p.bg)
+      // Si la ventana queda bajo la barra de navegación, los botones no deben quedar tapados.
+      setOnApplyWindowInsetsListener { _, insets ->
+        val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+        } else {
+          @Suppress("DEPRECATION")
+          insets.systemWindowInsetBottom
+        }
+        screen.setPadding(pad, topPad, pad, pad + bottom)
+        insets
+      }
       addView(
         screen,
         LinearLayout.LayoutParams(
@@ -289,78 +301,84 @@ object LockOverlayWindow {
     }
   }
 
-  private fun creditBlock(context: Context, copy: DisplayCopy, appName: String): View {
-    val block = LinearLayout(context).apply {
-      orientation = LinearLayout.VERTICAL
-      background = rounded(Color.parseColor("#1C2420"), dp(context, 16).toFloat())
-      setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14))
+  private fun badge(context: Context, appName: String): TextView {
+    val p = PasoTheme.palette(context)
+    val initial = appName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+    return TextView(context).apply {
+      text = initial
+      gravity = Gravity.CENTER
+      setTextColor(p.ink)
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+      typeface = PasoTheme.condensed(context)
+      background = GradientDrawable().apply {
+        cornerRadius = dp(context, 14).toFloat()
+        setColor(p.sunken)
+        setStroke(dp(context, 1), p.line)
+      }
+      importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      layoutParams = LinearLayout.LayoutParams(dp(context, 52), dp(context, 52))
     }
-    block.addView(stat(context, "Disponibles", "${copy.balanceMinutes} min"))
-    val hint = if (copy.kind == "redeem") {
-      "Elige cuántos minutos. Al canjear, $appName vuelve a primer plano."
-    } else {
-      "Camina un poco más para desbloquear esta app."
-    }
-    block.addView(
-      text(context, hint, 13, colorMuted).apply {
-        setPadding(0, dp(context, 10), 0, 0)
-      },
-    )
-    val params = LinearLayout.LayoutParams(
-      LinearLayout.LayoutParams.MATCH_PARENT,
-      LinearLayout.LayoutParams.WRAP_CONTENT,
-    )
-    params.bottomMargin = dp(context, 16)
-    block.layoutParams = params
-    return block
   }
 
   private fun addActions(
     context: Context,
-    card: LinearLayout,
+    container: LinearLayout,
     packageName: String,
     appName: String,
     copy: DisplayCopy,
   ) {
     if (copy.kind == "redeem") {
       val selected = intArrayOf(copy.costMinutes.coerceIn(1, copy.balanceMinutes))
-      val minutesView = text(context, "${selected[0]} min", 20, colorInk, true).apply {
+      val p = PasoTheme.palette(context)
+      val minutesView = text(context, "${selected[0]}", 30, p.ink, PasoTheme.figure(context)).apply {
         tag = TAG_MINUTES
       }
-      val redeem = actionButton(context, "Usar créditos · ${selected[0]} min", primary = true) {
+      val redeem = actionButton(context, redeemLabel(selected[0]), primary = true) {
         LockActivity.show(context, packageName, appName, autoRedeem = true, minutes = selected[0])
         dismiss()
       }.apply { tag = TAG_REDEEM }
       val refresh = {
-        minutesView.text = "${selected[0]} min"
-        redeem.text = "Usar créditos · ${selected[0]} min"
+        minutesView.text = "${selected[0]}"
+        minutesView.contentDescription = "${selected[0]} minutos"
+        redeem.text = redeemLabel(selected[0])
       }
-      card.addView(minuteStepper(context, minutesView, onMinus = {
-        selected[0] = (selected[0] - 1).coerceAtLeast(1)
-        refresh()
-      }, onPlus = {
-        selected[0] = (selected[0] + 1).coerceAtMost(copy.balanceMinutes)
-        refresh()
-      }))
-      card.addView(redeem)
-      card.addView(
+      container.addView(
+        minuteStepper(context, minutesView, onMinus = {
+          selected[0] = (selected[0] - 1).coerceAtLeast(1)
+          refresh()
+        }, onPlus = {
+          selected[0] = (selected[0] + 1).coerceAtMost(copy.balanceMinutes)
+          refresh()
+        }),
+      )
+      container.addView(redeem)
+      container.addView(
         actionButton(context, "Volver al inicio", primary = false) {
           AppBlocker.goToDesktop(context)
         },
       )
       return
     }
-    card.addView(
-      actionButton(context, "Sigue moviéndote", primary = true) {
+    val p = PasoTheme.palette(context)
+    container.addView(
+      text(context, "Todavía no tienes minutos. Camina un poco y vuelve.", 14, p.muted).apply {
+        setPadding(0, 0, 0, dp(context, 6))
+      },
+    )
+    container.addView(
+      actionButton(context, "Salir y caminar", primary = true) {
         AppBlocker.goToDesktop(context)
       },
     )
-    card.addView(
+    container.addView(
       actionButton(context, "Ir a Paso a Paso", primary = false) {
         openPaso(context)
       },
     )
   }
+
+  private fun redeemLabel(minutes: Int): String =
+    if (minutes == 1) "Usar 1 minuto" else "Usar $minutes minutos"
 
   private fun minuteStepper(
     context: Context,
@@ -368,39 +386,57 @@ object LockOverlayWindow {
     onMinus: () -> Unit,
     onPlus: () -> Unit,
   ): LinearLayout {
+    val p = PasoTheme.palette(context)
     return LinearLayout(context).apply {
       orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER
-      addView(stepperButton(context, "−", onMinus))
-      addView(
-        valueView,
-        LinearLayout.LayoutParams(dp(context, 96), LinearLayout.LayoutParams.WRAP_CONTENT),
-      )
-      addView(stepperButton(context, "+", onPlus))
+      gravity = Gravity.CENTER_VERTICAL
+      background = GradientDrawable().apply {
+        cornerRadius = dp(context, 20).toFloat()
+        setColor(p.surface)
+        setStroke(dp(context, 1), p.line)
+      }
+      setPadding(dp(context, 6), dp(context, 6), dp(context, 6), dp(context, 6))
+      addView(stepperButton(context, "−", "Usar un minuto menos", onMinus))
+      val middle = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        addView(valueView)
+        addView(text(context, "minutos", 12, p.muted))
+      }
+      addView(middle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+      addView(stepperButton(context, "+", "Usar un minuto más", onPlus))
       val params = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         LinearLayout.LayoutParams.WRAP_CONTENT,
       )
-      params.bottomMargin = dp(context, 8)
+      params.bottomMargin = dp(context, 4)
       layoutParams = params
     }
   }
 
-  private fun stepperButton(context: Context, label: String, onClick: () -> Unit): Button {
+  private fun stepperButton(
+    context: Context,
+    label: String,
+    description: String,
+    onClick: () -> Unit,
+  ): Button {
+    val p = PasoTheme.palette(context)
     return Button(context).apply {
       text = label
+      contentDescription = description
       isAllCaps = false
-      setTextColor(colorAccentFg)
-      background = rounded(colorAccent, dp(context, 12).toFloat())
+      stateListAnimator = null
+      setTextColor(p.ink)
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+      typeface = PasoTheme.regular(context)
+      background = rounded(p.sunken, dp(context, 14).toFloat())
       minimumWidth = 0
       minimumHeight = 0
       minWidth = 0
       minHeight = 0
+      setPadding(0, 0, 0, 0)
       setOnClickListener { onClick() }
-      layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)).apply {
-        marginStart = dp(context, 8)
-        marginEnd = dp(context, 8)
-      }
+      layoutParams = LinearLayout.LayoutParams(dp(context, 52), dp(context, 52))
     }
   }
 
@@ -411,59 +447,20 @@ object LockOverlayWindow {
     dismiss()
   }
 
-  private fun eyebrow(context: Context, value: String): TextView {
-    return text(context, value, 12, colorMuted).apply {
-      letterSpacing = 0.08f
-      gravity = Gravity.CENTER
-      setPadding(0, 0, 0, dp(context, 4))
-    }
-  }
-
-  private fun chip(context: Context, value: String, fill: Int, foreground: Int): TextView {
-    return TextView(context).apply {
-      text = value
-      setTextColor(foreground)
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-      gravity = Gravity.CENTER
-      setBackground(rounded(fill, dp(context, 999).toFloat()))
-      setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6))
-      val params = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-      )
-      params.gravity = Gravity.CENTER_HORIZONTAL
-      layoutParams = params
-    }
-  }
-
-  private fun stat(context: Context, label: String, value: String): LinearLayout {
-    return LinearLayout(context).apply {
-      orientation = LinearLayout.VERTICAL
-      addView(text(context, label, 12, colorMuted))
-      addView(
-        text(context, value, 18, colorAccent, true).apply {
-          setPadding(0, dp(context, 4), 0, 0)
-        },
-      )
-    }
-  }
-
   private fun text(
     context: Context,
     value: String,
     sizeSp: Int,
     color: Int,
-    bold: Boolean = false,
+    face: Typeface? = null,
   ): TextView {
     return TextView(context).apply {
       text = value
       setTextColor(color)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat())
       gravity = Gravity.CENTER
-      if (bold) {
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-      }
+      typeface = face ?: PasoTheme.regular(context)
+      setLineSpacing(0f, 1.1f)
     }
   }
 
@@ -473,19 +470,24 @@ object LockOverlayWindow {
     primary: Boolean,
     onClick: () -> Unit,
   ): Button {
+    val p = PasoTheme.palette(context)
     return Button(context).apply {
       text = label
       isAllCaps = false
+      stateListAnimator = null
+      typeface = PasoTheme.semibold(context)
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+      minHeight = dp(context, 52)
       if (primary) {
-        background = rounded(colorAccent, dp(context, 16).toFloat())
-        setTextColor(colorAccentFg)
+        background = rounded(p.button, dp(context, 14).toFloat())
+        setTextColor(p.buttonInk)
       } else {
         background = GradientDrawable().apply {
-          cornerRadius = dp(context, 16).toFloat()
-          setStroke(dp(context, 1), colorLine)
+          cornerRadius = dp(context, 14).toFloat()
+          setStroke(dp(context, 1), p.line)
           setColor(Color.TRANSPARENT)
         }
-        setTextColor(colorInk)
+        setTextColor(p.ink)
       }
       setOnClickListener { onClick() }
       val params = LinearLayout.LayoutParams(

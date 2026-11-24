@@ -1,39 +1,47 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { Card, GhostButton, Muted, Title } from './ui';
+import { View } from 'react-native';
+import { AppText, Icon, Muted, TextButton } from './ui';
 import { useUpgradePlanModal } from './UpgradePlanModal';
 import { t } from '../i18n';
-import { spacing } from '../theme';
+import { makeStyles, radius, spacing, useTheme } from '../theme';
 
-export function PlusLockCard({
-  title,
-  body,
-}: {
-  title: string;
-  body: string;
-}) {
+/** Función de Plus: se muestra como una invitación discreta, no como un muro. */
+export function PlusLockCard({ title, body }: { title: string; body: string }) {
   const upgrade = useUpgradePlanModal();
+  const styles = useStyles();
+  const { c } = useTheme();
   return (
     <>
       {upgrade.modal}
-      <Card>
-        <Title style={styles.title}>{title}</Title>
-        <Muted>{body}</Muted>
-        <GhostButton
-          label={t('plus.unlockCta')}
-          onPress={upgrade.requestUpgrade}
-          style={styles.cta}
-        />
-      </Card>
+      <View style={styles.box}>
+        <View style={styles.head}>
+          <Icon name="star" size={18} color={c.ink} />
+          <AppText variant="subtitle" style={styles.grow}>
+            {title}
+          </AppText>
+        </View>
+        <Muted small>{body}</Muted>
+        <TextButton label={t('plus.unlockCta')} onPress={upgrade.requestUpgrade} />
+      </View>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  title: {
-    fontSize: 18,
+const useStyles = makeStyles(c => ({
+  box: {
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderStyle: 'dashed',
+    padding: spacing.md + 2,
+    gap: spacing.xs,
   },
-  cta: {
-    marginTop: spacing.sm,
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
-});
+  grow: {
+    flex: 1,
+  },
+}));

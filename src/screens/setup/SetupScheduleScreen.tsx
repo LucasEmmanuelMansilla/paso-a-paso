@@ -30,7 +30,7 @@ export function SetupScheduleScreen() {
       onBack={unconfirmApps}
       footer={
         <>
-          {!canContinue ? <Muted>{t('setup.scheduleNeedDay')}</Muted> : null}
+          {!canContinue ? <Muted small>{t('setup.scheduleNeedDay')}</Muted> : null}
           <PrimaryButton
             label={t('setup.scheduleContinue')}
             disabled={!canContinue}

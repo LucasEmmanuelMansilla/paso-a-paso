@@ -1,10 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import { Eyebrow, Muted, Screen, Title } from '../../components/ui';
+import { View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { Display, IconButton, Muted, Screen } from '../../components/ui';
 import { SETUP_STEP_TOTAL } from '../../domain/setupGate';
 import { t } from '../../i18n';
-import { colors, spacing } from '../../theme';
+import { makeStyles, spacing } from '../../theme';
 
 export function SetupFrame({
   step,
@@ -14,6 +14,7 @@ export function SetupFrame({
   children,
   footer,
   total = SETUP_STEP_TOTAL,
+  hero,
 }: {
   step: number;
   title: string;
@@ -22,69 +23,77 @@ export function SetupFrame({
   children?: React.ReactNode;
   footer?: React.ReactNode;
   total?: number;
+  /** Elemento visual opcional sobre el título (por ejemplo, el logo en la bienvenida). */
+  hero?: React.ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <Screen safeBottom>
       <View style={styles.root}>
-        <View style={styles.header}>
+        <View style={styles.bar}>
           {onBack ? (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel={t('setup.back')}
-              hitSlop={12}
-              style={({ pressed }) => [styles.backButton, pressed ? styles.pressed : null]}>
-              <ChevronLeft
-                size={28}
-                color={colors.ink}
-                strokeWidth={2.25}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-            </Pressable>
+            <IconButton icon="back" label={t('setup.back')} onPress={onBack} />
           ) : (
-            <View style={styles.headerSide} />
+            <View style={styles.barSpacer} />
           )}
-          <View style={styles.headerTitle}>
-            <Eyebrow>{t('setup.step', { current: step, total })}</Eyebrow>
+          <View
+            style={styles.progress}
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel={t('setup.step', { current: step, total })}
+            accessibilityValue={{ min: 1, max: total, now: step }}>
+            {Array.from({ length: total }, (_, index) => (
+              <View
+                key={index}
+                style={[styles.segment, index < step ? styles.segmentOn : null]}
+              />
+            ))}
           </View>
-          <View style={styles.headerSide} />
+          <View style={styles.barSpacer} />
         </View>
-        <Title>{title}</Title>
-        <Muted>{body}</Muted>
-        {children ? <View style={styles.body}>{children}</View> : null}
+        <Animated.View key={step} entering={FadeIn.duration(220)} style={styles.head}>
+          {hero}
+          <Display>{title}</Display>
+          <Muted>{body}</Muted>
+        </Animated.View>
+        {children ? <View style={styles.body}>{children}</View> : <View style={styles.body} />}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
       </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   root: {
     flex: 1,
     gap: spacing.md,
   },
-  header: {
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 40,
+    gap: spacing.sm,
+    marginHorizontal: -spacing.sm,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+  barSpacer: {
+    width: 44,
+    height: 44,
   },
-  headerSide: {
-    width: 40,
-    height: 40,
-  },
-  headerTitle: {
+  progress: {
     flex: 1,
-    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
   },
-  pressed: {
-    opacity: 0.7,
+  segment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: c.tick,
+  },
+  segmentOn: {
+    backgroundColor: c.ink,
+  },
+  head: {
+    gap: spacing.sm,
   },
   body: {
     flex: 1,
@@ -93,4 +102,4 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     gap: spacing.sm,
   },
-});
+}));

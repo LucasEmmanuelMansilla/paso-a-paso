@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -21,13 +21,8 @@ import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
 import { Muted, Screen } from '../components/ui';
 import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
-import { colors } from '../theme';
+import { fonts, useTheme } from '../theme';
 import { t } from '../i18n';
-import { AgentChat } from '../components/AgentChat';
-import { AuthScreen } from '../screens/AuthScreen';
-import { hydrateAuth } from '../application/auth';
-import { useAuthDeepLink } from '../hooks/useAuthDeepLink';
-import { useAuthStore } from '../stores/authStore';
 import { TabIcon } from './TabIcons';
 
 export type RootStackParamList = {
@@ -41,65 +36,53 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator();
 
-const navTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: colors.bg,
-    card: colors.card,
-    text: colors.ink,
-    border: colors.line,
-    primary: colors.accent,
-    notification: colors.accent,
-  },
-};
-
 function MainTabs() {
+  const { c } = useTheme();
   return (
-    <View style={styles.tabsRoot}>
-      <Tabs.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          tabBarActiveTintColor: colors.accent,
-          tabBarInactiveTintColor: colors.muted,
-          tabBarHideOnKeyboard: true,
-          tabBarStyle: {
-            backgroundColor: colors.card,
-            borderTopColor: colors.line,
-          },
-          tabBarLabelStyle: { fontWeight: '600' },
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name={route.name} color={color} size={size} />
-          ),
-        })}>
-        <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
-        <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
-        <Tabs.Screen
-          name="Actividad"
-          component={ActivityScreen}
-          options={{ title: t('tabs.activity') }}
-        />
-        <Tabs.Screen
-          name="Horarios"
-          component={ScheduleScreen}
-          options={{ title: t('tabs.schedule') }}
-        />
-        <Tabs.Screen
-          name="Ajustes"
-          component={SettingsScreen}
-          options={{ title: t('tabs.settings') }}
-        />
-      </Tabs.Navigator>
-      <AgentChat />
-    </View>
+    <Tabs.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: c.ink,
+        tabBarInactiveTintColor: c.muted,
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: {
+          backgroundColor: c.bar,
+          borderTopColor: c.line,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          elevation: 0,
+        },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
+        tabBarIcon: ({ color, size, focused }) => (
+          <TabIcon name={route.name} color={color} size={size} focused={focused} />
+        ),
+      })}>
+      <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
+      <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
+      <Tabs.Screen
+        name="Actividad"
+        component={ActivityScreen}
+        options={{ title: t('tabs.activity') }}
+      />
+      <Tabs.Screen
+        name="Horarios"
+        component={ScheduleScreen}
+        options={{ title: t('tabs.schedule') }}
+      />
+      <Tabs.Screen
+        name="Ajustes"
+        component={SettingsScreen}
+        options={{ title: t('tabs.settings') }}
+      />
+    </Tabs.Navigator>
   );
 }
 
 function SetupLoadingScreen() {
+  const { c } = useTheme();
   return (
     <Screen>
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator color={c.ink} />
         <Muted>{t('setup.loading')}</Muted>
       </View>
     </Screen>
@@ -133,41 +116,35 @@ function SetupFlow({
 }
 
 export function RootNavigator() {
-  const session = useAuthStore(s => s.session);
   const gate = useSetupGate();
-  const [hydrated, setHydrated] = useState(false);
-  useAuthDeepLink();
-
-  useEffect(() => {
-    let cancelled = false;
-    hydrateAuth().finally(() => {
-      if (!cancelled) {
-        setHydrated(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (!hydrated) {
-    return <SetupLoadingScreen />;
-  }
-
-  if (!session) {
-    return <AuthScreen />;
-  }
+  const { c, dark } = useTheme();
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    dark,
+    colors: {
+      ...base.colors,
+      background: c.bg,
+      card: c.bg,
+      text: c.ink,
+      border: c.line,
+      primary: c.ink,
+      notification: c.accent,
+    },
+  };
 
   return (
     <NavigationContainer theme={navTheme}>
       {gate.ready ? (
         <Stack.Navigator
           screenOptions={{
-            contentStyle: { backgroundColor: colors.bg },
-            headerStyle: { backgroundColor: colors.bg },
-            headerTintColor: colors.ink,
+            contentStyle: { backgroundColor: c.bg },
+            headerStyle: { backgroundColor: c.bg },
+            headerTintColor: c.ink,
+            headerTitleStyle: { fontFamily: fonts.condensed, fontSize: 20 },
             headerShadowVisible: false,
-            statusBarStyle: 'light',
+            headerBackButtonDisplayMode: 'minimal',
+            statusBarStyle: dark ? 'light' : 'dark',
           }}>
           <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
           <Stack.Screen
@@ -199,9 +176,6 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  tabsRoot: {
-    flex: 1,
-  },
   loading: {
     flex: 1,
     alignItems: 'center',

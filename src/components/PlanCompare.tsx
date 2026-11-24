@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { t } from '../i18n';
-import { colors, spacing, type } from '../theme';
+import { makeStyles, spacing, type } from '../theme';
 
 const ROWS = [
   ['plus.compareApps', 'plus.compareAppsFree', 'plus.compareAppsPlus'],
@@ -11,62 +11,60 @@ const ROWS = [
 ] as const;
 
 export function PlanCompare() {
+  const styles = useStyles();
   return (
     <View>
       <View style={[styles.row, styles.header]}>
         <Text style={[styles.cell, styles.label]} />
         <Text style={[styles.cell, styles.value, styles.headerText]}>{t('plus.compareFree')}</Text>
-        <Text style={[styles.cell, styles.value, styles.headerText, styles.plus]}>
+        <Text style={[styles.cell, styles.value, styles.headerText, styles.headerPlus]}>
           {t('plus.comparePlus')}
         </Text>
       </View>
-      {ROWS.map(([label, free, plus], index) => (
-        <View key={label} style={[styles.row, index === ROWS.length - 1 ? styles.last : null]}>
+      {ROWS.map(([label, free, plus]) => (
+        <View key={label} style={styles.row} accessible accessibilityLabel={`${t(label)}: ${t('plus.compareFree')} ${t(free)}, ${t('plus.comparePlus')} ${t(plus)}`}>
           <Text style={[styles.cell, styles.label]}>{t(label)}</Text>
-          <Text style={[styles.cell, styles.value]}>{t(free)}</Text>
-          <Text style={[styles.cell, styles.value, styles.plus]}>{t(plus)}</Text>
+          <Text style={[styles.cell, styles.value, styles.free]}>{t(free)}</Text>
+          <Text style={[styles.cell, styles.value]}>{t(plus)}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.xs,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    gap: spacing.sm,
+    paddingVertical: 11,
+    borderTopWidth: 1,
+    borderTopColor: c.line,
   },
   header: {
+    borderTopWidth: 0,
     paddingTop: 0,
   },
-  last: {
-    borderBottomWidth: 0,
-    paddingBottom: 0,
-  },
   cell: {
-    ...type.body,
-    fontSize: 13,
-    lineHeight: 18,
+    ...type.small,
   },
   label: {
-    flex: 1.35,
-    color: colors.muted,
+    flex: 1.3,
+    color: c.muted,
   },
   value: {
     flex: 1,
-    color: colors.ink,
-    fontWeight: '600',
+    fontFamily: type.bodyStrong.fontFamily,
+    color: c.ink,
+  },
+  free: {
+    color: c.muted,
   },
   headerText: {
     ...type.caption,
-    color: colors.muted,
-    fontWeight: '700',
+    color: c.muted,
   },
-  plus: {
-    color: colors.accent,
+  headerPlus: {
+    color: c.ink,
   },
-});
+}));

@@ -83,7 +83,7 @@ object StepNotice {
   private fun build(context: Context) = NotificationCompat.Builder(context, CHANNEL)
     .setContentTitle(context.getString(R.string.app_name))
     .setContentText(context.getString(R.string.steps_notification))
-    .setSmallIcon(R.mipmap.ic_launcher)
+    .setSmallIcon(R.drawable.ic_notification)
     .setContentIntent(launchIntent(context))
     .setDeleteIntent(dismissIntent(context))
     .setOngoing(false)

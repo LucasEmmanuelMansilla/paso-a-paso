@@ -1,5 +1,4 @@
 import { minutesSinceMidnight, weekdayFromWall, type Clock } from './clock';
-import { TEMPORARY_PAUSE_MS } from './defaults';
 import type { ScheduleConfig } from './models';
 
 export type ScheduleDecision = {
@@ -63,49 +62,6 @@ export function isWithinDayWindow(
   return minutes >= startMinutes || minutes < endMinutes;
 }
 
-export function scheduleWithTemporaryPause(
-  schedule: ScheduleConfig,
-  clock: Clock,
-  durationMs = TEMPORARY_PAUSE_MS,
-): ScheduleConfig {
-  return {
-    ...schedule,
-    pauseUntilWallMs: Math.round(clock.wallMs() + durationMs),
-    pauseUntilElapsedMs: Math.round(clock.elapsedMs() + durationMs),
-  };
-}
-
-export function remainingTemporaryPauseMs(
-  schedule: ScheduleConfig,
-  clock: Clock,
-): number {
-  const byElapsed =
-    schedule.pauseUntilElapsedMs != null
-      ? schedule.pauseUntilElapsedMs - clock.elapsedMs()
-      : 0;
-  const byWall =
-    schedule.pauseUntilWallMs != null
-      ? schedule.pauseUntilWallMs - clock.wallMs()
-      : 0;
-  return Math.max(0, byElapsed, byWall);
-}
-
-export function isTemporaryPauseActive(
-  schedule: ScheduleConfig,
-  clock: Clock,
-): boolean {
-  return remainingTemporaryPauseMs(schedule, clock) > 0;
-}
-
-export function isOutsideBlockingHours(decision: ScheduleDecision): boolean {
-  return (
-    decision.reason === 'before_start' ||
-    decision.reason === 'after_end' ||
-    decision.reason === 'day_disabled' ||
-    decision.reason === 'exception'
-  );
-}
-
 export function evaluateSchedule(params: {
   systemEnabled: boolean;
   schedule: ScheduleConfig;
@@ -114,16 +70,26 @@ export function evaluateSchedule(params: {
   if (!params.systemEnabled) {
     return { active: false, reason: 'system_disabled' };
   }
-
-  if (isTemporaryPauseActive(params.schedule, params.clock)) {
-    return { active: false, reason: 'paused' };
-  }
-
   if (!params.schedule.enabled) {
     return { active: true, reason: 'always_on' };
   }
 
+  const nowElapsed = params.clock.elapsedMs();
+  if (
+    params.schedule.pauseUntilElapsedMs != null &&
+    params.schedule.pauseUntilElapsedMs > nowElapsed
+  ) {
+    return { active: false, reason: 'paused' };
+  }
+
   const now = params.clock.wallMs();
+  if (
+    params.schedule.pauseUntilWallMs != null &&
+    now < params.schedule.pauseUntilWallMs
+  ) {
+    return { active: false, reason: 'paused' };
+  }
+
   const today = params.clock.dayKey(now);
   const exception = params.schedule.exceptions.find(item => item.dateKey === today);
   if (exception?.disabled) {

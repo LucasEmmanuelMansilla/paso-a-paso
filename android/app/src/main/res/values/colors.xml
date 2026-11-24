@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#0C100E</color>
-    <color name="icon_background">#0C100E</color>
+    <!-- Esfera, modo claro. Debe coincidir con src/theme.ts -->
+    <color name="paso_bg">#ECEDEA</color>
+    <color name="paso_ink">#1A1C1E</color>
+    <color name="paso_accent">#DE9B00</color>
+    <color name="splash_background">#ECEDEA</color>
+    <!-- El ícono no cambia con el modo: esfera de piedra sobre grafito. -->
+    <color name="icon_background">#1A1C1E</color>
 </resources>
