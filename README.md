@@ -9,7 +9,8 @@ El análisis de plataforma está en [docs/PLATAFORMA.md](docs/PLATAFORMA.md). Ta
 ## Requisitos
 
 - Node.js **22.13+** (React Native 0.87 lo exige; con Node 20 Metro puede fallar)
-- JDK 17
+- JDK 17 para compilar (React Native 0.87 lo fija)
+- JDK 25 para el daemon de Gradle (lo fija [`gradle-daemon-jvm.properties`](android/gradle/gradle-daemon-jvm.properties); si falta, Gradle lo descarga)
 - Android Studio + SDK (compileSdk 37)
 - Un **teléfono físico Android** para probar bloqueo y pasos (el emulador casi nunca tiene `TYPE_STEP_COUNTER`)
 
