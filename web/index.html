@@ -3,30 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Paso a Paso — Abre Instagram caminando</title>
-    <meta
-      name="description"
-      content="Instagram, TikTok y YouTube se abren con pasos. Tú eliges las apps. Tú decides cuándo."
-    />
+    <title>Paso a Paso: camina y gana minutos para tus apps</title>
+    <meta name="description" content="Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas. Para Android, sin cuenta." />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#0C100E" />
+    <meta name="theme-color" content="#ECEDEA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17191B" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <link rel="canonical" href="./" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Paso a Paso — Abre Instagram caminando" />
-    <meta
-      property="og:description"
-      content="Caminas. Ganas minutos. Instagram espera."
-    />
+    <meta property="og:title" content="Paso a Paso: camina y gana minutos para tus apps" />
+    <meta property="og:description" content="Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas." />
     <meta property="og:image" content="og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Paso a Paso. Camina y gana minutos para tus apps." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Paso a Paso — Abre Instagram caminando" />
-    <meta
-      name="twitter:description"
-      content="Caminas. Ganas minutos. Instagram espera."
-    />
+    <meta name="twitter:title" content="Paso a Paso: camina y gana minutos para tus apps" />
+    <meta name="twitter:description" content="Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas." />
     <meta name="twitter:image" content="og.png" />
+    <link rel="preload" href="fonts/ArchivoCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/Archivo-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="landing.css" />
     <script type="application/ld+json">
       {
@@ -35,7 +32,7 @@
         "name": "Paso a Paso",
         "operatingSystem": "Android",
         "applicationCategory": "HealthApplication",
-        "description": "Gana minutos de Instagram, TikTok o YouTube caminando. Tú eliges las apps y cuándo abrirlas.",
+        "description": "Bloquea las apps que elijas y gana minutos para usarlas caminando.",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -49,24 +46,20 @@
     <header class="site-header">
       <div class="wrap bar">
         <a class="brand" href="#inicio">
-          <img src="favicon.png" width="32" height="32" alt="" />
+          <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true">
+            <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="2.6" />
+            <path d="M24 6.5v4" stroke="currentColor" stroke-width="2.6" />
+            <path d="M24 24 36.5 16.8" stroke="var(--accent)" stroke-width="3.6" />
+            <circle cx="24" cy="24" r="3.2" fill="currentColor" />
+          </svg>
           Paso a Paso
         </a>
-        <button
-          class="menu-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="nav"
-          aria-label="Abrir menú"
-        >
-          <span class="menu-icon" aria-hidden="true"></span>
-        </button>
-        <nav class="nav" id="nav">
-          <a href="#demo">El candado</a>
-          <a href="#hoy">Tu lista</a>
+        <nav class="nav" aria-label="Secciones">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#demo">Pruébalo</a>
           <a href="#plus">Plus</a>
-          <a class="btn btn-primary" data-play>Instalar</a>
         </nav>
+        <a class="btn btn-sm" href="https://play.google.com/store/apps/details?id=com.saludapp" target="_blank" rel="noopener noreferrer">Instalar</a>
       </div>
     </header>
 
@@ -74,169 +67,270 @@
       <section class="hero" id="inicio">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="kicker">Disponible en Android</p>
-            <h1>Abre Instagram <span class="h1-break">caminando.</span></h1>
-            <p class="lead">
-              Marca las apps que te roban el día. Camina. Gana minutos. Ábrelas
-              cuando tú quieras.
-            </p>
+            <h1>Camina y gana minutos para tus apps</h1>
+            <p class="lead">Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas.</p>
             <div class="actions">
-              <a class="btn btn-primary" data-play>Instalar en Google Play</a>
-              <a class="btn btn-ghost" href="#demo">Ver el candado</a>
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.saludapp" target="_blank" rel="noopener noreferrer">Instalar en Google Play</a>
+              <a class="link" href="#como-funciona">Ver cómo funciona</a>
             </div>
-            <ul class="proof">
-              <li>Tu lista de apps</li>
-              <li>Tu horario</li>
-              <li>Tus minutos</li>
-            </ul>
           </div>
-
-          <div class="stage" aria-hidden="true">
-            <div class="glow"></div>
-            <svg class="prints" viewBox="0 0 400 520" fill="none">
-              <g class="print" style="transform: translate(30px, 380px) rotate(-18deg)">
-                <path d="M18 8c8 0 14 10 14 22 0 14-6 28-14 28S4 44 4 30 10 8 18 8Z" />
-                <path d="M9 62c0-4 4-7 9-7s9 3 9 7-4 8-9 8-9-4-9-8Z" />
-              </g>
-              <g class="print" style="transform: translate(70px, 300px) rotate(-6deg)">
-                <path d="M18 8c8 0 14 10 14 22 0 14-6 28-14 28S4 44 4 30 10 8 18 8Z" />
-                <path d="M9 62c0-4 4-7 9-7s9 3 9 7-4 8-9 8-9-4-9-8Z" />
-              </g>
-              <g class="print" style="transform: translate(108px, 220px) rotate(8deg)">
-                <path d="M18 8c8 0 14 10 14 22 0 14-6 28-14 28S4 44 4 30 10 8 18 8Z" />
-                <path d="M9 62c0-4 4-7 9-7s9 3 9 7-4 8-9 8-9-4-9-8Z" />
-              </g>
-              <g class="print" style="transform: translate(320px, 400px) rotate(24deg) scale(-1,1)">
-                <path d="M18 8c8 0 14 10 14 22 0 14-6 28-14 28S4 44 4 30 10 8 18 8Z" />
-                <path d="M9 62c0-4 4-7 9-7s9 3 9 7-4 8-9 8-9-4-9-8Z" />
-              </g>
-            </svg>
-            <div class="phone phone-lock float">
-              <div class="phone-screen">
-                <div class="lock-card" data-hero-lock>
-                  <p class="kicker" style="margin: 0">Acceso bloqueado</p>
-                  <span class="chip chip-warn">Bloqueada</span>
-                  <h3>INSTAGRAM</h3>
-                  <p class="steps-line">Hoy llevas 4.280 pasos</p>
-                  <p class="muted" style="margin: 0; font-size: 0.82rem">
-                    Te faltan 20 pasos para desbloquear 1 minuto.
-                  </p>
-                  <div class="bar-track"><div class="bar-fill"></div></div>
-                  <div class="lock-stats">
-                    <div>
-                      <small>Disponibles</small>
-                      <b>42 min</b>
-                    </div>
-                    <div>
-                      <small>A canjear</small>
-                      <b>10 min</b>
-                    </div>
-                  </div>
-                  <span class="btn btn-primary">Usar créditos · 10 min</span>
-                  <span class="btn btn-ghost">Volver al inicio</span>
-                </div>
+          <div class="hero-dial" role="img" aria-label="Ejemplo: 42 minutos disponibles con 5200 de 8000 pasos.">
+            <div class="dial">
+              <svg viewBox="0 0 240 240" aria-hidden="true">
+                <path class="off" d="M9.7 155.8L19.2 152.8M6.5 144.1L16.3 142M4.6 132.1L14.6 131.1M4.6 107.9L14.6 108.9M6.5 95.9L16.3 98M9.7 84.2L19.2 87.2M14 72.8L23.2 76.9M26.2 51.8L34.2 57.7M33.8 42.4L41.2 49.1M42.4 33.8L49.1 41.2M51.8 26.2L57.7 34.2M72.8 14L76.9 23.2M84.2 9.7L87.2 19.2M95.9 6.5L98 16.3M107.9 4.6L108.9 14.6" />
+                <path class="off-major" d="M4 120L20 120M19.5 62L33.4 70M62 19.5L70 33.4" />
+                <path class="on" d="M132.1 4.6L131.1 14.6M144.1 6.5L142 16.3M155.8 9.7L152.8 19.2M167.2 14L163.1 23.2M188.2 26.2L182.3 34.2M197.6 33.8L190.9 41.2M206.2 42.4L198.8 49.1M213.8 51.8L205.8 57.7M226 72.8L216.8 76.9M230.3 84.2L220.8 87.2M233.5 95.9L223.7 98M235.4 107.9L225.4 108.9M235.4 132.1L225.4 131.1M233.5 144.1L223.7 142M230.3 155.8L220.8 152.8M226 167.2L216.8 163.1M213.8 188.2L205.8 182.3M206.2 197.6L198.8 190.9M197.6 206.2L190.9 198.8M188.2 213.8L182.3 205.8M167.2 226L163.1 216.8M155.8 230.3L152.8 220.8M144.1 233.5L142 223.7M132.1 235.4L131.1 225.4M107.9 235.4L108.9 225.4M95.9 233.5L98 223.7M84.2 230.3L87.2 220.8M72.8 226L76.9 216.8M51.8 213.8L57.7 205.8M42.4 206.2L49.1 198.8M33.8 197.6L41.2 190.9M26.2 188.2L34.2 182.3M14 167.2L23.2 163.1" />
+                <path class="on-major" d="M120 4L120 20M178 19.5L170 33.4M220.5 62L206.6 70M236 120L220 120M220.5 178L206.6 170M178 220.5L170 206.6M120 236L120 220M62 220.5L70 206.6M19.5 178L33.4 170" />
+                <line class="hand" x1="120" y1="36" x2="120" y2="2" style="transform: rotate(252deg)" />
+              </svg>
+              <div class="dial-label">
+                <b>42</b>
+                <span>min</span>
               </div>
             </div>
+            <div class="hero-steps">
+              <span>5200 de 8000 pasos</span>
+              <div class="track"><i></i></div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section" id="como-funciona">
+        <div class="wrap">
+          <div class="head">
+            <h2>Cómo funciona</h2>
+          </div>
+          <ol class="steps">
+            <li class="step">
+              <div>
+                <span class="step-number">1</span>
+                <h3>Elige qué apps bloquear</h3>
+                <p>Instagram, TikTok, YouTube o las que quieras. Las demás siguen libres.</p>
+              </div>
+              <div class="crop">
+                <div class="phone" aria-hidden="true">
+                  <div class="screen">
+                    <div class="screen-status">
+                      <span>08:41</span>
+                      <svg viewBox="0 0 22 11" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" /><rect x="2" y="2" width="15" height="7" rx="1.2" fill="currentColor" /><rect x="20" y="3.5" width="1.6" height="4" rx="0.8" fill="currentColor" /></svg>
+                    </div>
+                    <div class="screen-body">
+                      <div class="ui-title">Bloqueo</div>
+                      <div>
+                        <div class="ui-small">Apps</div>
+                        <div class="ui-row">
+                          <span class="ui-badge">I</span>
+                          <span class="ui-name">Instagram</span>
+                          <span class="ui-rule"></span>
+                          <span class="ui-toggle"><i></i></span>
+                        </div>
+                        <div class="ui-row">
+                          <span class="ui-badge">T</span>
+                          <span class="ui-name">TikTok</span>
+                          <span class="ui-rule"></span>
+                          <span class="ui-toggle"><i></i></span>
+                        </div>
+                        <div class="ui-row">
+                          <span class="ui-badge">Y</span>
+                          <span class="ui-name">YouTube</span>
+                          <span class="ui-rule"></span>
+                          <span class="ui-toggle"><i></i></span>
+                        </div>
+                        <div class="ui-link ui-add">Agregar apps</div>
+                      </div>
+                      <div>
+                        <div class="ui-small">Horario</div>
+                        <div class="ui-row">
+                          <div class="ui-name">
+                            Lunes a viernes
+                            <div class="ui-small">08:00 a 22:00</div>
+                          </div>
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ui-tabs">
+                      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>Hoy</span>
+                      <span class="is-on"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" /></svg>Bloqueo</span>
+                      <span><svg viewBox="0 0 24 24"><path d="M5 19v-6M10 19V7M15 19v-9M20 19V4" /></svg>Actividad</span>
+                      <span><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></svg>Ajustes</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="step">
+              <div>
+                <span class="step-number">2</span>
+                <h3>Camina</h3>
+                <p>Cada 100 pasos ganas 1 minuto. Ese número lo decides tú.</p>
+              </div>
+              <div class="crop">
+                <div class="phone" aria-hidden="true">
+                  <div class="screen">
+                    <div class="screen-status">
+                      <span>08:41</span>
+                      <svg viewBox="0 0 22 11" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" /><rect x="2" y="2" width="15" height="7" rx="1.2" fill="currentColor" /><rect x="20" y="3.5" width="1.6" height="4" rx="0.8" fill="currentColor" /></svg>
+                    </div>
+                    <div class="screen-body">
+                      <div class="ui-title">Actividad</div>
+                      <div class="ui-segmented">
+                        <span class="is-on">Hoy</span>
+                        <span class="ui-muted">Semana</span>
+                      </div>
+                      <div class="ui-stack">
+                        <b class="ui-figure-lg">5200</b>
+                        <span class="ui-muted">de 8000 pasos</span>
+                        <div class="track"><i></i></div>
+                      </div>
+                      <div class="ui-figures">
+                        <div><b class="ui-figure">52 min</b><span class="ui-small">Ganados</span></div>
+                        <div><b class="ui-figure">10 min</b><span class="ui-small">Usados</span></div>
+                      </div>
+                    </div>
+                    <div class="ui-tabs">
+                      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>Hoy</span>
+                      <span><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" /></svg>Bloqueo</span>
+                      <span class="is-on"><svg viewBox="0 0 24 24"><path d="M5 19v-6M10 19V7M15 19v-9M20 19V4" /></svg>Actividad</span>
+                      <span><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></svg>Ajustes</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="step">
+              <div>
+                <span class="step-number">3</span>
+                <h3>Usa tus minutos</h3>
+                <p>Eliges cuántos y la app queda libre ese tiempo.</p>
+              </div>
+              <div class="crop crop-bottom">
+                <div class="phone" aria-hidden="true">
+                  <div class="screen">
+                    <div class="screen-status">
+                      <span>08:41</span>
+                      <svg viewBox="0 0 22 11" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" /><rect x="2" y="2" width="15" height="7" rx="1.2" fill="currentColor" /><rect x="20" y="3.5" width="1.6" height="4" rx="0.8" fill="currentColor" /></svg>
+                    </div>
+                    <div class="screen-body">
+                      <div class="ui-head">
+                        <div>
+                          <div class="ui-title">Bloqueo activo</div>
+                          <div class="ui-muted">Hasta las 22:00</div>
+                        </div>
+                        <span class="ui-link">Pausar</span>
+                      </div>
+                      <div class="ui-stack ui-center">
+                        <div class="dial">
+                          <svg viewBox="0 0 240 240" aria-hidden="true">
+                            <path class="off" d="M9.7 155.8L19.2 152.8M6.5 144.1L16.3 142M4.6 132.1L14.6 131.1M4.6 107.9L14.6 108.9M6.5 95.9L16.3 98M9.7 84.2L19.2 87.2M14 72.8L23.2 76.9M26.2 51.8L34.2 57.7M33.8 42.4L41.2 49.1M42.4 33.8L49.1 41.2M51.8 26.2L57.7 34.2M72.8 14L76.9 23.2M84.2 9.7L87.2 19.2M95.9 6.5L98 16.3M107.9 4.6L108.9 14.6" />
+                            <path class="off-major" d="M4 120L20 120M19.5 62L33.4 70M62 19.5L70 33.4" />
+                            <path class="on" d="M132.1 4.6L131.1 14.6M144.1 6.5L142 16.3M155.8 9.7L152.8 19.2M167.2 14L163.1 23.2M188.2 26.2L182.3 34.2M197.6 33.8L190.9 41.2M206.2 42.4L198.8 49.1M213.8 51.8L205.8 57.7M226 72.8L216.8 76.9M230.3 84.2L220.8 87.2M233.5 95.9L223.7 98M235.4 107.9L225.4 108.9M235.4 132.1L225.4 131.1M233.5 144.1L223.7 142M230.3 155.8L220.8 152.8M226 167.2L216.8 163.1M213.8 188.2L205.8 182.3M206.2 197.6L198.8 190.9M197.6 206.2L190.9 198.8M188.2 213.8L182.3 205.8M167.2 226L163.1 216.8M155.8 230.3L152.8 220.8M144.1 233.5L142 223.7M132.1 235.4L131.1 225.4M107.9 235.4L108.9 225.4M95.9 233.5L98 223.7M84.2 230.3L87.2 220.8M72.8 226L76.9 216.8M51.8 213.8L57.7 205.8M42.4 206.2L49.1 198.8M33.8 197.6L41.2 190.9M26.2 188.2L34.2 182.3M14 167.2L23.2 163.1" />
+                            <path class="on-major" d="M120 4L120 20M178 19.5L170 33.4M220.5 62L206.6 70M236 120L220 120M220.5 178L206.6 170M178 220.5L170 206.6M120 236L120 220M62 220.5L70 206.6M19.5 178L33.4 170" />
+                            <line class="hand" x1="120" y1="36" x2="120" y2="2" style="transform: rotate(252deg)" />
+                          </svg>
+                          <div class="dial-label">
+                            <b>42</b>
+                            <span>min</span>
+                          </div>
+                        </div>
+                        <div class="ui-progress ui-stack">
+                          <span class="ui-muted">5200 de 8000 pasos</span>
+                          <div class="track"><i></i></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="ui-row">
+                          <span class="ui-badge">I</span>
+                          <span class="ui-name">Instagram</span>
+                          <span class="ui-btn ui-btn-sm">Usar</span>
+                        </div>
+                        <div class="ui-row">
+                          <span class="ui-badge">T</span>
+                          <span class="ui-name">TikTok</span>
+                          <span class="ui-btn ui-btn-sm">Usar</span>
+                        </div>
+                        <div class="ui-row">
+                          <span class="ui-badge">Y</span>
+                          <span class="ui-name">YouTube</span>
+                          <span class="ui-left">Quedan 8 min</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="ui-tabs">
+                      <span class="is-on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>Hoy</span>
+                      <span><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" /><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" /></svg>Bloqueo</span>
+                      <span><svg viewBox="0 0 24 24"><path d="M5 19v-6M10 19V7M15 19v-9M20 19V4" /></svg>Actividad</span>
+                      <span><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></svg>Ajustes</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 
       <section class="section" id="demo">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="kicker">El trato</p>
-            <h2>Caminas. Ganas. Entras.</h2>
-            <p>
-              Eliges las apps. Cada paso suma minutos. El siguiente Reel se
-              abre cuando tú quieras.
+        <div class="wrap split demo" data-demo>
+          <div>
+            <div class="head">
+              <h2>Abre una app bloqueada</h2>
+              <p class="lead">Esto ves al entrar. Si tienes minutos, eliges cuántos usar.</p>
+            </div>
+            <div class="chips" role="group" aria-label="Apps de ejemplo">
+              <button class="chip" type="button" data-app="Instagram" aria-pressed="true">Instagram</button>
+              <button class="chip" type="button" data-app="TikTok" aria-pressed="false">TikTok</button>
+              <button class="chip" type="button" data-app="YouTube" aria-pressed="false">YouTube</button>
+            </div>
+            <p class="demo-note">
+              <span role="status" data-demo-note></span>
+              <button class="link" type="button" data-demo-reset hidden>Empezar de nuevo</button>
             </p>
           </div>
-
-          <ol class="how">
-            <li class="how-step">
-              <span class="how-num">1</span>
-              <h3>Eliges las apps</h3>
-              <p>Instagram, TikTok, YouTube. Las que te tiran del dedo.</p>
-            </li>
-            <li class="how-step">
-              <span class="how-num">2</span>
-              <h3>Caminas</h3>
-              <p>Cada paso suma minutos. Los gastas cuando quieras.</p>
-            </li>
-            <li class="how-step">
-              <span class="how-num">3</span>
-              <h3>Entras</h3>
-              <p>El candado se abre con el tiempo que ganaste.</p>
-            </li>
-          </ol>
-
-          <div class="demo-panel">
-            <div class="demo-copy">
-              <p class="kicker">El candado</p>
-              <h3 class="demo-title">Intenta abrir Instagram.</h3>
-              <p>Pulsa una app. Eso ves cuando se acaba el tiempo.</p>
-              <div class="dock" role="group" aria-label="Apps de ejemplo">
-                <button
-                  class="dock-app is-on"
-                  type="button"
-                  data-app="instagram"
-                  aria-pressed="true"
-                >
-                  <span class="glyph">Ig</span>
-                  <span>
-                    <strong>Instagram</strong>
-                    <small>Reels en pausa</small>
-                  </span>
-                </button>
-                <button
-                  class="dock-app"
-                  type="button"
-                  data-app="tiktok"
-                  aria-pressed="false"
-                >
-                  <span class="glyph">Tt</span>
-                  <span>
-                    <strong>TikTok</strong>
-                    <small>For You en pausa</small>
-                  </span>
-                </button>
-                <button
-                  class="dock-app"
-                  type="button"
-                  data-app="youtube"
-                  aria-pressed="false"
-                >
-                  <span class="glyph">Yt</span>
-                  <span>
-                    <strong>YouTube</strong>
-                    <small>El siguiente, a pie</small>
-                  </span>
-                </button>
+          <div class="phone phone-demo">
+            <div class="screen">
+              <div class="screen-status" aria-hidden="true">
+                <span>08:41</span>
+                <svg viewBox="0 0 22 11" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor" /><rect x="2" y="2" width="15" height="7" rx="1.2" fill="currentColor" /><rect x="20" y="3.5" width="1.6" height="4" rx="0.8" fill="currentColor" /></svg>
               </div>
-            </div>
-            <div class="phone phone-lock" aria-live="polite">
-              <div class="phone-screen">
-                <div class="lock-card" data-lock-card>
-                  <p class="kicker" style="margin: 0">Acceso bloqueado</p>
-                  <span class="chip chip-warn">Bloqueada</span>
-                  <h3 data-lock-name>INSTAGRAM</h3>
-                  <p class="steps-line" data-lock-steps>Hoy llevas 4.280 pasos</p>
-                  <p class="muted" style="margin: 0; font-size: 0.82rem" data-lock-remain>
-                    Te faltan 20 pasos para desbloquear 1 minuto.
-                  </p>
-                  <div class="bar-track"><div class="bar-fill"></div></div>
-                  <div class="lock-stats">
-                    <div>
-                      <small>Disponibles</small>
-                      <b data-lock-available>42 min</b>
-                    </div>
-                    <div>
-                      <small>A canjear</small>
-                      <b data-lock-cost>10 min</b>
+              <div class="screen-body screen-lock">
+                <div class="lock-top">
+                  <span class="ui-badge ui-badge-lg" aria-hidden="true" data-demo-badge>I</span>
+                  <p class="ui-display" aria-live="polite" data-demo-title>Instagram está bloqueada</p>
+                  <div class="dial">
+                    <svg viewBox="0 0 240 240" aria-hidden="true">
+                      <path class="off" d="M9.7 155.8L19.2 152.8M6.5 144.1L16.3 142M4.6 132.1L14.6 131.1M4.6 107.9L14.6 108.9M6.5 95.9L16.3 98M9.7 84.2L19.2 87.2M14 72.8L23.2 76.9M26.2 51.8L34.2 57.7M33.8 42.4L41.2 49.1M42.4 33.8L49.1 41.2M51.8 26.2L57.7 34.2M72.8 14L76.9 23.2M84.2 9.7L87.2 19.2M95.9 6.5L98 16.3M107.9 4.6L108.9 14.6" />
+                      <path class="off-major" d="M4 120L20 120M19.5 62L33.4 70M62 19.5L70 33.4" />
+                      <path class="on" d="M132.1 4.6L131.1 14.6M144.1 6.5L142 16.3M155.8 9.7L152.8 19.2M167.2 14L163.1 23.2M188.2 26.2L182.3 34.2M197.6 33.8L190.9 41.2M206.2 42.4L198.8 49.1M213.8 51.8L205.8 57.7M226 72.8L216.8 76.9M230.3 84.2L220.8 87.2M233.5 95.9L223.7 98M235.4 107.9L225.4 108.9M235.4 132.1L225.4 131.1M233.5 144.1L223.7 142M230.3 155.8L220.8 152.8M226 167.2L216.8 163.1M213.8 188.2L205.8 182.3M206.2 197.6L198.8 190.9M197.6 206.2L190.9 198.8M188.2 213.8L182.3 205.8M167.2 226L163.1 216.8M155.8 230.3L152.8 220.8M144.1 233.5L142 223.7M132.1 235.4L131.1 225.4M107.9 235.4L108.9 225.4M95.9 233.5L98 223.7M84.2 230.3L87.2 220.8M72.8 226L76.9 216.8M51.8 213.8L57.7 205.8M42.4 206.2L49.1 198.8M33.8 197.6L41.2 190.9M26.2 188.2L34.2 182.3M14 167.2L23.2 163.1" />
+                      <path class="on-major" d="M120 4L120 20M178 19.5L170 33.4M220.5 62L206.6 70M236 120L220 120M220.5 178L206.6 170M178 220.5L170 206.6M120 236L120 220M62 220.5L70 206.6M19.5 178L33.4 170" />
+                      <line class="hand" x1="120" y1="36" x2="120" y2="2" style="transform: rotate(252deg)" />
+                    </svg>
+                    <div class="dial-label">
+                      <b data-demo-min>42</b>
+                      <span data-demo-unit>min</span>
                     </div>
                   </div>
-                  <span class="btn btn-primary" data-lock-cta>Usar créditos · 10 min</span>
-                  <span class="btn btn-ghost">Sigue moviéndote</span>
+                  <p class="ui-muted" data-demo-hint hidden>Faltan 20 pasos para 1 minuto</p>
+                </div>
+                <div class="ui-stack" data-demo-ready>
+                  <div class="ui-stepper">
+                    <button type="button" aria-label="Un minuto menos" data-demo-less><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+                    <div>
+                      <b class="ui-figure" data-demo-selected>10</b>
+                      <span class="ui-small">minutos</span>
+                    </div>
+                    <button type="button" aria-label="Un minuto más" data-demo-more><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                  </div>
+                  <button class="ui-btn" type="button" data-demo-use>Usar 10 minutos</button>
+                  <button class="ui-btn ui-btn-ghost" type="button" data-demo-exit>Salir</button>
+                </div>
+                <div class="ui-stack" data-demo-free hidden>
+                  <button class="ui-btn" type="button" data-demo-open>Abrir Instagram</button>
+                </div>
+                <div class="ui-stack" data-demo-empty hidden>
+                  <button class="ui-btn" type="button" data-demo-walk>Salir y caminar</button>
+                  <button class="ui-btn ui-btn-ghost" type="button" data-demo-paso>Abrir Paso a Paso</button>
                 </div>
               </div>
             </div>
@@ -244,234 +338,114 @@
         </div>
       </section>
 
-      <section class="section" id="hoy">
-        <div class="wrap split">
-          <div class="phone" aria-hidden="true">
-            <div class="phone-screen">
-              <div class="status"><span>08:41</span><span>Paso</span></div>
-              <div class="phone-body">
-                <div class="phone-head">
-                  <div>
-                    <p class="kicker" style="margin: 0">Buenos días</p>
-                    <strong>Paso a Paso</strong>
-                  </div>
-                  <span class="chip chip-warn">Bloqueando ahora</span>
-                </div>
-                <div class="ring-wrap">
-                  <svg class="ring" viewBox="0 0 120 120">
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="52"
-                      fill="none"
-                      stroke="#1a3d30"
-                      stroke-width="10"
-                    />
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="52"
-                      fill="none"
-                      stroke="#3ee6a0"
-                      stroke-width="10"
-                      stroke-linecap="round"
-                      stroke-dasharray="326.7"
-                      stroke-dashoffset="95"
-                      transform="rotate(-90 60 60)"
-                    />
-                  </svg>
-                  <div class="ring-label">
-                    <b>4.280</b>
-                    <span>pasos hoy</span>
-                  </div>
-                </div>
-                <div class="ui-card">
-                  <span class="kicker" style="margin: 0">Tiempo ganado</span>
-                  <span class="earned">42 min</span>
-                  <span class="muted" style="font-size: 0.75rem">
-                    Listos para cuando quieras.
-                  </span>
-                </div>
-                <div class="ui-card">
-                  <span class="ui-title">Tiempo listo por app</span>
-                  <div class="app-row">
-                    <span><b>1. Instagram</b> <span class="chip chip-warn">Aún bloqueada</span></span>
-                    <em>12 min</em>
-                  </div>
+      <section class="section" id="calculadora">
+        <div class="wrap split" data-calc>
+          <div>
+            <div class="head">
+              <h2>Tú decides cuántos pasos vale 1 minuto</h2>
+            </div>
+            <div class="calc-questions">
+              <div>
+                <h3 id="label-steps">Pasos por minuto</h3>
+                <div class="chips" role="group" aria-labelledby="label-steps">
+                  <button class="chip" type="button" data-steps="50" aria-pressed="false">50</button>
+                  <button class="chip" type="button" data-steps="100" aria-pressed="true">100</button>
+                  <button class="chip" type="button" data-steps="150" aria-pressed="false">150</button>
+                  <button class="chip" type="button" data-steps="200" aria-pressed="false">200</button>
+                  <button class="chip" type="button" data-steps="300" aria-pressed="false">300</button>
                 </div>
               </div>
-              <div class="tabs">
-                <span class="on">Hoy</span>
-                <span>Apps</span>
-                <span>Actividad</span>
-                <span>Horarios</span>
-                <span>Ajustes</span>
+              <div>
+                <h3 id="label-goal">Objetivo diario</h3>
+                <div class="chips" role="group" aria-labelledby="label-goal">
+                  <button class="chip" type="button" data-goal="4000" aria-pressed="false">4000</button>
+                  <button class="chip" type="button" data-goal="6000" aria-pressed="true">6000</button>
+                  <button class="chip" type="button" data-goal="8000" aria-pressed="false">8000</button>
+                  <button class="chip" type="button" data-goal="10000" aria-pressed="false">10.000</button>
+                </div>
               </div>
             </div>
           </div>
-          <div class="punches">
-            <p class="kicker">Tu lista</p>
-            <h2>WhatsApp sigue. Instagram no.</h2>
-            <article class="punch">
-              <h3>El candado va donde tú digas</h3>
-              <p>
-                Instagram, TikTok, YouTube. WhatsApp, Maps y el correo siguen
-                en su sitio.
-              </p>
-            </article>
-            <article class="punch">
-              <h3>Tu semana</h3>
-              <p>Lunes a viernes a las 08:00. El sábado, libre.</p>
-            </article>
-            <article class="punch">
-              <h3>Tú eliges el momento</h3>
-              <p>
-                Ganas minutos por la mañana. Los gastas esta noche. Instagram
-                espera.
-              </p>
-            </article>
-            <article class="punch">
-              <h3>Todo en tu teléfono</h3>
-              <p>Tus pasos, tus reglas, tu aparato.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="precio">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="kicker">Tu trato</p>
-            <h2>Cien pasos. Un minuto. <span class="h1-break">El precio lo pones tú.</span></h2>
-            <p>
-              Hazlo fácil o hazlo exigente. Tú fijas cuánto vale un Reel.
-            </p>
-          </div>
-          <div class="price-panel" data-calc>
-            <div>
-              <p class="kicker" id="label-steps">Pasos para 1 minuto</p>
-              <div class="presets" role="group" aria-labelledby="label-steps">
-                <button class="preset" type="button" data-steps="50" aria-pressed="false">50</button>
-                <button class="preset is-on" type="button" data-steps="100" aria-pressed="true">100</button>
-                <button class="preset" type="button" data-steps="150" aria-pressed="false">150</button>
-                <button class="preset" type="button" data-steps="200" aria-pressed="false">200</button>
-                <button class="preset" type="button" data-steps="300" aria-pressed="false">300</button>
-              </div>
-              <p class="kicker" id="label-goal">Objetivo diario</p>
-              <div class="presets" role="group" aria-labelledby="label-goal">
-                <button class="preset" type="button" data-goal="4000" aria-pressed="false">4.000</button>
-                <button class="preset is-on" type="button" data-goal="6000" aria-pressed="true">6.000</button>
-                <button class="preset" type="button" data-goal="8000" aria-pressed="false">8.000</button>
-                <button class="preset" type="button" data-goal="10000" aria-pressed="false">10.000</button>
+          <div class="calc-result">
+            <div class="dial" aria-hidden="true">
+              <svg viewBox="0 0 240 240" aria-hidden="true">
+                <path class="off" d="" />
+                <path class="off-major" d="" />
+                <path class="on" d="M132.1 4.6L131.1 14.6M144.1 6.5L142 16.3M155.8 9.7L152.8 19.2M167.2 14L163.1 23.2M188.2 26.2L182.3 34.2M197.6 33.8L190.9 41.2M206.2 42.4L198.8 49.1M213.8 51.8L205.8 57.7M226 72.8L216.8 76.9M230.3 84.2L220.8 87.2M233.5 95.9L223.7 98M235.4 107.9L225.4 108.9M235.4 132.1L225.4 131.1M233.5 144.1L223.7 142M230.3 155.8L220.8 152.8M226 167.2L216.8 163.1M213.8 188.2L205.8 182.3M206.2 197.6L198.8 190.9M197.6 206.2L190.9 198.8M188.2 213.8L182.3 205.8M167.2 226L163.1 216.8M155.8 230.3L152.8 220.8M144.1 233.5L142 223.7M132.1 235.4L131.1 225.4M107.9 235.4L108.9 225.4M95.9 233.5L98 223.7M84.2 230.3L87.2 220.8M72.8 226L76.9 216.8M51.8 213.8L57.7 205.8M42.4 206.2L49.1 198.8M33.8 197.6L41.2 190.9M26.2 188.2L34.2 182.3M14 167.2L23.2 163.1M9.7 155.8L19.2 152.8M6.5 144.1L16.3 142M4.6 132.1L14.6 131.1M4.6 107.9L14.6 108.9M6.5 95.9L16.3 98M9.7 84.2L19.2 87.2M14 72.8L23.2 76.9M26.2 51.8L34.2 57.7M33.8 42.4L41.2 49.1M42.4 33.8L49.1 41.2M51.8 26.2L57.7 34.2M72.8 14L76.9 23.2M84.2 9.7L87.2 19.2M95.9 6.5L98 16.3M107.9 4.6L108.9 14.6" />
+                <path class="on-major" d="M120 4L120 20M178 19.5L170 33.4M220.5 62L206.6 70M236 120L220 120M220.5 178L206.6 170M178 220.5L170 206.6M120 236L120 220M62 220.5L70 206.6M19.5 178L33.4 170M4 120L20 120M19.5 62L33.4 70M62 19.5L70 33.4" />
+                <line class="hand" x1="120" y1="36" x2="120" y2="2" style="transform: rotate(360deg)" />
+              </svg>
+              <div class="dial-label">
+                <b data-calc-min>60</b>
+                <span>min</span>
               </div>
             </div>
-            <div class="price-result">
-              <p class="kicker">Tiempo ganado hoy</p>
-              <div class="big"><span data-calc-minutes>60</span> min</div>
-              <p data-calc-copy>
-                6.000 pasos. 60 minutos de Instagram.
-              </p>
-              <a class="btn btn-primary price-cta" data-play>Instalar en Google Play</a>
-            </div>
+            <p role="status" data-calc-copy>Con 6000 pasos al día ganas 60 min.</p>
           </div>
         </div>
       </section>
 
       <section class="section" id="plus">
         <div class="wrap">
-          <div class="section-head">
-            <p class="kicker">Paso Plus</p>
-            <h2>Más apps. Un horario para cada día.</h2>
-            <p>
-              Plus es lista ilimitada, un horario por día y historial completo.
-            </p>
+          <div class="head">
+            <h2>Gratis y Plus</h2>
+            <p class="lead">Bloquear, caminar y usar tus minutos es gratis. Plus quita los límites.</p>
           </div>
-          <div class="plus-table-wrap">
-            <table class="plus-table">
-              <caption class="sr-only">Comparación del plan gratis y Paso Plus</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Qué incluye</th>
-                  <th scope="col">Gratis</th>
-                  <th scope="col">Plus</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Apps</th>
-                  <td>Hasta 3</td>
-                  <td class="plus">Ilimitadas</td>
-                </tr>
-                <tr>
-                  <th scope="row">Horario</th>
-                  <td>Uno para todos los días</td>
-                  <td class="plus">Distinto cada día</td>
-                </tr>
-                <tr>
-                  <th scope="row">Cada sesión</th>
-                  <td>10 minutos</td>
-                  <td class="plus">Tú eliges</td>
-                </tr>
-                <tr>
-                  <th scope="row">Historial</th>
-                  <td>Solo hoy</td>
-                  <td class="plus">Completo</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="plus-plans">
-            <article class="plan featured">
-              <span class="chip chip-accent">Mejor precio</span>
-              <h3>Anual</h3>
-              <p class="plan-meta">40 USD · al año</p>
-              <p>Para quien lo usa cada día.</p>
-              <a class="btn btn-primary" data-play>Probar 7 días</a>
-            </article>
-            <article class="plan">
-              <h3>Mensual</h3>
-              <p class="plan-meta">4.99 USD · al mes</p>
-              <p>Mes a mes.</p>
-            </article>
-            <article class="plan">
-              <h3>De por vida</h3>
-              <p class="plan-meta">100 USD · pago único</p>
-              <p>Una vez. Para siempre.</p>
-            </article>
-          </div>
-          <p class="plus-note">El precio lo ves en la app.</p>
+          <table class="plus" role="table">
+            <caption class="sr-only">Qué incluye el plan gratis y qué incluye Paso Plus</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <td role="cell"></td>
+                <th role="columnheader" scope="col">Gratis</th>
+                <th role="columnheader" scope="col">Plus</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row">Apps</th>
+                <td role="cell" data-plan="Gratis">Hasta 3</td>
+                <td role="cell" data-plan="Plus">Ilimitadas</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Horario</th>
+                <td role="cell" data-plan="Gratis">Las mismas horas cada día</td>
+                <td role="cell" data-plan="Plus">Horas distintas cada día</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Actividad</th>
+                <td role="cell" data-plan="Gratis">Hoy</td>
+                <td role="cell" data-plan="Plus">Semana, racha y días anteriores</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Pasos por minuto y objetivo</th>
+                <td role="cell" data-plan="Gratis">Opciones fijas</td>
+                <td role="cell" data-plan="Plus">Tus propios números</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="plus-note">Los precios se ven en la app. Se paga y se cancela en Google Play.</p>
         </div>
       </section>
 
-      <section class="close">
-        <div class="wrap">
-          <p class="kicker">El siguiente Reel</p>
-          <h2>Está a unos pocos pasos. No a un toque.</h2>
-          <p class="lead">
-            Elige tres apps. Pon un horario. Mañana Instagram se gana
-            caminando.
-          </p>
-          <div class="actions">
-            <a class="btn btn-primary" data-play>Instalar en Google Play</a>
-            <a class="btn btn-ghost" href="#demo">Ver el candado</a>
-          </div>
+      <section class="section">
+        <div class="wrap close">
+          <h2>Primero caminas. Después abres.</h2>
+          <p class="lead">Sin cuenta. Tus pasos y tu lista de apps no salen del teléfono.</p>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.saludapp" target="_blank" rel="noopener noreferrer">Instalar en Google Play</a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="wrap foot">
-        <span>Paso a Paso · Android</span>
-        <span>
-          <a href="privacidad.html#politica">Privacidad</a>
-          ·
-          <a href="privacidad.html#terminos">Términos</a>
-        </span>
+        <span>Paso a Paso para Android</span>
+        <a href="privacidad.html#politica">Privacidad</a>
+        <a href="privacidad.html#terminos">Términos</a>
       </div>
     </footer>
 
     <div class="mobile-cta">
-      <a class="btn btn-primary" data-play>Instalar en Google Play</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.saludapp" target="_blank" rel="noopener noreferrer">Instalar en Google Play</a>
     </div>
 
     <script src="landing.js" defer></script>

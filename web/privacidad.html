@@ -12,18 +12,52 @@
     <link rel="icon" href="favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <style>
+      @font-face {
+        font-family: "Archivo";
+        src: url("fonts/Archivo-Regular.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Archivo";
+        src: url("fonts/Archivo-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Archivo Condensed";
+        src: url("fonts/ArchivoCondensed-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+
+      /* Misma paleta que src/theme.ts y landing.css */
       :root {
-        --bg: #0c100e;
-        --ink: #f3f7f4;
-        --muted: #8b9d93;
-        --card: #161c19;
-        --card-high: #1c2420;
-        --line: #2a3530;
-        --accent: #3ee6a0;
-        --accent-soft: #1a3d30;
-        --accent-fg: #04150e;
-        --radius: 16px;
-        --max: 42rem;
+        color-scheme: light dark;
+        --bg: #ecedea;
+        --ink: #1a1c1e;
+        --muted: #62666a;
+        --line: #d3d5d1;
+        --accent-text: #865b00;
+        --button: #1a1c1e;
+        --button-ink: #f8f8f6;
+        --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --condensed: "Archivo Condensed", "Archivo", "Arial Narrow", sans-serif;
+        --max: 44rem;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17191b;
+          --ink: #ecedea;
+          --muted: #9a9ea1;
+          --line: #303437;
+          --accent-text: #f2b321;
+          --button: #ecedea;
+          --button-ink: #17191b;
+        }
       }
 
       * {
@@ -32,6 +66,7 @@
 
       html {
         scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
       }
 
       section,
@@ -45,23 +80,17 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-          Helvetica, Arial, sans-serif;
-        font-size: 1.05rem;
-        line-height: 1.65;
+        font: 400 1.0625rem/1.65 var(--sans);
       }
 
       a {
-        color: var(--accent);
-        text-decoration: none;
-      }
-
-      a:hover {
-        text-decoration: underline;
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
       }
 
       :focus-visible {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--accent-text);
         outline-offset: 3px;
       }
 
@@ -69,12 +98,13 @@
         position: absolute;
         left: 1rem;
         top: -4rem;
-        background: var(--accent);
-        color: var(--accent-fg);
-        padding: 0.6rem 1rem;
-        border-radius: 999px;
+        background: var(--button);
+        color: var(--button-ink);
+        padding: 0.7rem 1.1rem;
+        border-radius: 10px;
         z-index: 20;
-        font-weight: 700;
+        font-weight: 600;
+        text-decoration: none;
       }
 
       .skip:focus {
@@ -83,11 +113,10 @@
 
       header {
         border-bottom: 1px solid var(--line);
-        background: rgba(12, 16, 14, 0.92);
+        background: var(--bg);
         position: sticky;
         top: 0;
         z-index: 2;
-        backdrop-filter: blur(12px);
       }
 
       .bar,
@@ -101,7 +130,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        min-height: 4rem;
+        min-height: 4.5rem;
         gap: 1rem;
       }
 
@@ -109,138 +138,135 @@
         display: flex;
         align-items: center;
         gap: 0.7rem;
-        color: inherit;
-        font-weight: 700;
-        letter-spacing: -0.03em;
+        font: 600 1.375rem/1 var(--condensed);
+        text-decoration: none;
       }
 
       .brand img {
         width: 2rem;
         height: 2rem;
-        border-radius: 8px;
       }
 
-      nav {
+      header nav {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.35rem 1rem;
-        font-size: 0.92rem;
-        color: var(--muted);
+        gap: 0.35rem 1.5rem;
+        font-size: 0.9375rem;
       }
 
-      nav a {
+      header nav a {
         color: var(--muted);
-      }
-
-      nav a:hover {
-        color: var(--ink);
         text-decoration: none;
       }
 
-      main {
-        padding: 2.5rem 0 4rem;
+      header nav a:hover {
+        color: var(--ink);
+      }
+
+      main.wrap {
+        padding-top: clamp(3rem, 8vw, 5.5rem);
+        padding-bottom: 5rem;
       }
 
       .hero {
-        margin-bottom: 2rem;
+        margin-bottom: 3rem;
       }
 
       .kicker {
-        color: var(--accent);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        margin: 0 0 0.75rem;
+        color: var(--muted);
+      }
+
+      h1,
+      h2 {
+        font-family: var(--condensed);
+        font-weight: 600;
+        letter-spacing: -0.006em;
+        text-wrap: balance;
+        word-spacing: 0.05em;
       }
 
       h1 {
-        margin: 0.35rem 0 0.6rem;
-        font-size: clamp(1.8rem, 4vw, 2.4rem);
-        letter-spacing: -0.04em;
-        line-height: 1.15;
+        margin: 0 0 1rem;
+        font-size: clamp(2.5rem, 6vw, 3.75rem);
+        line-height: 1;
       }
 
       h2 {
-        margin: 0 0 0.7rem;
-        font-size: 1.15rem;
-        letter-spacing: -0.02em;
+        margin: 0 0 0.9rem;
+        font-size: 1.75rem;
+        line-height: 1.1;
       }
 
       p {
-        margin: 0 0 0.85rem;
-        color: #d5ddd8;
+        margin: 0 0 1rem;
       }
 
       .meta {
         color: var(--muted);
-        font-size: 0.95rem;
-        margin-bottom: 1.25rem;
+        font-size: 0.9375rem;
+        margin-bottom: 1.5rem;
       }
 
       .toc,
       section {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 1.25rem 1.35rem;
-        margin-bottom: 1rem;
-      }
-
-      .toc h2 {
-        color: var(--muted);
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        border-top: 1px solid var(--line);
+        padding: 2.25rem 0 1.5rem;
       }
 
       .toc ol {
         margin: 0;
-        padding-left: 1.2rem;
+        padding-left: 1.9rem;
         color: var(--muted);
       }
 
       .toc li {
-        margin: 0.25rem 0;
+        margin: 0.35rem 0;
+      }
+
+      .toc a {
+        color: var(--ink);
       }
 
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.92rem;
-        margin: 0.4rem 0 0.2rem;
+        font-size: 0.9375rem;
+        margin: 0.5rem 0 1rem;
       }
 
       th,
       td {
         text-align: left;
         vertical-align: top;
-        padding: 0.55rem 0.4rem;
+        padding: 0.8rem 1rem 0.8rem 0;
         border-bottom: 1px solid var(--line);
       }
 
       th {
         color: var(--muted);
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        font-weight: 700;
+        font-weight: 400;
       }
 
       ul {
-        margin: 0 0 0.4rem;
+        margin: 0 0 1rem;
         padding-left: 1.2rem;
-        color: #d5ddd8;
       }
 
       li + li {
         margin-top: 0.35rem;
       }
 
+      code {
+        font-size: 0.9em;
+        overflow-wrap: anywhere;
+      }
+
       footer {
         border-top: 1px solid var(--line);
         color: var(--muted);
-        font-size: 0.88rem;
-        padding: 1.5rem 0 2.5rem;
+        font-size: 0.9375rem;
+        padding: 2.25rem 0;
       }
 
       @media (max-width: 640px) {
@@ -256,35 +282,22 @@
         }
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
       @media print {
-        body {
-          background: #fff;
-          color: #111;
+        :root {
+          --bg: #fff;
+          --ink: #111;
+          --muted: #444;
+          --line: #ccc;
         }
 
-        header,
-        .toc {
+        header {
           position: static;
-          background: #fff;
-        }
-
-        p,
-        li,
-        td,
-        .meta,
-        footer,
-        nav {
-          color: #222;
-        }
-
-        section,
-        .toc {
-          border-color: #ccc;
-          background: #fff;
-        }
-
-        a {
-          color: #0a5;
         }
       }
     </style>

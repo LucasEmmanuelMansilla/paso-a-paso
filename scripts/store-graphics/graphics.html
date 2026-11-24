@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<!--
+  Plantilla de las gráficas. La abre render.mjs, que dice qué pieza, formato y tema dibujar:
+  graphics.html?pieza=presentacion&formato=1x1&tema=oscuro
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gráficas de Paso a Paso</title>
+    <style>
+      @font-face {
+        font-family: "Archivo";
+        src: url("../../assets/fonts/Archivo-Regular.ttf");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Archivo";
+        src: url("../../assets/fonts/Archivo-SemiBold.ttf");
+        font-weight: 600;
+      }
+
+      @font-face {
+        font-family: "Archivo Condensed";
+        src: url("../../assets/fonts/ArchivoCondensed-SemiBold.ttf");
+      }
+
+      @font-face {
+        font-family: "Archivo ExtraCondensed";
+        src: url("../../assets/fonts/ArchivoExtraCondensed-SemiBold.ttf");
+      }
+
+      /* Misma paleta que src/theme.ts */
+      [data-tema="claro"] {
+        --bg: #ecedea;
+        --surface: #f8f8f6;
+        --sunken: #e2e3df;
+        --ink: #1a1c1e;
+        --muted: #62666a;
+        --line: #d3d5d1;
+        --tick: #c6c8c4;
+        --accent: #de9b00;
+        --frame: #1a1c1e;
+      }
+
+      [data-tema="oscuro"] {
+        --bg: #17191b;
+        --surface: #212427;
+        --sunken: #1c1f21;
+        --ink: #ecedea;
+        --muted: #9a9ea1;
+        --line: #303437;
+        --tick: #383c3f;
+        --accent: #f2b321;
+        --frame: #3a3e41;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 16px/1.4 "Archivo", sans-serif;
+      }
+
+      /* --m es el lado corto de la imagen: todo lo demás sale de ahí. */
+      .piece {
+        --pad: calc(var(--m) * 0.07);
+        position: absolute;
+        inset: 0;
+        padding: var(--pad);
+      }
+
+      h1,
+      h2 {
+        font-family: "Archivo Condensed", sans-serif;
+        font-weight: 400;
+        letter-spacing: -0.006em;
+        line-height: 0.98;
+        text-wrap: balance;
+        word-spacing: 0.05em;
+      }
+
+      h1 {
+        font-size: var(--h1);
+      }
+
+      .sub {
+        margin-top: 0.75em;
+        color: var(--muted);
+        font-size: var(--sub);
+      }
+
+      .brand {
+        display: flex;
+        gap: 0.45em;
+        align-items: center;
+        font: 400 calc(var(--m) * 0.046) / 1 "Archivo Condensed", sans-serif;
+        word-spacing: 0.05em;
+      }
+
+      .brand svg {
+        width: 1.45em;
+        height: 1.45em;
+      }
+
+      .stroke {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      /* Esfera */
+      .dial {
+        position: relative;
+        flex: none;
+        width: var(--d);
+        height: var(--d);
+      }
+
+      .dial svg {
+        display: block;
+        overflow: visible;
+        width: 100%;
+        height: 100%;
+      }
+
+      .off {
+        stroke: var(--tick);
+      }
+
+      .on {
+        stroke: var(--ink);
+      }
+
+      .hand {
+        stroke: var(--accent);
+      }
+
+      .label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .label b {
+        font: 400 calc(var(--d) * 0.37) / 0.92 "Archivo ExtraCondensed", sans-serif;
+        letter-spacing: -0.01em;
+      }
+
+      .label span {
+        color: var(--muted);
+        font-size: calc(var(--d) * 0.062);
+        line-height: 1.3;
+      }
+
+      /* Teléfono con la pantalla de bloqueo. --u equivale a 1dp en un ancho de 360dp. */
+      .phone {
+        flex: none;
+        width: calc(360 * var(--u));
+        height: calc(752 * var(--u));
+        padding: calc(8 * var(--u));
+        border-radius: calc(46 * var(--u));
+        background: var(--frame);
+      }
+
+      .screen {
+        display: flex;
+        flex-direction: column;
+        gap: calc(24 * var(--u));
+        align-items: center;
+        height: 100%;
+        padding: calc(54 * var(--u)) calc(20 * var(--u)) calc(22 * var(--u));
+        border-radius: calc(38 * var(--u));
+        background: var(--bg);
+        font-size: calc(16 * var(--u));
+        font-weight: 600;
+        line-height: calc(22 * var(--u));
+        text-align: center;
+      }
+
+      .screen h2 {
+        font-size: calc(34 * var(--u));
+        line-height: calc(36 * var(--u));
+      }
+
+      .screen .dial {
+        --d: calc(200 * var(--u));
+      }
+
+      .screen .label b {
+        font-size: calc(64 * var(--u));
+        line-height: 1;
+      }
+
+      .screen .label span {
+        font-size: calc(15 * var(--u));
+        font-weight: 400;
+        line-height: calc(22 * var(--u));
+      }
+
+      .badge {
+        display: grid;
+        place-items: center;
+        width: calc(56 * var(--u));
+        height: calc(56 * var(--u));
+        border: 1px solid var(--line);
+        border-radius: calc(14 * var(--u));
+        background: var(--sunken);
+      }
+
+      .badge svg {
+        width: calc(28 * var(--u));
+        height: calc(28 * var(--u));
+      }
+
+      .acts {
+        display: grid;
+        gap: calc(10 * var(--u));
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        padding: calc(6 * var(--u));
+        border: 1px solid var(--line);
+        border-radius: calc(20 * var(--u));
+        background: var(--surface);
+      }
+
+      .stepper i {
+        display: grid;
+        place-items: center;
+        width: calc(52 * var(--u));
+        height: calc(52 * var(--u));
+        border-radius: calc(14 * var(--u));
+        background: var(--sunken);
+      }
+
+      .stepper svg {
+        width: calc(22 * var(--u));
+        height: calc(22 * var(--u));
+      }
+
+      .stepper div {
+        flex: 1;
+        color: var(--muted);
+        font-size: calc(13 * var(--u));
+        font-weight: 400;
+        line-height: calc(18 * var(--u));
+      }
+
+      .stepper b {
+        display: block;
+        color: var(--ink);
+        font: 400 calc(32 * var(--u)) / calc(34 * var(--u)) "Archivo ExtraCondensed", sans-serif;
+      }
+
+      .ui-btn {
+        display: grid;
+        place-items: center;
+        min-height: calc(52 * var(--u));
+        border: 1px solid var(--ink);
+        border-radius: calc(14 * var(--u));
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .ui-btn.ghost {
+        border-color: var(--line);
+        background: none;
+        color: var(--ink);
+      }
+
+      /* Presentación */
+      .presentacion {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .presentacion .dial {
+        align-self: center;
+        margin: auto;
+      }
+
+      .ancho .presentacion {
+        display: grid;
+        grid-template: auto 1fr / minmax(0, 1fr) auto;
+        column-gap: var(--pad);
+      }
+
+      .ancho .presentacion .dial {
+        grid-area: 1 / 2 / 3 / 3;
+      }
+
+      .ancho .presentacion h1 {
+        align-self: end;
+      }
+
+      /* Qué hace: en vertical, el teléfono se corta justo debajo de «Usar 10 minutos». */
+      .que-hace {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--m) * 0.05);
+        padding-bottom: 0;
+      }
+
+      .que-hace .phone {
+        align-self: center;
+        margin-top: auto;
+        margin-bottom: calc(-82 * var(--u));
+      }
+
+      .ancho .que-hace,
+      .cuadrado .que-hace {
+        display: grid;
+        grid-template: auto 1fr / minmax(0, 1fr) auto;
+        column-gap: calc(var(--pad) * 0.8);
+        padding-bottom: var(--pad);
+      }
+
+      .ancho .que-hace h1,
+      .cuadrado .que-hace h1 {
+        align-self: end;
+      }
+
+      .ancho .que-hace .phone,
+      .cuadrado .que-hace .phone {
+        grid-area: 1 / 2 / 3 / 3;
+        align-self: center;
+        margin: 0;
+      }
+
+      .ancho .que-hace .phone {
+        margin-right: calc(var(--pad) * 1.2);
+      }
+
+      /* Usuarios: la escala de la esfera, en línea recta */
+      .usuarios {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0;
+      }
+
+      .usuarios .copy {
+        margin: auto 0;
+      }
+
+      .ruler {
+        flex: none;
+        height: calc(var(--m) * 0.19);
+        margin: 0 calc(var(--pad) * -1) var(--pad);
+      }
+
+      .ruler svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Utilidad: los 3 pasos */
+      .utilidad {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--m) * 0.05);
+      }
+
+      .steps {
+        display: grid;
+        flex: 1;
+        grid-template-rows: repeat(3, 1fr);
+        border-top: 1px solid var(--line);
+      }
+
+      .step {
+        display: flex;
+        gap: calc(var(--m) * 0.05);
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .step .n {
+        width: calc(var(--m) * 0.07);
+        color: var(--muted);
+        font: 400 calc(var(--m) * 0.062) / 1 "Archivo ExtraCondensed", sans-serif;
+      }
+
+      .step h2 {
+        flex: 1;
+        font-size: var(--h2);
+      }
+
+      .step .label b {
+        font-size: calc(var(--d) * 0.36);
+      }
+
+      .step .label span {
+        font-size: calc(var(--d) * 0.1);
+        line-height: 1.1;
+      }
+
+      .ancho .steps {
+        grid-template: 1fr / repeat(3, 1fr);
+        border: 0;
+      }
+
+      .ancho .step {
+        flex-direction: column;
+        gap: calc(var(--m) * 0.045);
+        align-items: flex-start;
+        justify-content: center;
+        border: 0;
+      }
+
+      .ancho .step .n {
+        display: none;
+      }
+
+      .ancho .step .dial {
+        order: -1;
+      }
+
+      .ancho .step h2 {
+        flex: none;
+      }
+
+      /* Gráfico destacado: lo importante lejos de los bordes, que Play puede recortar. */
+      .destacado h1 {
+        position: absolute;
+        top: 50%;
+        left: 92px;
+        width: 440px;
+        transform: translateY(-50%);
+      }
+
+      .destacado .dial {
+        position: absolute;
+        top: 50px;
+        right: 104px;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const query = new URLSearchParams(location.search);
+      const piece = query.get('pieza') ?? 'presentacion';
+      const format = query.get('formato') ?? '1x1';
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const m = Math.min(w, h);
+      const wide = w > h;
+
+      document.body.dataset.tema = query.get('tema') ?? 'oscuro';
+      document.body.className = wide ? 'ancho' : w === h ? 'cuadrado' : 'alto';
+
+      const px = (name, value) => document.documentElement.style.setProperty(name, `${value}px`);
+      px('--m', m);
+
+      /** Misma geometría que src/components/Dial.tsx: 60 marcas y una aguja. */
+      const dial = (percent, value, unit) => {
+        const on = Math.round((percent / 100) * 60);
+        const marks = [...Array(60).keys()].map(i => {
+          const angle = (i / 60) * Math.PI * 2;
+          const major = i % 5 === 0;
+          const at = r => [120 + Math.sin(angle) * r, 120 - Math.cos(angle) * r];
+          const [x1, y1] = at(116);
+          const [x2, y2] = at(major ? 100 : 106);
+          return `<line class="${i < on ? 'on' : 'off'}" stroke-width="${major ? 3 : 2}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+        });
+        return `<div class="dial">
+          <svg viewBox="0 0 240 240" stroke-linecap="round">
+            ${marks.join('')}
+            <line class="hand" stroke-width="5" x1="120" y1="36" x2="120" y2="2" transform="rotate(${percent * 3.6} 120 120)" />
+          </svg>
+          <div class="label"><b>${value}</b><span>${unit}</span></div>
+        </div>`;
+      };
+
+      /** La escala de la esfera en línea recta, de borde a borde. */
+      const ruler = () => {
+        const count = wide ? 72 : 46;
+        const at = Math.round(count * 0.64);
+        const height = m * 0.19;
+        const x = i => (w / count) * (i + 0.5);
+        const mark = i => {
+          const major = (i + 1) % 5 === 0;
+          return `<line class="${i < at ? 'on' : 'off'}" stroke-width="${m * (major ? 0.006 : 0.004)}" x1="${x(i)}" x2="${x(i)}" y1="${height * 0.3}" y2="${height * (major ? 0.76 : 0.6)}" />`;
+        };
+        const marks = [...Array(count).keys()].filter(i => i !== at).map(mark);
+        return `<div class="ruler">
+          <svg viewBox="0 0 ${w} ${height}" stroke-linecap="round">
+            ${marks.join('')}
+            <line class="hand" stroke-width="${m * 0.011}" x1="${x(at)}" x2="${x(at)}" y1="${height * 0.06}" y2="${height * 0.88}" />
+          </svg>
+        </div>`;
+      };
+
+      const icon = paths => `<svg class="stroke" viewBox="0 0 24 24">${paths}</svg>`;
+      const brand = `<div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round">
+          <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="2.6" />
+          <path d="M24 6.5v4" stroke="currentColor" stroke-width="2.6" />
+          <path d="M24 24 36.5 16.8" stroke="var(--accent)" stroke-width="3.6" />
+          <circle cx="24" cy="24" r="3.2" fill="currentColor" />
+        </svg>
+        Paso a Paso
+      </div>`;
+
+      /** La pantalla de bloqueo, sin nombrar una app concreta. */
+      const lockScreen = () => `<div class="phone">
+        <div class="screen">
+          <span class="badge">${icon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" />')}</span>
+          <h2>Tu app está bloqueada</h2>
+          ${dial(70, 42, 'min')}
+          <div class="acts">
+            <div class="stepper">
+              <i>${icon('<path d="M5 12h14" />')}</i>
+              <div><b>10</b>minutos</div>
+              <i>${icon('<path d="M12 5v14M5 12h14" />')}</i>
+            </div>
+            <div class="ui-btn">Usar 10 minutos</div>
+            <div class="ui-btn ghost">Salir</div>
+          </div>
+        </div>
+      </div>`;
+
+      const step = (number, title, gauge) =>
+        `<div class="step"><span class="n">${number}</span><h2>${title}</h2>${gauge}</div>`;
+
+      const PIECES = {
+        presentacion: size => {
+          px('--h1', size({ '1x1': 128, '4x5': 150, '191x1': 92, og: 92 }));
+          px('--d', size({ '1x1': 570, '4x5': 760, '191x1': 460, og: 460 }));
+          return `${brand}${dial(70, 42, 'min')}<h1>Camina y gana minutos para tus apps</h1>`;
+        },
+        'que-hace': size => {
+          px('--h1', size({ '1x1': 118, '4x5': 138, '191x1': 88 }));
+          px('--u', size({ '1x1': 1.36, '4x5': 1.42, '191x1': 0.715 }));
+          return `${brand}<h1>Tus apps se abren caminando</h1>${lockScreen()}`;
+        },
+        usuarios: size => {
+          px('--h1', size({ '1x1': 150, '4x5': 164, '191x1': 98 }));
+          px('--sub', size({ '1x1': 46, '4x5': 48, '191x1': 32 }));
+          return `${brand}
+            <div class="copy">
+              <h1>¿Abres el teléfono sin darte cuenta?</h1>
+              <p class="sub">Con Paso a Paso, primero caminas.</p>
+            </div>
+            ${ruler()}`;
+        },
+        utilidad: size => {
+          px('--h2', size({ '1x1': 92, '4x5': 96, '191x1': 46 }));
+          px('--d', size({ '1x1': 230, '4x5': 290, '191x1': 230 }));
+          return `${brand}
+            <div class="steps">
+              ${step(1, 'Camina', dial(65, 5200, 'pasos'))}
+              ${step(2, 'Gana minutos', dial((52 / 60) * 100, 52, 'min'))}
+              ${step(3, 'Úsalos en tus apps', dial((10 / 60) * 100, 10, 'min'))}
+            </div>`;
+        },
+        destacado: () => {
+          px('--h1', 76);
+          px('--d', 400);
+          return `<h1>Camina y gana minutos para tus apps</h1>${dial(70, 42, 'min')}`;
+        },
+      };
+
+      const content = PIECES[piece](values => values[format]);
+      document.body.insertAdjacentHTML('beforeend', `<div class="piece ${piece}">${content}</div>`);
+    </script>
+  </body>
+</html>
