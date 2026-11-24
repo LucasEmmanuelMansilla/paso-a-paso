@@ -1,3 +1,4 @@
+import { dayKeyFromWall } from '../../domain/clock';
 import type { DailyActivity } from '../../domain/models';
 
 export type ActivityInsights = {
@@ -5,6 +6,24 @@ export type ActivityInsights = {
   streakDays: number;
   weeklySteps: number[];
 };
+
+/** Clave del día que está `back` días antes de `dayKey`. */
+function dayKeyBefore(dayKey: string, back: number): string {
+  const date = new Date(`${dayKey}T12:00:00`);
+  date.setDate(date.getDate() - back);
+  return dayKeyFromWall(date.getTime());
+}
+
+/** Últimos 7 días por fecha, de más antiguo a hoy. Un día sin registro queda en 0. */
+function lastSevenDays(today: DailyActivity, history: DailyActivity[]): number[] {
+  const stepsByDay = new Map(history.map(day => [day.dayKey, day.steps]));
+  const week: number[] = [];
+  for (let back = 6; back >= 1; back -= 1) {
+    week.push(stepsByDay.get(dayKeyBefore(today.dayKey, back)) ?? 0);
+  }
+  week.push(today.steps);
+  return week;
+}
 
 export function buildActivityInsights(params: {
   today: DailyActivity;
@@ -21,14 +40,9 @@ export function buildActivityInsights(params: {
       break;
     }
   }
-  const weekSource = [...params.history].slice(0, 6).reverse();
-  const weeklySteps = [...weekSource.map(day => day.steps), params.today.steps];
-  while (weeklySteps.length < 7) {
-    weeklySteps.unshift(Math.round(params.today.steps * (0.35 + weeklySteps.length * 0.08)));
-  }
   return {
     calories,
     streakDays: Math.max(streak, params.today.steps > 0 ? 1 : 0),
-    weeklySteps: weeklySteps.slice(-7),
+    weeklySteps: lastSevenDays(params.today, params.history),
   };
 }

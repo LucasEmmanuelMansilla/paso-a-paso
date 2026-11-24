@@ -3,9 +3,8 @@ import { Icon, type IconName } from '../components/icons';
 
 const ICONS: Record<string, IconName> = {
   Hoy: 'today',
-  Apps: 'apps',
+  Bloqueo: 'lock',
   Actividad: 'activity',
-  Horarios: 'schedule',
   Ajustes: 'settings',
 };
 

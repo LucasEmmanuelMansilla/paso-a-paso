@@ -113,10 +113,9 @@ export function catalogWithPrices() {
     return {
       ...plan,
       title: t(`plus.plan.${plan.id}.title`),
-      subtitle: t(`plus.plan.${plan.id}.subtitle`),
       period: t(`plus.plan.${plan.id}.period`),
       cta: t(`plus.plan.${plan.id}.cta`),
-      price: product?.price ?? t('plus.pricePlay'),
+      price: product?.price ?? null,
     };
   });
 }

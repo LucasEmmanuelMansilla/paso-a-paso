@@ -1,13 +1,19 @@
 import React, { useCallback } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppText, Chip, Display, Icon, Muted, PrimaryButton, Screen, Section } from '../components/ui';
-import { PlanCompare } from '../components/PlanCompare';
+import { AppText, Display, Footer, Icon, Muted, PrimaryButton, Screen } from '../components/ui';
 import { catalogWithPrices, purchasePlan, refreshBilling } from '../application/billing';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
 import { makeStyles, radius, spacing, useTheme } from '../theme';
+
+const BENEFITS = [
+  'plus.benefitApps',
+  'plus.benefitSchedule',
+  'plus.benefitHistory',
+  'plus.benefitNumbers',
+] as const;
 
 export function PaywallScreen() {
   const styles = useStyles();
@@ -28,7 +34,7 @@ export function PaywallScreen() {
   );
 
   const busy = loading || purchasing;
-  const hidePlans =
+  const hasPlus =
     plusActive || entitlement.source === 'plus' || entitlement.source === 'unmanaged';
   const selected =
     plans.find(plan => plan.id === selectedId) ?? plans.find(plan => plan.featured) ?? plans[0];
@@ -37,19 +43,20 @@ export function PaywallScreen() {
     <Screen safeTop={false} safeBottom>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.intro}>
-          <Chip
-            label={hidePlans ? t('plus.chipPlus') : t('plus.chipFree')}
-            tone={hidePlans ? 'accent' : 'muted'}
-          />
-          <Display>{hidePlans ? t('plus.activeTitle') : t('plus.title')}</Display>
-          <Muted>{hidePlans ? t('plus.activeBody') : t('plus.subtitle')}</Muted>
+          <Display>{hasPlus ? t('plus.activeTitle') : t('plus.title')}</Display>
+          <View style={styles.benefits}>
+            {BENEFITS.map(key => (
+              <View key={key} style={styles.benefit}>
+                <Icon name="check" size={18} color={c.ink} strokeWidth={2.2} />
+                <AppText style={styles.grow}>{t(key)}</AppText>
+              </View>
+            ))}
+          </View>
         </View>
 
-        <Section title={t('plus.compareTitle')}>
-          <PlanCompare />
-        </Section>
-
-        {hidePlans ? null : (
+        {hasPlus ? (
+          <Muted>{t('plus.activeBody')}</Muted>
+        ) : (
           <View style={styles.plans} accessibilityRole="radiogroup">
             {plans.map(plan => {
               const isSelected = plan.id === selected?.id;
@@ -64,22 +71,20 @@ export function PaywallScreen() {
                     isSelected ? styles.planSelected : null,
                     pressed ? styles.pressed : null,
                   ]}>
-                  <View style={[styles.radio, isSelected ? styles.radioOn : null]}>
-                    {isSelected ? <Icon name="check" size={14} color={c.bg} strokeWidth={2.6} /> : null}
-                  </View>
                   <View style={styles.grow}>
-                    <View style={styles.planHead}>
-                      <AppText variant="subtitle">{plan.title}</AppText>
-                      {plan.featured ? <Chip label={t('plus.recommended')} tone="accent" /> : null}
-                    </View>
-                    <Muted small>{plan.subtitle}</Muted>
+                    <AppText variant="subtitle">{plan.title}</AppText>
+                    {plan.featured ? (
+                      <AppText variant="caption" tone="accentText">
+                        {t('plus.recommended')}
+                      </AppText>
+                    ) : null}
                   </View>
-                  <View style={styles.price}>
-                    <AppText variant="figure" style={styles.priceValue}>
+                  {plan.price ? (
+                    <AppText variant="figure" style={styles.price}>
                       {plan.price}
                     </AppText>
-                    <Muted small>{plan.period}</Muted>
-                  </View>
+                  ) : null}
+                  <Muted small>{plan.period}</Muted>
                 </Pressable>
               );
             })}
@@ -91,13 +96,12 @@ export function PaywallScreen() {
             {error}
           </AppText>
         ) : null}
-        {products.length === 0 && !loading && !hidePlans ? (
+        {products.length === 0 && !loading && !hasPlus ? (
           <Muted small>{t('plus.catalogHint')}</Muted>
         ) : null}
-        <Muted small>{t('plus.legal')}</Muted>
       </ScrollView>
-      {hidePlans || !selected ? null : (
-        <View style={styles.footer}>
+      {hasPlus || !selected ? null : (
+        <Footer>
           <PrimaryButton
             label={busy ? t('plus.working') : selected.cta}
             disabled={busy}
@@ -105,7 +109,10 @@ export function PaywallScreen() {
               purchasePlan(selected.productId).catch(() => undefined);
             }}
           />
-        </View>
+          <Muted small style={styles.center}>
+            {t('plus.legal')}
+          </Muted>
+        </Footer>
       )}
     </Screen>
   );
@@ -113,10 +120,18 @@ export function PaywallScreen() {
 
 const useStyles = makeStyles(c => ({
   content: {
-    gap: spacing.lg,
+    gap: spacing.xl,
     paddingBottom: spacing.lg,
   },
   intro: {
+    gap: spacing.md,
+  },
+  benefits: {
+    gap: spacing.sm,
+  },
+  benefit: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
   },
   plans: {
@@ -125,8 +140,10 @@ const useStyles = makeStyles(c => ({
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    padding: spacing.md,
+    gap: spacing.sm,
+    minHeight: 64,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: c.line,
@@ -138,39 +155,14 @@ const useStyles = makeStyles(c => ({
   pressed: {
     opacity: 0.85,
   },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: c.tick,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioOn: {
-    backgroundColor: c.ink,
-    borderColor: c.ink,
-  },
   grow: {
     flex: 1,
-    gap: 2,
-  },
-  planHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
   },
   price: {
-    alignItems: 'flex-end',
-  },
-  priceValue: {
     fontSize: 24,
     lineHeight: 26,
   },
-  footer: {
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: c.line,
+  center: {
+    textAlign: 'center',
   },
 }));

@@ -1,6 +1,6 @@
 import { MutableClock } from '../../domain/clock';
 import { emptyLedger } from '../../domain/defaults';
-import { canAffordUnlock, startUnlock } from '../startUnlock';
+import { canAffordUnlock, startEmergencyUnlock, startUnlock } from '../startUnlock';
 import type { BlockedApp } from '../../domain/models';
 
 const instagram: BlockedApp = {
@@ -85,5 +85,35 @@ describe('startUnlock', () => {
     });
     expect(result.grantedMs).toBe(3 * 60_000);
     expect(result.ledger.balanceMs).toBe(7 * 60_000);
+  });
+});
+
+describe('startEmergencyUnlock', () => {
+  it('abre la app elegida 15 minutos y los descuenta del saldo', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    const result = startEmergencyUnlock({
+      app: instagram,
+      ledger: { ...emptyLedger(clock.dayKey()), balanceMs: 20 * 60_000 },
+      sessions: [],
+      clock,
+    });
+    expect(result.grantedMs).toBe(15 * 60_000);
+    expect(result.ledger.balanceMs).toBe(5 * 60_000);
+    expect(result.sessions).toHaveLength(1);
+    expect(result.sessions[0].appId).toBe('ig');
+    expect(result.sessions[0].durationMs).toBe(15 * 60_000);
+  });
+
+  it('abre igual si el saldo no alcanza y no deja deuda', () => {
+    const clock = new MutableClock(1_700_000_000_000, 1_000);
+    const result = startEmergencyUnlock({
+      app: instagram,
+      ledger: { ...emptyLedger(clock.dayKey()), balanceMs: 4 * 60_000 },
+      sessions: [],
+      clock,
+    });
+    expect(result.grantedMs).toBe(15 * 60_000);
+    expect(result.ledger.balanceMs).toBe(0);
+    expect(result.sessions).toHaveLength(1);
   });
 });

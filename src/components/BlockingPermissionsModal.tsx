@@ -26,11 +26,11 @@ export function BlockingPermissionsModal() {
           }
           openFirstMissingBlockingSetting(status);
         }}
-        closeLabel={t('runtime.later')}
+        closeLabel={t('common.later')}
         title={t('runtime.permTitle')}
         body={status ? blockingPermissionPromptBody(status) : ''}
         actionLabel={
-          status && !status.accessibility ? t('disclosure.continue') : t('setup.openSettings')
+          status && !status.accessibility ? t('common.continue') : t('setup.openSettings')
         }
       />
       <AccessibilityDisclosureModal

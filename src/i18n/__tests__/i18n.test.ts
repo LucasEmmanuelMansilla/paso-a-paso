@@ -1,52 +1,63 @@
-import { interpolate, t, weekdayLabel } from '../index';
+import { es, interpolate, t, weekdayLabel } from '../index';
+
+/** Textos que se muestran en la app, sin los documentos legales. */
+function uiTexts(): Array<[string, string]> {
+  const texts: Array<[string, string]> = [];
+  const walk = (node: unknown, path: string) => {
+    if (typeof node === 'string') {
+      texts.push([path, node]);
+      return;
+    }
+    if (node && typeof node === 'object') {
+      Object.entries(node).forEach(([key, value]) => walk(value, path ? `${path}.${key}` : key));
+    }
+  };
+  walk(es, '');
+  return texts.filter(
+    ([path]) =>
+      !path.startsWith('privacy.') &&
+      !path.startsWith('terms.') &&
+      !path.startsWith('disclosure.a11y'),
+  );
+}
 
 describe('i18n', () => {
   it('resuelve claves anidadas en español', () => {
-    expect(t('home.enableSystem')).toBe('Activar sistema');
-    expect(t('home.earnedTitle')).toBe('Tiempo ganado');
-    expect(t('home.goToApps')).toBe('Ir a desbloquear');
-    expect(t('home.appReady')).toBe('Aún bloqueada');
-    expect(t('setup.scheduleTitle')).toBe('Elige tu horario de bloqueo');
-    expect(t('setup.a11ySamsungChip')).toBe('Samsung');
+    expect(t('tabs.block')).toBe('Bloqueo');
+    expect(t('home.blocking')).toBe('Bloqueo activo');
+    expect(t('home.pause')).toBe('Pausar');
+    expect(t('setup.scheduleTitle')).toBe('¿Cuándo se bloquean?');
     expect(t('setup.a11ySamsungTitle')).toBe('Activa el servicio de Paso a Paso');
     expect(t('setup.a11ySamsungBody')).toBe(
       'Si no ves Paso a Paso en la lista, abre Aplicaciones instaladas. Ahí aparece: entra y activa el servicio.',
     );
-    expect(t('setup.conversionTitle')).toBe('Tú decides cuántos pasos');
-    expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
-    expect(t('apps.blockSwitch')).toBe('Incluir en el bloqueo');
-    expect(t('apps.costLabel')).toBe('Minutos por cada desbloqueo');
-    expect(t('apps.unlockNow', { minutes: 10 })).toBe('Usar 10 min ahora');
-    expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
-    expect(t('apps.insufficientTitle')).toBe('No te alcanzan los minutos');
-    expect(t('apps.redeemedTitle')).toBe('App desbloqueada');
     expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
-    expect(t('schedule.confirm')).toBe('Confirmar cambios');
-    expect(t('settings.conversionConfirm')).toBe('Confirmar cambios');
-    expect(t('settings.conversionConfirmBody')).toBe(
-      '¿Quieres aplicar los nuevos valores de pasos, metros y objetivo diario?',
-    );
+    expect(t('settings.emergency')).toBe('Desbloqueo de emergencia');
     expect(t('plus.plan.yearly.title')).toBe('Anual');
-    expect(t('plus.introUnderstood')).toBe('Entendido');
-    expect(t('plus.settingsManage')).toBe('Ver planes');
-    expect(t('plus.upgradeTitle')).toBe('Actualiza tu plan');
-    expect(t('plus.upgradeClose')).toBe('Cerrar');
-    expect(t('setup.appsLimitHint')).toBe('Puedes elegir hasta 3 apps.');
+    expect(t('plus.upgradeTitle')).toBe('Disponible en Paso Plus');
+    expect(t('plus.upgradeBody.week')).toContain('Con Plus');
     expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
     expect(t('terms.plusTitle')).toBe('Paso Plus');
-    expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar 5 minutos');
-    expect(t('lock.redeemHint', { app: 'Instagram' })).toBe(
-      'Elige cuántos minutos. Al canjear, el candado desaparece y Instagram vuelve a primer plano.',
-    );
     expect(t('terms.credits')).toContain('elegir cuántos minutos');
   });
 
   it('interpola variables', () => {
     expect(interpolate('Hola {name}', { name: 'Ana' })).toBe('Hola Ana');
     expect(t('setup.step', { current: 1, total: 3 })).toBe('Paso 1 de 3');
+    expect(t('minutes.useMany', { minutes: 5 })).toBe('Usar 5 minutos');
   });
 
   it('devuelve etiquetas de día', () => {
     expect(weekdayLabel(1)).toBe('Lunes');
+  });
+
+  it('usa un solo vocabulario: minutos, usar y bloqueo', () => {
+    const banned = /cr[ée]dito|saldo|canje|candado|sistema|modo bloqueo/i;
+    expect(uiTexts().filter(([, text]) => banned.test(text))).toEqual([]);
+  });
+
+  it('no tiene párrafos: como mucho dos frases cortas', () => {
+    const long = uiTexts().filter(([, text]) => text.length > 140);
+    expect(long).toEqual([]);
   });
 });

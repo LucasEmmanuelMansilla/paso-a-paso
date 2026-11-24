@@ -7,7 +7,8 @@ import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { InstalledApp } from '../infrastructure/activity/types';
 import { useAppsStore } from '../stores/appsStore';
 import { pushNativePolicy } from '../application/runtime';
-import { canAddEnabledApp, canEnableApp } from '../domain/featureGates';
+import { canAddEnabledApp, canEnableApp, enabledCount } from '../domain/featureGates';
+import { FREE_MAX_ENABLED_APPS } from '../domain/plans';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
 import { makeStyles, spacing, useTheme } from '../theme';
@@ -15,6 +16,16 @@ import {
   filterInstalledApps,
   mergeInstalledWithSuggestions,
 } from './appPickerList';
+
+/** «2 de 3 elegidas». En Plus no hay límite, así que no hay nada que contar. */
+export function usePickerCount(): string | null {
+  const apps = useAppsStore(s => s.apps);
+  const entitlement = useEntitlement();
+  if (entitlement.plus) {
+    return null;
+  }
+  return t('picker.count', { count: enabledCount(apps), max: FREE_MAX_ENABLED_APPS });
+}
 
 export function AppPickerList({
   offerUpgrade = true,
@@ -30,7 +41,6 @@ export function AppPickerList({
   const upgrade = useUpgradePlanModal();
   const styles = useStyles();
   const { c } = useTheme();
-  const selectedCount = apps.filter(item => item.enabled).length;
 
   useEffect(() => {
     nativeAppBlock
@@ -50,7 +60,7 @@ export function AppPickerList({
 
   const denyAdd = () => {
     if (offerUpgrade) {
-      upgrade.requestUpgrade();
+      upgrade.requestUpgrade('apps');
     }
   };
 
@@ -96,11 +106,6 @@ export function AppPickerList({
           style={styles.searchField}
         />
       </View>
-      {!entitlement.plus ? (
-        <Muted small>
-          {t('picker.limitCount', { count: selectedCount, max: 3 })}
-        </Muted>
-      ) : null}
       <View>
         {filtered.map((app, index) => {
           const selected = apps.some(
@@ -135,10 +140,14 @@ export function AppPickerList({
 
 export function AppPickerScreen() {
   const styles = useStyles();
+  const count = usePickerCount();
   return (
     <Screen safeTop={false}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Muted>{t('picker.intro')}</Muted>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        {count ? <Muted>{count}</Muted> : null}
         <AppPickerList />
       </ScrollView>
     </Screen>
@@ -165,7 +174,7 @@ const useStyles = makeStyles(c => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 2,
-    paddingVertical: spacing.sm + 2,
+    minHeight: 60,
   },
   rowRule: {
     borderTopWidth: 1,

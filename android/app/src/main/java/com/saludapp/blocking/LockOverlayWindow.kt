@@ -29,7 +29,6 @@ import com.saludapp.ui.PasoTheme
 import kotlin.math.max
 
 object LockOverlayWindow {
-  private const val TAG_STEPS = "paso_lock_steps"
   private const val TAG_HINT = "paso_lock_hint"
   private const val TAG_MINUTES = "paso_lock_minutes"
   private const val TAG_REDEEM = "paso_lock_redeem"
@@ -128,14 +127,12 @@ object LockOverlayWindow {
     val root = view ?: return
     val policy = PolicyStore.load(context)
     val copy = copyForDisplay(context, policy)
-    val stepsView = root.findViewWithTag<TextView>(TAG_STEPS) ?: return
     val hintView = root.findViewWithTag<TextView>(TAG_HINT) ?: return
-    stepsView.text = "Hoy llevas ${copy.steps} pasos."
     hintView.text = copy.stepsHint
   }
 
   private data class DisplayCopy(
-    val steps: Int,
+    /** Pasos que faltan para el próximo minuto. Vacío si todavía no se sabe. */
     val stepsHint: String,
     val balanceMinutes: Int,
     val costMinutes: Int,
@@ -148,11 +145,11 @@ object LockOverlayWindow {
     val nextAtSnapshot = policy.display.optInt("stepsForNextUnlock", 0)
     val gained = max(0, live - snapshot)
     val next = max(0, nextAtSnapshot - gained)
-    val steps = max(live, snapshot)
-    val stepsHint = if (next > 0) {
-      "Te faltan $next para otro minuto."
-    } else {
-      "Ya ganaste otro minuto."
+    val stepsHint = when {
+      nextAtSnapshot <= 0 -> ""
+      next > 1 -> "Faltan $next pasos para 1 minuto"
+      next == 1 -> "Falta 1 paso para 1 minuto"
+      else -> "Ya ganaste 1 minuto"
     }
     val balanceMinutes = policy.display.optInt("balanceMinutes", 0)
     val kind = if (balanceMinutes <= 0) "empty" else "redeem"
@@ -166,7 +163,7 @@ object LockOverlayWindow {
     } else {
       defaultCost.coerceAtLeast(0)
     }
-    return DisplayCopy(steps, stepsHint, balanceMinutes, costMinutes, kind)
+    return DisplayCopy(stepsHint, balanceMinutes, costMinutes, kind)
   }
 
   private fun overlayType(): Int {
@@ -246,25 +243,23 @@ object LockOverlayWindow {
     top.addView(badge(context, appLabel))
     top.addView(
       text(context, "$appLabel está bloqueada", 30, p.ink, PasoTheme.condensed(context)).apply {
-        setPadding(0, dp(context, 14), 0, dp(context, 6))
-      },
-    )
-    top.addView(
-      text(context, "Hoy llevas ${copy.steps} pasos.", 14, p.muted).apply {
-        tag = TAG_STEPS
-      },
-    )
-    top.addView(
-      text(context, copy.stepsHint, 14, p.muted).apply {
-        tag = TAG_HINT
-        setPadding(0, dp(context, 2), 0, dp(context, 18))
+        setPadding(0, dp(context, 16), 0, dp(context, 24))
       },
     )
     val dial = DialView(context)
     dial.progress = copy.balanceMinutes.coerceAtMost(60) / 60f
     dial.value = copy.balanceMinutes.toString()
-    dial.label = "min disponibles"
-    top.addView(dial, LinearLayout.LayoutParams(dp(context, 176), dp(context, 176)))
+    dial.label = "min"
+    top.addView(dial, LinearLayout.LayoutParams(dp(context, 200), dp(context, 200)))
+    // Con minutos no hace falta nada más. Sin minutos, lo único útil es cuánto falta caminar.
+    if (copy.kind == "empty") {
+      top.addView(
+        text(context, copy.stepsHint, 15, p.muted).apply {
+          tag = TAG_HINT
+          setPadding(0, dp(context, 24), 0, 0)
+        },
+      )
+    }
     screen.addView(top)
 
     screen.addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
@@ -316,7 +311,7 @@ object LockOverlayWindow {
         setStroke(dp(context, 1), p.line)
       }
       importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-      layoutParams = LinearLayout.LayoutParams(dp(context, 52), dp(context, 52))
+      layoutParams = LinearLayout.LayoutParams(dp(context, 56), dp(context, 56))
     }
   }
 
@@ -353,25 +348,19 @@ object LockOverlayWindow {
       )
       container.addView(redeem)
       container.addView(
-        actionButton(context, "Volver al inicio", primary = false) {
+        actionButton(context, "Salir", primary = false) {
           AppBlocker.goToDesktop(context)
         },
       )
       return
     }
-    val p = PasoTheme.palette(context)
-    container.addView(
-      text(context, "Todavía no tienes minutos. Camina un poco y vuelve.", 14, p.muted).apply {
-        setPadding(0, 0, 0, dp(context, 6))
-      },
-    )
     container.addView(
       actionButton(context, "Salir y caminar", primary = true) {
         AppBlocker.goToDesktop(context)
       },
     )
     container.addView(
-      actionButton(context, "Ir a Paso a Paso", primary = false) {
+      actionButton(context, "Abrir Paso a Paso", primary = false) {
         openPaso(context)
       },
     )
@@ -396,15 +385,15 @@ object LockOverlayWindow {
         setStroke(dp(context, 1), p.line)
       }
       setPadding(dp(context, 6), dp(context, 6), dp(context, 6), dp(context, 6))
-      addView(stepperButton(context, "−", "Usar un minuto menos", onMinus))
+      addView(stepperButton(context, "−", "Un minuto menos", onMinus))
       val middle = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
         addView(valueView)
-        addView(text(context, "minutos", 12, p.muted))
+        addView(text(context, "minutos", 13, p.muted))
       }
       addView(middle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-      addView(stepperButton(context, "+", "Usar un minuto más", onPlus))
+      addView(stepperButton(context, "+", "Un minuto más", onPlus))
       val params = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         LinearLayout.LayoutParams.WRAP_CONTENT,

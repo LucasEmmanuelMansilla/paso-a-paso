@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SamsungAccessibilityHint } from './SamsungAccessibilityHint';
-import { AppText, Display, GhostButton, Icon, Muted, PrimaryButton } from './ui';
+import { AppText, Display, Footer, Icon, Muted, PrimaryButton, TextButton } from './ui';
 import { t } from '../i18n';
 import { makeStyles, radius, spacing, useTheme } from '../theme';
 
@@ -13,6 +13,7 @@ const SECTIONS = [
   ['disclosure.a11yShareTitle', 'disclosure.a11yShare'],
 ] as const;
 
+/** Texto legal completo. No se resume ni se pliega: es el que revisa Google Play. */
 export function AccessibilityDisclosureCopy() {
   const styles = useStyles();
   return (
@@ -83,7 +84,7 @@ export function AccessibilityDisclosureModal({
       <View
         style={[
           styles.root,
-          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md },
+          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.sm },
         ]}>
         <Display>{t('disclosure.a11yTitle')}</Display>
         <ScrollView
@@ -91,11 +92,20 @@ export function AccessibilityDisclosureModal({
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator>
           <AccessibilityDisclosureCopy />
+          <SamsungAccessibilityHint />
         </ScrollView>
-        <SamsungAccessibilityHint />
-        <AccessibilityConsentRow checked={checked} onToggle={() => setChecked(value => !value)} />
-        <PrimaryButton label={t('disclosure.a11yAccept')} disabled={!checked} onPress={onAccept} />
-        <GhostButton label={t('disclosure.a11yDecline')} onPress={onDecline} />
+        <Footer>
+          <AccessibilityConsentRow
+            checked={checked}
+            onToggle={() => setChecked(value => !value)}
+          />
+          <PrimaryButton
+            label={t('disclosure.a11yAccept')}
+            disabled={!checked}
+            onPress={onAccept}
+          />
+          <TextButton center label={t('common.later')} onPress={onDecline} />
+        </Footer>
       </View>
     </Modal>
   );
@@ -106,30 +116,26 @@ const useStyles = makeStyles(c => ({
     flex: 1,
     backgroundColor: c.bg,
     paddingHorizontal: spacing.lg - 4,
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   scroll: {
     flex: 1,
   },
   content: {
-    paddingVertical: spacing.sm,
+    gap: spacing.lg,
+    paddingBottom: spacing.md,
   },
   copy: {
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   section: {
     gap: spacing.xxs,
-    paddingTop: spacing.md - 4,
-    borderTopWidth: 1,
-    borderTopColor: c.line,
   },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 2,
-    padding: spacing.md - 2,
-    borderRadius: radius.md,
-    backgroundColor: c.surface,
+    minHeight: 44,
   },
   pressed: {
     opacity: 0.85,

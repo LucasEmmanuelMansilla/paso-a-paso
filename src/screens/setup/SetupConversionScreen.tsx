@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { AppText, Field, Figure, FigureRow, Muted, PrimaryButton, Section } from '../../components/ui';
-import { PresetChip } from '../../components/PresetChip';
+import React, { useState } from 'react';
+import { KeyboardScrollView } from '../../components/KeyboardScrollView';
+import { PresetPicker } from '../../components/PresetPicker';
+import { Muted, PrimaryButton } from '../../components/ui';
 import {
   clampDailyStepGoal,
   clampStepsPerCreditMinute,
@@ -15,6 +15,7 @@ import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { makeStyles, spacing } from '../../theme';
+import { conversionPreview } from '../conversionDraft';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupConversionScreen() {
@@ -25,26 +26,17 @@ export function SetupConversionScreen() {
   const unconfirmSchedule = useOnboardingStore(s => s.unconfirmSchedule);
   const entitlement = useEntitlement();
   const styles = useStyles();
-  const customConversion = canUseCustomConversion(entitlement.plus);
-  const [stepsText, setStepsText] = useState(
-    String(settings.conversion.stepsPerCreditMinute),
-  );
+  const custom = canUseCustomConversion(entitlement.plus);
+  const [stepsText, setStepsText] = useState(String(settings.conversion.stepsPerCreditMinute));
   const [goalText, setGoalText] = useState(String(settings.dailyStepGoal));
-
-  const steps = clampStepsPerCreditMinute(Number(stepsText));
-  const goal = clampDailyStepGoal(Number(goalText));
   const canContinue = Number(stepsText) >= 1 && Number(goalText) >= 1;
-  const previewMinutes = useMemo(
-    () => (steps > 0 ? Math.floor(goal / steps) : 0),
-    [goal, steps],
-  );
 
   const saveAndContinue = () => {
     if (!canContinue) {
       return;
     }
-    setConversion({ stepsPerCreditMinute: steps });
-    patch({ dailyStepGoal: goal });
+    setConversion({ stepsPerCreditMinute: clampStepsPerCreditMinute(Number(stepsText)) });
+    patch({ dailyStepGoal: clampDailyStepGoal(Number(goalText)) });
     confirmConversion();
   };
 
@@ -52,98 +44,48 @@ export function SetupConversionScreen() {
     <SetupFrame
       step={SETUP_STEP_INDEX.conversion}
       title={t('setup.conversionTitle')}
-      body={t('setup.conversionBody')}
       onBack={unconfirmSchedule}
       footer={
         <>
-          {!canContinue ? <Muted>{t('setup.conversionNeedValue')}</Muted> : null}
+          <Muted style={styles.center}>
+            {canContinue
+              ? conversionPreview({ stepsText, goalText })
+              : t('conversion.needValue')}
+          </Muted>
           <PrimaryButton
-            label={t('setup.conversionContinue')}
+            label={t('common.continue')}
             disabled={!canContinue}
             onPress={saveAndContinue}
           />
         </>
       }>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FigureRow>
-          <Figure
-            value={canContinue ? `${previewMinutes} min` : '—'}
-            label={t('setup.conversionPreviewLabel')}
-          />
-          <Figure
-            value={canContinue ? String(steps) : '—'}
-            label={t('setup.conversionStepsShort')}
-          />
-        </FigureRow>
-        <Section first title={t('setup.conversionStepsLabel')}>
-          <View style={styles.presets} accessibilityRole="radiogroup">
-            {STEP_MINUTE_PRESETS.map(value => (
-              <PresetChip
-                key={value}
-                label={String(value)}
-                selected={steps === value && Number(stepsText) === value}
-                onPress={() => {
-                  setStepsText(String(value));
-                  setConversion({ stepsPerCreditMinute: value });
-                }}
-              />
-            ))}
-          </View>
-          {customConversion ? (
-            <Field
-              keyboardType="number-pad"
-              accessibilityLabel={t('setup.conversionStepsLabel')}
-              placeholder={t('setup.conversionCustom')}
-              value={stepsText}
-              onChangeText={setStepsText}
-            />
-          ) : null}
-        </Section>
-        <Section title={t('setup.conversionGoalLabel')}>
-          <View style={styles.presets} accessibilityRole="radiogroup">
-            {DAILY_GOAL_PRESETS.map(value => (
-              <PresetChip
-                key={value}
-                label={value.toLocaleString('es-ES')}
-                selected={goal === value && Number(goalText) === value}
-                onPress={() => {
-                  setGoalText(String(value));
-                  patch({ dailyStepGoal: value });
-                }}
-              />
-            ))}
-          </View>
-          {customConversion ? (
-            <Field
-              keyboardType="number-pad"
-              accessibilityLabel={t('setup.conversionGoalLabel')}
-              placeholder={t('setup.conversionCustom')}
-              value={goalText}
-              onChangeText={setGoalText}
-            />
-          ) : null}
-        </Section>
-        {canContinue ? (
-          <AppText variant="small" tone="muted">
-            {t('setup.conversionPreview', {
-              goal: goal.toLocaleString('es-ES'),
-              minutes: previewMinutes,
-            })}
-          </AppText>
-        ) : null}
-      </ScrollView>
+      <KeyboardScrollView contentContainerStyle={styles.content}>
+        <PresetPicker
+          label={t('setup.conversionTitle')}
+          presets={STEP_MINUTE_PRESETS}
+          text={stepsText}
+          custom={custom}
+          onChange={setStepsText}
+        />
+        <PresetPicker
+          title={t('conversion.dailyGoal')}
+          label={t('conversion.dailyGoal')}
+          presets={DAILY_GOAL_PRESETS}
+          text={goalText}
+          custom={custom}
+          onChange={setGoalText}
+        />
+      </KeyboardScrollView>
     </SetupFrame>
   );
 }
 
 const useStyles = makeStyles(() => ({
   content: {
-    gap: spacing.md,
+    gap: spacing.xl,
     paddingBottom: spacing.md,
   },
-  presets: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs + 2,
+  center: {
+    textAlign: 'center',
   },
 }));

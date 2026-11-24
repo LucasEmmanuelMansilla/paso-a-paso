@@ -1,11 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Display, IconButton, Muted, Screen } from '../../components/ui';
+import { Display, Footer, IconButton, Muted, Screen } from '../../components/ui';
 import { SETUP_STEP_TOTAL } from '../../domain/setupGate';
 import { t } from '../../i18n';
 import { makeStyles, spacing } from '../../theme';
 
+/** Un paso de la configuración: una pregunta, su respuesta y un botón. */
 export function SetupFrame({
   step,
   title,
@@ -18,7 +19,7 @@ export function SetupFrame({
 }: {
   step: number;
   title: string;
-  body: string;
+  body?: string;
   onBack?: () => void;
   children?: React.ReactNode;
   footer?: React.ReactNode;
@@ -51,13 +52,16 @@ export function SetupFrame({
           </View>
           <View style={styles.barSpacer} />
         </View>
-        <Animated.View key={step} entering={FadeIn.duration(220)} style={styles.head}>
+        <Animated.View
+          key={step}
+          entering={FadeIn.duration(220)}
+          style={[styles.head, hero ? styles.headHero : null]}>
           {hero}
           <Display>{title}</Display>
-          <Muted>{body}</Muted>
+          {body ? <Muted>{body}</Muted> : null}
         </Animated.View>
-        {children ? <View style={styles.body}>{children}</View> : <View style={styles.body} />}
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        <View style={styles.body}>{children}</View>
+        {footer ? <Footer>{footer}</Footer> : null}
       </View>
     </Screen>
   );
@@ -66,7 +70,7 @@ export function SetupFrame({
 const useStyles = makeStyles(c => ({
   root: {
     flex: 1,
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   bar: {
     flexDirection: 'row',
@@ -95,11 +99,11 @@ const useStyles = makeStyles(c => ({
   head: {
     gap: spacing.sm,
   },
+  headHero: {
+    gap: spacing.lg,
+    paddingTop: spacing.xxl,
+  },
   body: {
     flex: 1,
-  },
-  footer: {
-    paddingBottom: spacing.md,
-    gap: spacing.sm,
   },
 }));

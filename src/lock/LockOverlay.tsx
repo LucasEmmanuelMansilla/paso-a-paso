@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StatusBar, View } from 'react-native';
+import { ActivityIndicator, StatusBar, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   AppModal,
   AppText,
   Dial,
   Display,
-  Icon,
   Muted,
   PrimaryButton,
   Screen,
 } from '../components/ui';
 import { AppBadge } from '../components/AppBadge';
-import { formatClock, formatSteps } from '../domain/format';
+import { MinuteStepper } from '../components/MinuteStepper';
+import { minutesActionLabel, stepsLeftLabel } from '../components/minutesCopy';
+import { formatClock } from '../domain/format';
 import { clampLockMinutes, lockCreditAction } from '../domain/lockCreditAction';
 import { previewNextUnlock } from '../domain/lockPolicy';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
@@ -20,13 +21,12 @@ import { canAffordUnlock, startUnlock, availableUnlockMinutes } from '../applica
 import { appClock } from '../infrastructure/native/clock';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import { pushNativePolicy, refreshActivity } from '../application/runtime';
-import { useActivityStore } from '../stores/activityStore';
 import { useAppsStore } from '../stores/appsStore';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { t } from '../i18n';
-import { makeStyles, radius, spacing, useTheme } from '../theme';
+import { makeStyles, spacing, useTheme } from '../theme';
 
 type Props = {
   packageName?: string;
@@ -58,7 +58,6 @@ export function LockOverlay({
   const apps = useAppsStore(s => s.apps);
   const ledger = useCreditsStore(s => s.ledger);
   const sessions = useSessionStore(s => s.sessions);
-  const today = useActivityStore(s => s.today);
   const settings = useSettingsStore(s => s.settings);
   const bootstrapped = useRef(false);
   const styles = useStyles();
@@ -172,25 +171,21 @@ export function LockOverlay({
     setMinutes(value => clampLockMinutes(value, action.availableMinutes));
   }, [action.availableMinutes]);
 
-  const availableMinutes = availableUnlockMinutes(ledger.balanceMs);
-  const insufficientCopy = {
-    chip: t('apps.insufficientChip'),
-    markLabel: `${availableMinutes} min`,
-    title: t('apps.insufficientTitle'),
-    body: t('apps.insufficientBody', {
-      available: availableMinutes,
-      requested: minutes,
-    }),
-    actionLabel: t('apps.insufficientCta'),
-  };
-  const emptyCopy = {
-    chip: t('apps.noCreditsChip'),
-    markLabel: '0 min',
-    title: t('apps.noCreditsTitle'),
-    body: t('apps.noCreditsBody'),
-    actionLabel: t('apps.noCreditsCta'),
-  };
-  const modalCopy = creditsModal === 'insufficient' ? insufficientCopy : emptyCopy;
+  const modalCopy =
+    creditsModal === 'insufficient'
+      ? {
+          title: t('lock.insufficientTitle'),
+          body: t('lock.insufficientBody', {
+            available: availableUnlockMinutes(ledger.balanceMs),
+            requested: minutes,
+          }),
+          actionLabel: t('lock.insufficientCta'),
+        }
+      : {
+          title: t('lock.emptyTitle'),
+          body: t('lock.emptyBody'),
+          actionLabel: t('lock.emptyCta'),
+        };
   const busy = phase === 'redeeming' || phase === 'resuming';
   const name = displayName || t('app.name');
   const remainingMinutes = Math.ceil(remaining / 60000);
@@ -201,8 +196,6 @@ export function LockOverlay({
       <AppModal
         visible={creditsModal !== 'none'}
         onClose={() => setCreditsModal('none')}
-        chip={modalCopy.chip}
-        markLabel={modalCopy.markLabel}
         title={modalCopy.title}
         body={modalCopy.body}
         actionLabel={modalCopy.actionLabel}
@@ -214,7 +207,6 @@ export function LockOverlay({
             <Display style={styles.centerText}>
               {phase === 'redeeming' ? t('lock.redeemingTitle') : t('lock.resumingTitle', { app: name })}
             </Display>
-            <Muted style={styles.centerText}>{t('lock.resumingBody')}</Muted>
             <ActivityIndicator color={c.ink} style={styles.spinner} />
             <PrimaryButton
               label={t('lock.openApp', { app: name })}
@@ -233,7 +225,6 @@ export function LockOverlay({
               <AppText variant="hero" style={styles.timer}>
                 {formatClock(remaining)}
               </AppText>
-              <Muted small>{t('lock.remaining')}</Muted>
             </Dial>
             <PrimaryButton
               label={t('lock.openApp', { app: name })}
@@ -244,69 +235,31 @@ export function LockOverlay({
         ) : (
           <View style={styles.blocked}>
             <View style={styles.top}>
-              <AppBadge name={name} size={52} />
+              <AppBadge name={name} size={56} />
               <Display style={styles.centerText}>{t('lock.blockedTitle', { app: name })}</Display>
-              <Muted small style={styles.centerText}>
-                {t('lock.stepsToday', { steps: formatSteps(today.steps) })}
-                {preview.stepsForNextMinute > 0
-                  ? ` ${t('lock.stepsToMinute', { steps: preview.stepsForNextMinute })}`
-                  : ''}
-              </Muted>
               <Dial
                 value={(Math.min(action.availableMinutes, 60) / 60) * 100}
-                size={168}
-                accessibilityLabel={t('lock.balanceA11y', { minutes: action.availableMinutes })}>
-                <AppText variant="hero" style={styles.balance}>
-                  {action.availableMinutes}
-                </AppText>
-                <Muted small>{t('lock.balanceLabel')}</Muted>
+                size={200}
+                accessibilityLabel={t('minutes.available', { minutes: action.availableMinutes })}>
+                <AppText variant="hero">{action.availableMinutes}</AppText>
+                <Muted>{t('minutes.unitShort')}</Muted>
               </Dial>
+              {action.kind === 'empty' && preview.stepsForNextMinute > 0 ? (
+                <Muted style={styles.centerText}>{stepsLeftLabel(preview.stepsForNextMinute)}</Muted>
+              ) : null}
             </View>
             <View style={styles.actions}>
               {action.kind === 'redeem' ? (
                 <>
-                  <View style={styles.stepper}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('lock.lessMinutes')}
-                      disabled={minutes <= 1}
-                      onPress={() =>
-                        setMinutes(value => clampLockMinutes(value - 1, action.availableMinutes))
-                      }
-                      style={({ pressed }) => [
-                        styles.stepperBtn,
-                        pressed ? styles.stepperPressed : null,
-                        minutes <= 1 ? styles.stepperDisabled : null,
-                      ]}>
-                      <Icon name="minus" size={22} color={c.ink} strokeWidth={2} />
-                    </Pressable>
-                    <View
-                      style={styles.stepperValue}
-                      accessible
-                      accessibilityLabel={t('lock.minutesToUnlock')}
-                      accessibilityValue={{ text: t('lock.minutesShort', { minutes }) }}>
-                      <AppText variant="figure" style={styles.stepperFigure}>
-                        {minutes}
-                      </AppText>
-                      <Muted small>{t('lock.minutesUnit')}</Muted>
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('lock.moreMinutes')}
-                      disabled={minutes >= action.availableMinutes}
-                      onPress={() =>
-                        setMinutes(value => clampLockMinutes(value + 1, action.availableMinutes))
-                      }
-                      style={({ pressed }) => [
-                        styles.stepperBtn,
-                        pressed ? styles.stepperPressed : null,
-                        minutes >= action.availableMinutes ? styles.stepperDisabled : null,
-                      ]}>
-                      <Icon name="plus" size={22} color={c.ink} strokeWidth={2} />
-                    </Pressable>
-                  </View>
+                  <MinuteStepper
+                    value={minutes}
+                    max={action.availableMinutes}
+                    onChange={value =>
+                      setMinutes(clampLockMinutes(value, action.availableMinutes))
+                    }
+                  />
                   <PrimaryButton
-                    label={t('lock.useCreditsMinutes', { minutes })}
+                    label={minutesActionLabel(minutes)}
                     onPress={() => onUnlock().catch(() => undefined)}
                   />
                   <PrimaryButton
@@ -317,9 +270,6 @@ export function LockOverlay({
                 </>
               ) : (
                 <>
-                  <Muted small style={styles.centerText}>
-                    {t('lock.emptyHint')}
-                  </Muted>
                   <PrimaryButton
                     label={t('lock.keepMoving')}
                     onPress={() => nativeAppBlock?.goHome()}
@@ -339,7 +289,7 @@ export function LockOverlay({
   );
 }
 
-const useStyles = makeStyles(c => ({
+const useStyles = makeStyles(() => ({
   center: {
     flex: 1,
     alignItems: 'center',
@@ -366,45 +316,10 @@ const useStyles = makeStyles(c => ({
   },
   top: {
     alignItems: 'center',
-    gap: spacing.sm + 2,
-  },
-  balance: {
-    fontSize: 56,
-    lineHeight: 58,
+    gap: spacing.lg,
   },
   actions: {
     gap: spacing.sm,
     paddingBottom: spacing.sm,
-  },
-  stepper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 6,
-    borderRadius: radius.lg,
-    backgroundColor: c.surface,
-    borderWidth: 1,
-    borderColor: c.line,
-  },
-  stepperBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.md,
-    backgroundColor: c.sunken,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepperPressed: {
-    opacity: 0.75,
-  },
-  stepperDisabled: {
-    opacity: 0.35,
-  },
-  stepperValue: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  stepperFigure: {
-    fontSize: 30,
-    lineHeight: 32,
   },
 }));

@@ -62,6 +62,27 @@ export function startUnlock(params: {
   };
 }
 
+export const EMERGENCY_UNLOCK_MINUTES = 15;
+
+/**
+ * Desbloqueo de emergencia: abre la app elegida 15 minutos. Se descuentan del
+ * saldo y, si no alcanza, se crean los que hagan falta para entrar.
+ */
+export function startEmergencyUnlock(params: {
+  app: BlockedApp;
+  ledger: CreditLedger;
+  sessions: UnlockSession[];
+  clock: Clock;
+}): { ledger: CreditLedger; sessions: UnlockSession[]; grantedMs: number } {
+  const ledger = rolloverLedgerIfNeeded(params.ledger, params.clock);
+  const neededMs = EMERGENCY_UNLOCK_MINUTES * MINUTE_MS;
+  return startUnlock({
+    ...params,
+    ledger: { ...ledger, balanceMs: Math.max(ledger.balanceMs, neededMs) },
+    minutes: EMERGENCY_UNLOCK_MINUTES,
+  });
+}
+
 export function startNextUnlock(params: {
   apps: BlockedApp[];
   ledger: CreditLedger;

@@ -4,11 +4,14 @@ import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
-import { AppsScreen } from '../screens/AppsScreen';
+import { BlockScreen } from '../screens/BlockScreen';
 import { AppPickerScreen } from '../screens/AppPickerScreen';
 import { ActivityScreen } from '../screens/ActivityScreen';
 import { ScheduleScreen } from '../screens/ScheduleScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { ConversionScreen } from '../screens/ConversionScreen';
+import { PermissionsScreen } from '../screens/PermissionsScreen';
+import { LegalScreen } from '../screens/LegalScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { TermsScreen } from '../screens/TermsScreen';
 import { PaywallScreen } from '../screens/PaywallScreen';
@@ -28,6 +31,10 @@ import { TabIcon } from './TabIcons';
 export type RootStackParamList = {
   Tabs: undefined;
   AppPicker: undefined;
+  Schedule: undefined;
+  Conversion: undefined;
+  Permissions: undefined;
+  Legal: undefined;
   Privacy: undefined;
   Terms: undefined;
   Paywall: undefined;
@@ -51,22 +58,17 @@ function MainTabs() {
           borderTopWidth: StyleSheet.hairlineWidth,
           elevation: 0,
         },
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12 },
         tabBarIcon: ({ color, size, focused }) => (
           <TabIcon name={route.name} color={color} size={size} focused={focused} />
         ),
       })}>
       <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
-      <Tabs.Screen name="Apps" component={AppsScreen} options={{ title: t('tabs.apps') }} />
+      <Tabs.Screen name="Bloqueo" component={BlockScreen} options={{ title: t('tabs.block') }} />
       <Tabs.Screen
         name="Actividad"
         component={ActivityScreen}
         options={{ title: t('tabs.activity') }}
-      />
-      <Tabs.Screen
-        name="Horarios"
-        component={ScheduleScreen}
-        options={{ title: t('tabs.schedule') }}
       />
       <Tabs.Screen
         name="Ajustes"
@@ -151,6 +153,26 @@ export function RootNavigator() {
             name="AppPicker"
             component={AppPickerScreen}
             options={{ title: t('picker.header') }}
+          />
+          <Stack.Screen
+            name="Schedule"
+            component={ScheduleScreen}
+            options={{ title: t('schedule.title') }}
+          />
+          <Stack.Screen
+            name="Conversion"
+            component={ConversionScreen}
+            options={{ title: t('settings.conversion') }}
+          />
+          <Stack.Screen
+            name="Permissions"
+            component={PermissionsScreen}
+            options={{ title: t('settings.permissions') }}
+          />
+          <Stack.Screen
+            name="Legal"
+            component={LegalScreen}
+            options={{ title: t('settings.legal') }}
           />
           <Stack.Screen
             name="Privacy"

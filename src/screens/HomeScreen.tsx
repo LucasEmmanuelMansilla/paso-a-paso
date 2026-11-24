@@ -1,78 +1,41 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, ScrollView, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, Pressable, ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
   AppText,
-  Card,
-  Chip,
   Dial,
-  Figure,
-  FigureRow,
-  Icon,
+  ListRow,
   Muted,
   PrimaryButton,
+  ProgressBar,
+  RowGroup,
   Screen,
-  Section,
   TextButton,
+  Title,
 } from '../components/ui';
-import { Wordmark } from '../components/Logo';
 import { AppBadge } from '../components/AppBadge';
-import { formatMinutes, formatSteps } from '../domain/format';
-import { blockingPermissionHint } from '../application/runtime';
-import { nativeAppBlock } from '../infrastructure/native/modules';
-import { buildActivityInsights } from '../infrastructure/mocks/insights';
+import { UseMinutesSheet } from '../components/UseMinutesSheet';
+import { stepsLeftLabel } from '../components/minutesCopy';
+import { formatRemaining, formatSteps } from '../domain/format';
+import { missingBlockingPermissions } from '../application/runtime';
+import { appClock } from '../infrastructure/native/clock';
 import { useHome } from '../hooks/useHome';
-import { useActivityStore } from '../stores/activityStore';
-import { useEntitlement } from '../hooks/useEntitlement';
-import { PlansIntroModal } from '../components/PlansIntroModal';
-import { PlusLockCard } from '../components/PlusLockCard';
-import type { AllocationSlice } from '../domain/priorityAllocation';
+import { usePermissionStatus } from '../hooks/usePermissionStatus';
+import type { BlockedApp } from '../domain/models';
 import { t } from '../i18n';
-import { makeStyles, spacing, useTheme } from '../theme';
-
-function appRowStatus(item: AllocationSlice, remainingMs: number, lockActive: boolean) {
-  if (remainingMs > 0) {
-    return { time: formatMinutes(remainingMs), label: t('home.appUnlocked'), tone: 'accent' as const };
-  }
-  if (!lockActive) {
-    return { time: formatMinutes(item.grantedMs), label: t('home.appIdle'), tone: 'muted' as const };
-  }
-  if (item.grantedMs > 0) {
-    return { time: formatMinutes(item.grantedMs), label: t('home.appReady'), tone: 'warn' as const };
-  }
-  return { time: formatMinutes(0), label: t('home.appNoTime'), tone: 'muted' as const };
-}
+import { makeStyles, spacing } from '../theme';
+import { blockStatusCopy, missingPermissionsCopy } from './blockStatusCopy';
 
 export function HomeScreen() {
   const navigation = useNavigation();
   const home = useHome();
-  const s = useStyles();
-  const { c } = useTheme();
-  const today = useActivityStore(st => st.today);
-  const history = useActivityStore(st => st.history);
+  const styles = useStyles();
+  const { status: permissions, reload: reloadPermissions } = usePermissionStatus();
   const [, setTick] = useState(0);
-  const [permHint, setPermHint] = useState<string | null>(null);
-  const insights = buildActivityInsights({ today, history, dailyGoal: home.goal });
-  const entitlement = useEntitlement();
-  const unlockingApp = home.activeSession
-    ? home.apps.find(app => app.id === home.activeSession?.appId)
-    : undefined;
-  const lockChip = !home.systemEnabled
-    ? { label: t('home.systemPausedChip'), tone: 'muted' as const }
-    : home.lockActive
-      ? { label: t('home.blockingNow'), tone: 'accent' as const }
-      : { label: t('home.notBlocking'), tone: 'muted' as const };
-
-  const reloadPermissions = useCallback(() => {
-    nativeAppBlock
-      ?.getPermissionStatus()
-      .then(status => setPermHint(home.systemEnabled ? blockingPermissionHint(status) : null))
-      .catch(() => undefined);
-  }, [home.systemEnabled]);
+  const [usingApp, setUsingApp] = useState<BlockedApp | null>(null);
 
   useEffect(() => {
     home.bootstrap().catch(() => undefined);
-    reloadPermissions();
 
     let id: ReturnType<typeof setInterval> | null = null;
     const poll = () => {
@@ -101,7 +64,6 @@ export function HomeScreen() {
       if (state === 'active') {
         startPolling();
         poll();
-        reloadPermissions();
         return;
       }
       stopPolling();
@@ -111,181 +73,212 @@ export function HomeScreen() {
       appState.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reloadPermissions]);
+  }, []);
 
-  const goalReached = home.goal > 0 && home.stepsRaw >= home.goal;
-  const lockLine = home.lockActive
-    ? t('home.lockOn')
-    : home.systemEnabled
-      ? t('home.lockOffSchedule')
-      : t('home.lockOffSystem');
+  const missing = home.systemEnabled ? missingBlockingPermissions(permissions) : [];
+  const broken = missing.length > 0;
+  const blocking = !broken && home.status.kind === 'blocking';
+  const copy = blockStatusCopy(home.status, appClock.wallMs());
+
+  const toggleSystem = () => {
+    home
+      .enableSystem(!home.systemEnabled)
+      .then(reloadPermissions)
+      .catch(() => undefined);
+  };
 
   return (
     <Screen>
-      <PlansIntroModal />
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <View style={s.header}>
-          <Wordmark />
-          <Chip label={lockChip.label} tone={lockChip.tone} />
-        </View>
-
-        <View style={s.hero}>
-          <Dial
-            value={home.progress}
-            accessibilityLabel={t('home.dialLabel', {
-              steps: home.steps,
-              goal: formatSteps(home.goal),
-            })}>
-            <AppText variant="hero">{home.steps}</AppText>
-            <Muted small>{t('home.ofGoal', { goal: formatSteps(home.goal) })}</Muted>
-          </Dial>
-        </View>
-
-        <FigureRow>
-          <Figure value={home.creditsLabel} label={t('home.available')} />
-          {goalReached ? (
-            <Figure value={t('home.goalReachedValue')} label={t('home.goalReached')} />
-          ) : (
-            <Figure value={String(home.nextSteps)} label={t('home.nextMinute')} />
-          )}
-        </FigureRow>
-
-        <Muted small>{home.hasCredits ? t('home.earnedBody') : t('home.earnedEmpty')}</Muted>
-
-        {unlockingApp ? (
-          <Card style={s.session}>
-            <View style={s.sessionHead}>
-              <AppBadge name={unlockingApp.displayName} />
-              <View style={s.grow}>
-                <AppText variant="subtitle">{unlockingApp.displayName}</AppText>
-                <Muted small>{t('home.unlockingNow')}</Muted>
-              </View>
-              <AppText variant="figure">{formatMinutes(home.remainingMs)}</AppText>
-            </View>
-            <Muted small>{t('home.unlockingNowBody', { app: unlockingApp.displayName })}</Muted>
-          </Card>
-        ) : null}
-
-        {permHint || home.error ? (
-          <View style={s.alert} accessibilityRole="alert">
-            <Icon name="alert" size={20} color={c.danger} />
-            <View style={s.grow}>
-              {permHint ? <AppText variant="small" tone="danger">{permHint}</AppText> : null}
-              {home.error ? <AppText variant="small" tone="danger">{home.error}</AppText> : null}
-            </View>
+      <UseMinutesSheet
+        app={usingApp}
+        remainingMs={usingApp ? home.remainingByAppId[usingApp.id] ?? 0 : 0}
+        onClose={() => setUsingApp(null)}
+      />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.status}>
+          <View style={styles.grow} accessible accessibilityRole="header">
+            <Title style={broken ? styles.broken : undefined}>
+              {broken ? t('home.broken') : copy.title}
+            </Title>
+            <Muted>{broken ? missingPermissionsCopy(missing) : copy.detail}</Muted>
           </View>
-        ) : null}
+          {broken ? (
+            <TextButton
+              label={t('common.activate')}
+              onPress={() => navigation.navigate('Permissions' as never)}
+            />
+          ) : home.status.kind === 'paused' ? (
+            <TextButton label={t('home.resume')} onPress={toggleSystem} />
+          ) : home.status.kind === 'blocking' ? (
+            <TextButton label={t('home.pause')} onPress={toggleSystem} />
+          ) : null}
+        </View>
 
-        <Section title={t('home.appsTitle')} caption={t('home.appsHint')}>
-          {home.allocation.length > 0 ? (
-            <View>
-              {home.allocation.map((item, index) => {
-                const status = appRowStatus(
-                  item,
-                  home.unlockedByAppId[item.app.id] ?? 0,
-                  home.lockActive,
-                );
-                return (
-                  <View key={item.app.id} style={[s.appRow, index > 0 ? s.appRowRule : null]}>
-                    <AppBadge name={item.app.displayName} />
-                    <View style={s.grow}>
-                      <AppText variant="subtitle">{item.app.displayName}</AppText>
-                      <Muted small>{status.label}</Muted>
-                    </View>
-                    <AppText
-                      variant="bodyStrong"
-                      tone={item.grantedMs > 0 || status.tone === 'accent' ? 'ink' : 'muted'}
-                      style={s.num}>
-                      {status.time}
-                    </AppText>
-                  </View>
-                );
-              })}
-            </View>
-          ) : (
-            <Muted>{t('home.emptyApps')}</Muted>
-          )}
-          <TextButton
-            label={home.allocation.length > 0 ? t('home.goToApps') : t('home.chooseApps')}
-            onPress={() => navigation.navigate('Apps' as never)}
+        <View style={styles.hero}>
+          <Dial
+            value={(Math.min(home.availableMinutes, 60) / 60) * 100}
+            accessibilityLabel={t('minutes.available', { minutes: home.availableMinutes })}>
+            <AppText variant="hero">{home.availableMinutes}</AppText>
+            <Muted>{t('minutes.unitShort')}</Muted>
+          </Dial>
+          <StepsLine
+            error={home.error}
+            stepsToNextMinute={home.availableMinutes === 0 ? home.stepsToNextMinute : 0}
+            steps={home.steps}
+            goal={home.goal}
+            progress={home.progress}
           />
-        </Section>
+        </View>
 
-        <Section title={lockLine} caption={home.systemEnabled ? t('home.systemHintOn') : t('home.systemHintOff')}>
-          <PrimaryButton
-            label={home.systemEnabled ? t('home.pauseSystem') : t('home.enableSystem')}
-            icon={home.systemEnabled ? 'unlock' : 'lock'}
-            onPress={() => {
-              home.enableSystem(!home.systemEnabled).catch(() => undefined);
-            }}
-            variant={home.systemEnabled ? 'ghost' : 'primary'}
-          />
-        </Section>
-
-        {entitlement.plus ? (
-          <Section title={t('home.insightsTitle')}>
-            <FigureRow flush>
-              <Figure value={String(insights.calories)} label={t('home.calories')} />
-              <Figure
-                value={t('home.streakDays', { days: insights.streakDays })}
-                label={t('home.streak')}
+        {home.apps.length > 0 ? (
+          <RowGroup>
+            {home.apps.map(app => (
+              <ListRow
+                key={app.id}
+                title={app.displayName}
+                leading={<AppBadge name={app.displayName} />}
+                trailing={
+                  <AppAction
+                    app={app}
+                    remainingMs={home.remainingByAppId[app.id] ?? 0}
+                    blocking={blocking}
+                    hasMinutes={home.availableMinutes > 0}
+                    onUse={() => setUsingApp(app)}
+                  />
+                }
               />
-            </FigureRow>
-          </Section>
+            ))}
+          </RowGroup>
         ) : (
-          <PlusLockCard
-            title={t('plus.insightsLockedTitle')}
-            body={t('plus.insightsLockedBody')}
-          />
+          <View style={styles.empty}>
+            <Muted>{t('home.emptyApps')}</Muted>
+            <PrimaryButton
+              label={t('home.chooseApps')}
+              onPress={() => navigation.navigate('AppPicker' as never)}
+            />
+          </View>
         )}
       </ScrollView>
     </Screen>
   );
 }
 
+/** Una sola línea bajo la esfera: el error, lo que falta para el primer minuto o el avance. */
+function StepsLine({
+  error,
+  stepsToNextMinute,
+  steps,
+  goal,
+  progress,
+}: {
+  error: string | null;
+  stepsToNextMinute: number;
+  steps: string;
+  goal: number;
+  progress: number;
+}) {
+  const styles = useStyles();
+  if (error) {
+    return (
+      <AppText tone="danger" accessibilityRole="alert" style={styles.center}>
+        {error}
+      </AppText>
+    );
+  }
+  if (stepsToNextMinute > 0) {
+    return <Muted style={styles.center}>{stepsLeftLabel(stepsToNextMinute)}</Muted>;
+  }
+  return (
+    <View style={styles.steps}>
+      <Muted style={styles.center}>
+        {t('home.stepsOfGoal', { steps, goal: formatSteps(goal) })}
+      </Muted>
+      <ProgressBar value={progress} />
+    </View>
+  );
+}
+
+/** Lo único que se puede hacer con una app ahora, o su estado en una palabra. */
+function AppAction({
+  app,
+  remainingMs,
+  blocking,
+  hasMinutes,
+  onUse,
+}: {
+  app: BlockedApp;
+  remainingMs: number;
+  blocking: boolean;
+  hasMinutes: boolean;
+  onUse: () => void;
+}) {
+  if (!blocking) {
+    return <Muted>{t('home.appFree')}</Muted>;
+  }
+  if (remainingMs > 0) {
+    const time = formatRemaining(remainingMs);
+    const label = t('minutes.left', { time });
+    if (!hasMinutes) {
+      return (
+        <AppText variant="bodyStrong" tone="accentText">
+          {label}
+        </AppText>
+      );
+    }
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('home.addMinutes', { app: app.displayName, time })}
+        hitSlop={12}
+        onPress={onUse}>
+        <AppText variant="bodyStrong" tone="accentText">
+          {label}
+        </AppText>
+      </Pressable>
+    );
+  }
+  if (!hasMinutes) {
+    return <Muted>{t('home.appLocked')}</Muted>;
+  }
+  return (
+    <PrimaryButton
+      size="sm"
+      label={t('minutes.use')}
+      accessibilityLabel={t('home.useIn', { app: app.displayName })}
+      onPress={onUse}
+    />
+  );
+}
+
 const useStyles = makeStyles(c => ({
   content: {
-    gap: spacing.lg - 4,
+    gap: spacing.lg,
     paddingBottom: spacing.xxl,
   },
-  header: {
+  status: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  hero: {
-    paddingVertical: spacing.xs,
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
   grow: {
     flex: 1,
+    gap: 2,
   },
-  session: {
+  broken: {
+    color: c.danger,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  steps: {
+    width: 200,
     gap: spacing.sm,
   },
-  sessionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
+  center: {
+    textAlign: 'center',
   },
-  alert: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 14,
-    backgroundColor: c.dangerSoft,
-  },
-  appRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.sm,
-  },
-  appRowRule: {
-    borderTopWidth: 1,
-    borderTopColor: c.line,
-  },
-  num: {
-    fontVariant: ['tabular-nums'],
+  empty: {
+    gap: spacing.md,
   },
 }));

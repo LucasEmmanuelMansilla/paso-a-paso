@@ -40,14 +40,14 @@ npm run ios
 ## Cómo probar el flujo real en Android
 
 1. Instala la app en un dispositivo físico: `npm run android`.
-2. Abre **Ajustes** en Paso y concede:
+2. Abre **Ajustes > Permisos** en Paso y concede:
    - Actividad física / reconocimiento de actividad
    - Servicio de accesibilidad de Paso (obligatorio para interceptar apps)
    - Mostrar sobre otras apps (recomendado)
    - Acceso a uso (complementario)
    - Alarmas exactas (para el horario de las 08:00)
-3. En **Apps**, selecciona Instagram, TikTok o YouTube y ordénalas.
-4. En **Horarios**, activa el bloqueo automático o, en **Hoy**, pulsa **Activar sistema**.
+3. En **Bloqueo**, agrega Instagram, TikTok o YouTube y elige el horario.
+4. En **Hoy**, comprueba que diga **Bloqueo activo**. Si dice **Bloqueo en pausa**, pulsa **Activar**.
 5. Camina. Los créditos salen del **contador de pasos del hardware**, no de un botón.
 6. Abre una app bloqueada: debe aparecer la pantalla de interceptación.
 7. Gasta créditos. El temporizador usa `elapsedRealtime`, así que cambiar la hora del sistema no alarga la sesión.
@@ -80,6 +80,7 @@ Los tests de Jest cubren la lógica de negocio sin dispositivo.
 - Colores, tipografía y espaciado en [`src/theme.ts`](src/theme.ts), con modo claro y oscuro según el sistema. Las vistas nativas usan la misma paleta en `android/.../ui/PasoTheme.kt`.
 - Tipografía: Archivo (OFL) en [`assets/fonts`](assets/fonts), copiada a `android/app/src/main/assets/fonts` y registrada en `ios/Paso/Info.plist`. Tras agregar fuentes en iOS: `bundle exec pod install`.
 - Íconos y splash: `python scripts/generate_brand_assets.py` regenera los PNG; el ícono adaptativo y el splash de Android son vectores en `res/drawable`.
+- Gráficas de Play Store, anuncios y `web/og.png`: `node scripts/store-graphics/render.mjs` las redibuja con Chrome a partir de `scripts/store-graphics/graphics.html`. La web usa las mismas fuentes en woff2, en [`web/fonts`](web/fonts).
 
 ## Sitio web (landing + privacidad)
 

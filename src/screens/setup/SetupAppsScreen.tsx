@@ -1,13 +1,12 @@
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native';
 import { Muted, PrimaryButton } from '../../components/ui';
 import { isAppsConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
-import { FREE_MAX_ENABLED_APPS } from '../../domain/plans';
 import { t } from '../../i18n';
 import { useAppsStore } from '../../stores/appsStore';
 import { useOnboardingStore } from '../../stores/onboardingStore';
-import { spacing } from '../../theme';
-import { AppPickerList } from '../AppPickerScreen';
+import { makeStyles, spacing } from '../../theme';
+import { AppPickerList, usePickerCount } from '../AppPickerScreen';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupAppsScreen() {
@@ -15,38 +14,45 @@ export function SetupAppsScreen() {
   const confirmApps = useOnboardingStore(s => s.confirmApps);
   const unconfirmWelcome = useOnboardingStore(s => s.unconfirmWelcome);
   const canContinue = isAppsConfigured(apps);
-  const selected = apps.filter(app => app.enabled).length;
+  const count = usePickerCount();
+  const styles = useStyles();
+  const note = canContinue ? count : t('setup.appsNeedOne');
 
   return (
     <SetupFrame
       step={SETUP_STEP_INDEX.apps}
       title={t('setup.appsTitle')}
-      body={t('setup.appsBody')}
       onBack={unconfirmWelcome}
       footer={
         <>
-          <Muted small>
-            {canContinue
-              ? t('setup.appsSelected', { count: selected, max: FREE_MAX_ENABLED_APPS })
-              : t('setup.appsNeedOne')}
-          </Muted>
+          {note ? (
+            <Muted small style={styles.center}>
+              {note}
+            </Muted>
+          ) : null}
           <PrimaryButton
-            label={t('setup.appsContinue')}
+            label={t('common.continue')}
             disabled={!canContinue}
             onPress={confirmApps}
           />
         </>
       }>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
         <AppPickerList offerUpgrade={false} />
       </ScrollView>
     </SetupFrame>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   content: {
     gap: spacing.sm,
     paddingBottom: spacing.md,
   },
-});
+  center: {
+    textAlign: 'center',
+  },
+}));
