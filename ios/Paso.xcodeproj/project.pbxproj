@@ -13,6 +13,12 @@
 		A21A00012CA45674006654EE /* PasoNativeModules.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11A00012CA45674006654EE /* PasoNativeModules.swift */; };
 		A21A00022CA45674006654EE /* PasoNativeModules.m in Sources */ = {isa = PBXBuildFile; fileRef = A11A00022CA45674006654EE /* PasoNativeModules.m */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		F0A7C0DE0000000000000200 /* Archivo-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000100 /* Archivo-Bold.ttf */; };
+		F0A7C0DE0000000000000201 /* Archivo-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000101 /* Archivo-Medium.ttf */; };
+		F0A7C0DE0000000000000202 /* Archivo-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000102 /* Archivo-Regular.ttf */; };
+		F0A7C0DE0000000000000203 /* Archivo-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000103 /* Archivo-SemiBold.ttf */; };
+		F0A7C0DE0000000000000204 /* ArchivoCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000104 /* ArchivoCondensed-SemiBold.ttf */; };
+		F0A7C0DE0000000000000205 /* ArchivoExtraCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C0DE0000000000000105 /* ArchivoExtraCondensed-SemiBold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +34,12 @@
 		A11A00022CA45674006654EE /* PasoNativeModules.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = PasoNativeModules.m; path = Paso/PasoNativeModules.m; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Paso/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F0A7C0DE0000000000000100 /* Archivo-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Archivo-Bold.ttf"; path = "../assets/fonts/Archivo-Bold.ttf"; sourceTree = "<group>"; };
+		F0A7C0DE0000000000000101 /* Archivo-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Archivo-Medium.ttf"; path = "../assets/fonts/Archivo-Medium.ttf"; sourceTree = "<group>"; };
+		F0A7C0DE0000000000000102 /* Archivo-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Archivo-Regular.ttf"; path = "../assets/fonts/Archivo-Regular.ttf"; sourceTree = "<group>"; };
+		F0A7C0DE0000000000000103 /* Archivo-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Archivo-SemiBold.ttf"; path = "../assets/fonts/Archivo-SemiBold.ttf"; sourceTree = "<group>"; };
+		F0A7C0DE0000000000000104 /* ArchivoCondensed-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "ArchivoCondensed-SemiBold.ttf"; path = "../assets/fonts/ArchivoCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
+		F0A7C0DE0000000000000105 /* ArchivoExtraCondensed-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "ArchivoExtraCondensed-SemiBold.ttf"; path = "../assets/fonts/ArchivoExtraCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +64,12 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				F0A7C0DE0000000000000100 /* Archivo-Bold.ttf */,
+				F0A7C0DE0000000000000101 /* Archivo-Medium.ttf */,
+				F0A7C0DE0000000000000102 /* Archivo-Regular.ttf */,
+				F0A7C0DE0000000000000103 /* Archivo-SemiBold.ttf */,
+				F0A7C0DE0000000000000104 /* ArchivoCondensed-SemiBold.ttf */,
+				F0A7C0DE0000000000000105 /* ArchivoExtraCondensed-SemiBold.ttf */,
 			);
 			name = Paso;
 			sourceTree = "<group>";
@@ -165,6 +183,12 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				F0A7C0DE0000000000000200 /* Archivo-Bold.ttf in Resources */,
+				F0A7C0DE0000000000000201 /* Archivo-Medium.ttf in Resources */,
+				F0A7C0DE0000000000000202 /* Archivo-Regular.ttf in Resources */,
+				F0A7C0DE0000000000000203 /* Archivo-SemiBold.ttf in Resources */,
+				F0A7C0DE0000000000000204 /* ArchivoCondensed-SemiBold.ttf in Resources */,
+				F0A7C0DE0000000000000205 /* ArchivoExtraCondensed-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

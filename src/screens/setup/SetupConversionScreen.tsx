@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Card, Field, Muted, PrimaryButton } from '../../components/ui';
+import { ScrollView, View } from 'react-native';
+import { AppText, Field, Figure, FigureRow, Muted, PrimaryButton, Section } from '../../components/ui';
+import { PresetChip } from '../../components/PresetChip';
 import {
   clampDailyStepGoal,
   clampStepsPerCreditMinute,
@@ -13,7 +14,7 @@ import { useEntitlement } from '../../hooks/useEntitlement';
 import { t } from '../../i18n';
 import { useOnboardingStore } from '../../stores/onboardingStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { colors, radius, spacing, type } from '../../theme';
+import { makeStyles, spacing } from '../../theme';
 import { SetupFrame } from './SetupFrame';
 
 export function SetupConversionScreen() {
@@ -23,6 +24,7 @@ export function SetupConversionScreen() {
   const confirmConversion = useOnboardingStore(s => s.confirmConversion);
   const unconfirmSchedule = useOnboardingStore(s => s.unconfirmSchedule);
   const entitlement = useEntitlement();
+  const styles = useStyles();
   const customConversion = canUseCustomConversion(entitlement.plus);
   const [stepsText, setStepsText] = useState(
     String(settings.conversion.stepsPerCreditMinute),
@@ -63,9 +65,18 @@ export function SetupConversionScreen() {
         </>
       }>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Card>
-          <Muted>{t('setup.conversionStepsLabel')}</Muted>
-          <View style={styles.presets}>
+        <FigureRow>
+          <Figure
+            value={canContinue ? `${previewMinutes} min` : '—'}
+            label={t('setup.conversionPreviewLabel')}
+          />
+          <Figure
+            value={canContinue ? String(steps) : '—'}
+            label={t('setup.conversionStepsShort')}
+          />
+        </FigureRow>
+        <Section first title={t('setup.conversionStepsLabel')}>
+          <View style={styles.presets} accessibilityRole="radiogroup">
             {STEP_MINUTE_PRESETS.map(value => (
               <PresetChip
                 key={value}
@@ -79,19 +90,17 @@ export function SetupConversionScreen() {
             ))}
           </View>
           {customConversion ? (
-            <>
-              <Muted>{t('setup.conversionCustom')}</Muted>
-              <Field
-                keyboardType="number-pad"
-                value={stepsText}
-                onChangeText={setStepsText}
-              />
-            </>
+            <Field
+              keyboardType="number-pad"
+              accessibilityLabel={t('setup.conversionStepsLabel')}
+              placeholder={t('setup.conversionCustom')}
+              value={stepsText}
+              onChangeText={setStepsText}
+            />
           ) : null}
-        </Card>
-        <Card>
-          <Muted>{t('setup.conversionGoalLabel')}</Muted>
-          <View style={styles.presets}>
+        </Section>
+        <Section title={t('setup.conversionGoalLabel')}>
+          <View style={styles.presets} accessibilityRole="radiogroup">
             {DAILY_GOAL_PRESETS.map(value => (
               <PresetChip
                 key={value}
@@ -105,48 +114,29 @@ export function SetupConversionScreen() {
             ))}
           </View>
           {customConversion ? (
-            <>
-              <Muted>{t('setup.conversionCustom')}</Muted>
-              <Field keyboardType="number-pad" value={goalText} onChangeText={setGoalText} />
-            </>
+            <Field
+              keyboardType="number-pad"
+              accessibilityLabel={t('setup.conversionGoalLabel')}
+              placeholder={t('setup.conversionCustom')}
+              value={goalText}
+              onChangeText={setGoalText}
+            />
           ) : null}
-        </Card>
+        </Section>
         {canContinue ? (
-          <Muted>
+          <AppText variant="small" tone="muted">
             {t('setup.conversionPreview', {
               goal: goal.toLocaleString('es-ES'),
               minutes: previewMinutes,
             })}
-          </Muted>
+          </AppText>
         ) : null}
       </ScrollView>
     </SetupFrame>
   );
 }
 
-function PresetChip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.chip, selected ? styles.chipSelected : null]}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}>
-      <Text style={[styles.chipLabel, selected ? styles.chipLabelSelected : null]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   content: {
     gap: spacing.md,
     paddingBottom: spacing.md,
@@ -154,25 +144,6 @@ const styles = StyleSheet.create({
   presets: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs + 2,
   },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.cardHigh,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  chipSelected: {
-    backgroundColor: colors.accentSoft,
-    borderColor: colors.accent,
-  },
-  chipLabel: {
-    ...type.caption,
-    color: colors.muted,
-  },
-  chipLabelSelected: {
-    color: colors.accent,
-  },
-});
+}));

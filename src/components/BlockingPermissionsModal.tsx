@@ -26,7 +26,7 @@ export function BlockingPermissionsModal() {
           }
           openFirstMissingBlockingSetting(status);
         }}
-        chip={t('setup.pending')}
+        closeLabel={t('runtime.later')}
         title={t('runtime.permTitle')}
         body={status ? blockingPermissionPromptBody(status) : ''}
         actionLabel={

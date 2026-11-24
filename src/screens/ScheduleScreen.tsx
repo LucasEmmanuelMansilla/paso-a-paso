@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { KeyboardScrollView } from '../components/KeyboardScrollView';
 import { ScheduleForm } from '../components/ScheduleForm';
@@ -12,9 +12,10 @@ import { useEntitlement } from '../hooks/useEntitlement';
 import { useUpgradePlanModal } from '../components/UpgradePlanModal';
 import { t } from '../i18n';
 import { useScheduleStore } from '../stores/scheduleStore';
-import { spacing } from '../theme';
+import { makeStyles, spacing } from '../theme';
 
 export function ScheduleScreen() {
+  const styles = useStyles();
   const saved = useScheduleStore(s => s.schedule);
   const [draft, setDraft] = useState(saved);
   const dirty = !schedulesEqual(draft, saved);
@@ -34,28 +35,40 @@ export function ScheduleScreen() {
     <Screen>
       {upgrade.modal}
       <KeyboardScrollView contentContainerStyle={styles.content}>
-        <Title>{t('schedule.title')}</Title>
+        <View style={styles.intro}>
+          <Title>{t('schedule.title')}</Title>
+          <Muted>{t('schedule.subtitle')}</Muted>
+        </View>
         <ScheduleForm
           schedule={formSchedule}
           onChange={setDraft}
           plus={entitlement.plus}
           onRequestUpgrade={upgrade.requestUpgrade}
         />
-        {dirty && !hasDay ? <Muted>{t('schedule.needDay')}</Muted> : null}
-        {dirty && hasDay ? <Muted>{t('schedule.unconfirmedHint')}</Muted> : null}
-        <PrimaryButton
-          label={t('schedule.confirm')}
-          disabled={!canSave}
-          onPress={() => applySchedule({ ...draft, enabled: true })}
-        />
+        {dirty ? (
+          <View style={styles.footer}>
+            <Muted small>{hasDay ? t('schedule.unconfirmedHint') : t('schedule.needDay')}</Muted>
+            <PrimaryButton
+              label={t('schedule.confirm')}
+              disabled={!canSave}
+              onPress={() => applySchedule({ ...draft, enabled: true })}
+            />
+          </View>
+        ) : null}
       </KeyboardScrollView>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   content: {
-    gap: spacing.md,
-    paddingBottom: 40,
+    gap: spacing.lg - 4,
+    paddingBottom: spacing.xxl,
   },
-});
+  intro: {
+    gap: spacing.xs,
+  },
+  footer: {
+    gap: spacing.sm,
+  },
+}));

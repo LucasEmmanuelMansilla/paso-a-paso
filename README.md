@@ -75,6 +75,12 @@ UI (screens, components)
 
 Los tests de Jest cubren la lógica de negocio sin dispositivo.
 
+## Diseño (Esfera)
+
+- Colores, tipografía y espaciado en [`src/theme.ts`](src/theme.ts), con modo claro y oscuro según el sistema. Las vistas nativas usan la misma paleta en `android/.../ui/PasoTheme.kt`.
+- Tipografía: Archivo (OFL) en [`assets/fonts`](assets/fonts), copiada a `android/app/src/main/assets/fonts` y registrada en `ios/Paso/Info.plist`. Tras agregar fuentes en iOS: `bundle exec pod install`.
+- Íconos y splash: `python scripts/generate_brand_assets.py` regenera los PNG; el ícono adaptativo y el splash de Android son vectores en `res/drawable`.
+
 ## Sitio web (landing + privacidad)
 
 La carpeta [`web/`](web/) es un sitio estático: sin build, sin cookies, sin analítica de terceros.

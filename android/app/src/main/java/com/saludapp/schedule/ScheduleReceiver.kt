@@ -59,7 +59,7 @@ class ScheduleReceiver : BroadcastReceiver() {
       )
     }
     val notification = NotificationCompat.Builder(context, "paso-events")
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(title)
       .setContentText(body)
       .build()

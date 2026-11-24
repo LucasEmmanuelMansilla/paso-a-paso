@@ -1,9 +1,7 @@
 package com.saludapp.blocking
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
@@ -16,6 +14,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.saludapp.R
+import com.saludapp.ui.PasoTheme
 
 /**
  * Aviso flotante en Samsung: One UI abre Accesibilidad, no la lista
@@ -27,11 +26,6 @@ object AccessibilityHintOverlay {
   private const val SHOW_DELAY_MS = 450L
   private const val MAX_VISIBLE_MS = 2 * 60_000L
 
-  private val colorCard = Color.parseColor("#161C19")
-  private val colorInk = Color.parseColor("#F3F7F4")
-  private val colorMuted = Color.parseColor("#8B9D93")
-  private val colorAccent = Color.parseColor("#3EE6A0")
-  private val colorWarn = Color.parseColor("#E8A54B")
 
   private val main = Handler(Looper.getMainLooper())
   private var view: View? = null
@@ -125,18 +119,18 @@ object AccessibilityHintOverlay {
   }
 
   private fun buildView(context: Context): View {
+    val p = PasoTheme.palette(context)
     val pad = dp(context, 16)
     val card = LinearLayout(context).apply {
       orientation = LinearLayout.VERTICAL
-      background = rounded(colorCard, dp(context, 16).toFloat()).apply {
-        setStroke(dp(context, 1), colorWarn)
+      background = rounded(p.surface, dp(context, 20).toFloat()).apply {
+        setStroke(dp(context, 1), p.line)
       }
       setPadding(pad, pad, pad, pad)
       elevation = dp(context, 8).toFloat()
     }
     card.addView(
-      text(context, context.getString(R.string.samsung_a11y_hint_kicker), 12, colorWarn, true).apply {
-        letterSpacing = 0.06f
+      text(context, context.getString(R.string.samsung_a11y_hint_kicker), 12, p.muted).apply {
         setPadding(0, 0, 0, dp(context, 4))
       },
     )
@@ -145,19 +139,20 @@ object AccessibilityHintOverlay {
       gravity = Gravity.CENTER_VERTICAL
     }
     header.addView(
-      text(context, context.getString(R.string.samsung_a11y_hint_title), 15, colorInk, true).apply {
+      text(context, context.getString(R.string.samsung_a11y_hint_title), 16, p.ink, true).apply {
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
       },
     )
     header.addView(
-      text(context, context.getString(R.string.samsung_a11y_hint_dismiss), 14, colorAccent, true).apply {
+      text(context, context.getString(R.string.samsung_a11y_hint_dismiss), 14, p.ink, true).apply {
+        paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
         setPadding(dp(context, 8), dp(context, 4), 0, dp(context, 4))
         setOnClickListener { dismiss() }
       },
     )
     card.addView(header)
     card.addView(
-      text(context, context.getString(R.string.samsung_a11y_hint_body), 14, colorMuted).apply {
+      text(context, context.getString(R.string.samsung_a11y_hint_body), 14, p.muted).apply {
         setPadding(0, dp(context, 8), 0, 0)
         gravity = Gravity.START
       },
@@ -212,9 +207,7 @@ object AccessibilityHintOverlay {
       text = value
       setTextColor(color)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat())
-      if (bold) {
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-      }
+      typeface = if (bold) PasoTheme.semibold(context) else PasoTheme.regular(context)
     }
   }
 

@@ -25,7 +25,7 @@ export function SetupAppsScreen() {
       onBack={unconfirmWelcome}
       footer={
         <>
-          <Muted>
+          <Muted small>
             {canContinue
               ? t('setup.appsSelected', { count: selected, max: FREE_MAX_ENABLED_APPS })
               : t('setup.appsNeedOne')}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Esfera, modo oscuro -->
+    <color name="paso_bg">#17191B</color>
+    <color name="paso_ink">#ECEDEA</color>
+    <color name="paso_accent">#F2B321</color>
+    <color name="splash_background">#17191B</color>
+</resources>

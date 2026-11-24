@@ -1,0 +1,20 @@
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:statusBarColor">@color/paso_bg</item>
+        <item name="android:navigationBarColor">@color/paso_bg</item>
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+        <item name="android:windowLightStatusBar">@bool/paso_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/paso_light_bars</item>
+    </style>
+    <style name="LockTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/paso_bg</item>
+        <item name="android:statusBarColor">@color/paso_bg</item>
+        <item name="android:navigationBarColor">@color/paso_bg</item>
+        <item name="android:windowLightStatusBar">@bool/paso_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/paso_light_bars</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+</resources>

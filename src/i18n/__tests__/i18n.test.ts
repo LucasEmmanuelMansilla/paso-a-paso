@@ -16,10 +16,10 @@ describe('i18n', () => {
     expect(t('apps.noCreditsCta')).toBe('Seguir caminando');
     expect(t('apps.blockSwitch')).toBe('Incluir en el bloqueo');
     expect(t('apps.costLabel')).toBe('Minutos por cada desbloqueo');
-    expect(t('apps.unlockNow', { minutes: 10 })).toBe('Desbloquear ahora · 10 min');
+    expect(t('apps.unlockNow', { minutes: 10 })).toBe('Usar 10 min ahora');
     expect(t('apps.noCreditsChip')).toBe('Saldo vacío');
-    expect(t('apps.insufficientTitle')).toBe('Créditos insuficientes');
-    expect(t('apps.redeemedTitle')).toBe('Tiempo canjeado');
+    expect(t('apps.insufficientTitle')).toBe('No te alcanzan los minutos');
+    expect(t('apps.redeemedTitle')).toBe('App desbloqueada');
     expect(t('schedule.invalidRange')).toBe('El inicio tiene que ser anterior al fin.');
     expect(t('schedule.confirm')).toBe('Confirmar cambios');
     expect(t('settings.conversionConfirm')).toBe('Confirmar cambios');
@@ -34,7 +34,7 @@ describe('i18n', () => {
     expect(t('setup.appsLimitHint')).toBe('Puedes elegir hasta 3 apps.');
     expect(t('privacy.billingTitle')).toBe('Compras en Google Play');
     expect(t('terms.plusTitle')).toBe('Paso Plus');
-    expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar créditos · 5 min');
+    expect(t('lock.useCreditsMinutes', { minutes: 5 })).toBe('Usar 5 minutos');
     expect(t('lock.redeemHint', { app: 'Instagram' })).toBe(
       'Elige cuántos minutos. Al canjear, el candado desaparece y Instagram vuelve a primer plano.',
     );

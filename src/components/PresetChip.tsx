@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, radius, type } from '../theme';
+import { Pressable, Text } from 'react-native';
+import { makeStyles, radius, type } from '../theme';
 
+/** Opción de un grupo de valores. La seleccionada se invierte: tinta sobre piedra. */
 export function PresetChip({
   label,
   selected,
@@ -11,12 +12,17 @@ export function PresetChip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, selected ? styles.chipSelected : null]}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}>
+      style={({ pressed }) => [
+        styles.chip,
+        selected ? styles.chipSelected : null,
+        pressed ? styles.pressed : null,
+      ]}
+      accessibilityRole="radio"
+      accessibilityState={{ selected, checked: selected }}>
       <Text style={[styles.chipLabel, selected ? styles.chipLabelSelected : null]}>
         {label}
       </Text>
@@ -24,24 +30,31 @@ export function PresetChip({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(c => ({
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.cardHigh,
+    minWidth: 56,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: radius.sm,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: c.line,
   },
   chipSelected: {
-    backgroundColor: colors.accentSoft,
-    borderColor: colors.accent,
+    backgroundColor: c.ink,
+    borderColor: c.ink,
   },
   chipLabel: {
-    ...type.caption,
-    color: colors.muted,
+    ...type.bodyStrong,
+    fontVariant: ['tabular-nums'],
+    color: c.ink,
   },
   chipLabelSelected: {
-    color: colors.accent,
+    color: c.bg,
   },
-});
+  pressed: {
+    opacity: 0.8,
+  },
+}));
