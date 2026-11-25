@@ -212,7 +212,7 @@ export function TextButton({
         center ? s.textButtonCenter : null,
         pressed ? s.pressed : null,
       ]}>
-      <AppText variant="bodyStrong" tone={tone} style={s.textButtonLabel}>
+      <AppText variant="bodyStrong" tone={tone} >
         {label}
       </AppText>
     </Pressable>
@@ -607,9 +607,6 @@ const useStyles = makeStyles(c => ({
   },
   textButtonCenter: {
     alignSelf: 'center',
-  },
-  textButtonLabel: {
-    textDecorationLine: 'underline',
   },
   iconButton: {
     width: 44,
