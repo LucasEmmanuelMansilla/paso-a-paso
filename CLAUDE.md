@@ -1,0 +1,2 @@
+@AGENTS.md
+@docs/GENERIC_RULES.md
