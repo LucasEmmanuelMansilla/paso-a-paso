@@ -329,8 +329,8 @@ export function Toggle({
       value={value}
       onValueChange={onValueChange}
       accessibilityLabel={label}
-      trackColor={{ true: c.ink, false: c.tick }}
-      thumbColor={value ? c.bg : c.muted}
+      trackColor={{ true: c.muted, false: c.tick }}
+      thumbColor={value ? c.ink : c.muted}
       ios_backgroundColor={c.tick}
     />
   );
