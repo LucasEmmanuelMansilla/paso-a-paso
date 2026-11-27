@@ -142,3 +142,29 @@ export type NativeLockPolicy = {
     sessionRemainingMs: number;
   };
 };
+
+/** Desde dónde se pidió pausar el sistema. */
+export type PauseOrigin = 'home' | 'settings';
+
+/** Decisión de la persona sobre enviar datos al asistente. */
+export type AgentConsent = 'unknown' | 'accepted' | 'declined';
+
+/** Salidas que pausan el sistema hasta que la persona toca Activar. */
+export type PauseExit = 'urgent' | 'pause_anyway' | 'agent_unavailable' | 'consent_declined';
+
+export type ShortPauseMinutes = 5 | 10;
+
+/** Resultado que queda en el historial de pausas del teléfono. */
+export type PauseHistoryOutcome = PauseExit | 'short_pause_5' | 'short_pause_10';
+
+export type PauseHistoryEntry = {
+  atWallMs: number;
+  outcome: PauseHistoryOutcome;
+};
+
+/** Pausa corta en curso. Se mide con el reloj monotónico. */
+export type ShortPause = {
+  startedAtWallMs: number;
+  startedElapsedMs: number;
+  durationMs: number;
+};

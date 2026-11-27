@@ -15,6 +15,7 @@ import { useScheduleStore } from '../stores/scheduleStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useBillingStore } from '../stores/billingStore';
+import { usePauseStore } from '../stores/pauseStore';
 
 export function useHome() {
   const settings = useSettingsStore(s => s.settings);
@@ -24,6 +25,7 @@ export function useHome() {
   const apps = useAppsStore(s => s.apps);
   const sessions = useSessionStore(s => s.sessions);
   const schedule = useScheduleStore(s => s.schedule);
+  const shortPause = usePauseStore(s => s.shortPause);
   useBillingStore(s => s.plusActive);
   useBillingStore(s => s.productId);
 
@@ -56,6 +58,7 @@ export function useHome() {
       systemEnabled: settings.systemEnabled,
       schedule: scheduleForPlan(schedule, plus),
       clock: appClock,
+      shortPause,
     }),
     error,
     apps: enabledByPriority(visibleApps),

@@ -3,6 +3,7 @@ import { areBlockingPermissionsGranted } from '../domain/setupGate';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
+import { isShortPauseActive, shortPauseEndElapsedMs } from '../domain/shortPause';
 import { syncActivity } from '../application/syncActivity';
 import { createActivityProvider } from '../infrastructure/activity';
 import type { PermissionStatus } from '../infrastructure/activity/types';
@@ -22,6 +23,7 @@ import { useScheduleStore } from '../stores/scheduleStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { usePermissionPromptStore } from '../stores/permissionPromptStore';
+import { usePauseStore } from '../stores/pauseStore';
 import { t } from '../i18n';
 
 let started = false;
@@ -67,6 +69,16 @@ export async function refreshActivity(): Promise<number> {
   return result.creditedMs;
 }
 
+/** Pausa corta vigente; borra la que ya terminó o quedó de antes de un reinicio. */
+export function currentShortPause() {
+  const shortPause = usePauseStore.getState().shortPause;
+  if (shortPause && !isShortPauseActive(shortPause, appClock)) {
+    usePauseStore.getState().setShortPause(null);
+    return null;
+  }
+  return shortPause;
+}
+
 export async function pushNativePolicy(): Promise<void> {
   await appClock.refresh();
   const settings = gatedSettings();
@@ -79,6 +91,7 @@ export async function pushNativePolicy(): Promise<void> {
   });
   const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
   useSessionStore.getState().setSessions(sessions);
+  const shortPause = currentShortPause();
   const policy = buildNativeLockPolicy({
     systemEnabled: settings.systemEnabled,
     lockModeActive: decision.active,
@@ -88,7 +101,8 @@ export async function pushNativePolicy(): Promise<void> {
     stepsToday: useActivityStore.getState().today.steps,
     clock: appClock,
     rules: settings.conversion,
-    pauseUntilElapsedMs: schedule.pauseUntilElapsedMs ?? 0,
+    // La pausa global de la política es la pausa corta (RF-13); 0 si no hay.
+    pauseUntilElapsedMs: shortPauseEndElapsedMs(shortPause, appClock),
     schedule,
   });
   await syncNativePolicy(policy);

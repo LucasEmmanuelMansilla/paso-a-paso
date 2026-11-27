@@ -16,6 +16,7 @@ object PasoAlarms {
   const val SESSION_END = 4
   const val DAY_FLUSH = 5
   const val DAY_ROLLOVER = 6
+  const val SHORT_PAUSE_END = 7
 
   fun sync(context: Context) {
     cancelAll(context)
@@ -43,6 +44,9 @@ object PasoAlarms {
     if (nextSessionEnd != null) {
       scheduleElapsed(context, SESSION_END, nextSessionEnd)
     }
+    if (policy.isPaused(nowElapsed)) {
+      scheduleElapsed(context, SHORT_PAUSE_END, policy.pauseUntilElapsedMs)
+    }
   }
 
   fun schedule(context: Context, id: Int, triggerAtWallMs: Long) {
@@ -65,6 +69,7 @@ object PasoAlarms {
     cancel(context, SESSION_END)
     cancel(context, DAY_FLUSH)
     cancel(context, DAY_ROLLOVER)
+    cancel(context, SHORT_PAUSE_END)
   }
 
   private fun nextWallTime(now: Long, hour: Int, minute: Int): Long {

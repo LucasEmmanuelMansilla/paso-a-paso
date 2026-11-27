@@ -15,11 +15,14 @@ import {
 } from '../components/ui';
 import { AppBadge } from '../components/AppBadge';
 import { UseMinutesSheet } from '../components/UseMinutesSheet';
+import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
 import { stepsLeftLabel } from '../components/minutesCopy';
 import { formatRemaining, formatSteps } from '../domain/format';
 import { missingBlockingPermissions } from '../application/runtime';
+import { endShortPause } from '../application/pauseFlow';
 import { appClock } from '../infrastructure/native/clock';
 import { useHome } from '../hooks/useHome';
+import { usePauseRequest } from '../hooks/usePauseRequest';
 import { usePermissionStatus } from '../hooks/usePermissionStatus';
 import type { BlockedApp } from '../domain/models';
 import { t } from '../i18n';
@@ -33,6 +36,7 @@ export function HomeScreen() {
   const { status: permissions, reload: reloadPermissions } = usePermissionStatus();
   const [, setTick] = useState(0);
   const [usingApp, setUsingApp] = useState<BlockedApp | null>(null);
+  const pause = usePauseRequest();
 
   useEffect(() => {
     home.bootstrap().catch(() => undefined);
@@ -80,15 +84,26 @@ export function HomeScreen() {
   const blocking = !broken && home.status.kind === 'blocking';
   const copy = blockStatusCopy(home.status, appClock.wallMs());
 
-  const toggleSystem = () => {
-    home
-      .enableSystem(!home.systemEnabled)
-      .then(reloadPermissions)
-      .catch(() => undefined);
+  // Activar es inmediato (RF-07): reactiva el sistema o termina la pausa corta.
+  const resume = () => {
+    const action =
+      home.status.kind === 'short_pause' ? endShortPause() : home.enableSystem(true);
+    action.then(reloadPermissions).catch(() => undefined);
+  };
+  // Pausar pasa por la conversación (RF-01).
+  const requestPause = () => {
+    pause.request('home').then(reloadPermissions).catch(() => undefined);
   };
 
   return (
     <Screen>
+      <ConfirmPauseSheet
+        visible={pause.confirmVisible}
+        onClose={pause.closeConfirm}
+        onConfirm={() => {
+          pause.confirmDeclined().catch(() => undefined);
+        }}
+      />
       <UseMinutesSheet
         app={usingApp}
         remainingMs={usingApp ? home.remainingByAppId[usingApp.id] ?? 0 : 0}
@@ -107,10 +122,10 @@ export function HomeScreen() {
               label={t('common.activate')}
               onPress={() => navigation.navigate('Permissions' as never)}
             />
-          ) : home.status.kind === 'paused' ? (
-            <TextButton label={t('home.resume')} onPress={toggleSystem} />
+          ) : home.status.kind === 'paused' || home.status.kind === 'short_pause' ? (
+            <TextButton label={t('home.resume')} onPress={resume} />
           ) : home.status.kind === 'blocking' ? (
-            <TextButton label={t('home.pause')} onPress={toggleSystem} />
+            <TextButton label={t('home.pause')} onPress={requestPause} disabled={pause.busy} />
           ) : null}
         </View>
 

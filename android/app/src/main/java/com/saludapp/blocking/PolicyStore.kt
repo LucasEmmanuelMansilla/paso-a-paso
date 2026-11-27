@@ -34,7 +34,7 @@ data class NativePolicy(
     if (!ScheduleEvaluator.isLockWindowActive(this, System.currentTimeMillis(), elapsedRealtime)) {
       return false
     }
-    if (pauseUntilElapsedMs > elapsedRealtime) {
+    if (isPaused(elapsedRealtime)) {
       return false
     }
     if (!blockedPackages.contains(packageName)) {
@@ -42,6 +42,20 @@ data class NativePolicy(
     }
     val sessionEnd = sessions[packageName] ?: return true
     return elapsedRealtime >= sessionEnd
+  }
+
+  /**
+   * Pausa corta vigente. Se ignora si termina más de MAX_PAUSE_MS después de
+   * ahora: tras un reinicio elapsedRealtime vuelve a cero y un valor viejo
+   * quedaría "en el futuro" durante días.
+   */
+  fun isPaused(elapsedRealtime: Long): Boolean {
+    val remaining = pauseUntilElapsedMs - elapsedRealtime
+    return remaining in 1..MAX_PAUSE_MS
+  }
+
+  companion object {
+    const val MAX_PAUSE_MS = 10 * 60_000L
   }
 }
 

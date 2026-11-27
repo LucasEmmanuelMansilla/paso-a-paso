@@ -1,10 +1,13 @@
 import type { Clock } from './clock';
-import type { ScheduleConfig } from './models';
+import type { ScheduleConfig, ShortPause } from './models';
 import { evaluateSchedule, nextEndWallMs, nextStartWallMs } from './schedule';
+import { shortPauseEndWallMs } from './shortPause';
 
 /** Qué está pasando con el bloqueo ahora mismo, en una sola respuesta. */
 export type BlockStatus =
   | { kind: 'paused' }
+  /** Pausa corta en curso: el bloqueo vuelve solo a endWallMs. */
+  | { kind: 'short_pause'; endWallMs: number }
   /** endWallMs es null cuando el bloqueo no tiene hora de fin. */
   | { kind: 'blocking'; endWallMs: number | null }
   /** startWallMs es null cuando no hay ningún día elegido. */
@@ -14,10 +17,15 @@ export function blockStatus(params: {
   systemEnabled: boolean;
   schedule: ScheduleConfig;
   clock: Clock;
+  shortPause?: ShortPause | null;
 }): BlockStatus {
   const decision = evaluateSchedule(params);
   if (decision.reason === 'system_disabled') {
     return { kind: 'paused' };
+  }
+  const shortPauseEnd = shortPauseEndWallMs(params.shortPause ?? null, params.clock);
+  if (shortPauseEnd != null) {
+    return { kind: 'short_pause', endWallMs: shortPauseEnd };
   }
   if (decision.active) {
     return {

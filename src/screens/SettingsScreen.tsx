@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
 import { EmergencySheet } from '../components/EmergencySheet';
 import { ListRow, RowGroup, Screen, SwitchRow, Title } from '../components/ui';
 import { enableSystem } from '../application/runtime';
 import { useEntitlement } from '../hooks/useEntitlement';
+import { usePauseRequest } from '../hooks/usePauseRequest';
 import { usePermissionStatus } from '../hooks/usePermissionStatus';
 import { t } from '../i18n';
 import { useSettingsStore } from '../stores/settingsStore';
@@ -27,11 +29,19 @@ export function SettingsScreen() {
   const entitlement = useEntitlement();
   const { status } = usePermissionStatus();
   const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const pause = usePauseRequest();
   const open = (screen: string) => () => navigation.navigate(screen as never);
 
   return (
     <Screen>
       <EmergencySheet visible={emergencyOpen} onClose={() => setEmergencyOpen(false)} />
+      <ConfirmPauseSheet
+        visible={pause.confirmVisible}
+        onClose={pause.closeConfirm}
+        onConfirm={() => {
+          pause.confirmDeclined().catch(() => undefined);
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Title>{t('settings.title')}</Title>
         <RowGroup>
@@ -39,7 +49,12 @@ export function SettingsScreen() {
             title={t('settings.system')}
             value={systemEnabled}
             onValueChange={value => {
-              enableSystem(value).catch(() => undefined);
+              // Encender es inmediato (RF-07); apagar pasa por la conversación (RF-01).
+              if (value) {
+                enableSystem(true).catch(() => undefined);
+              } else {
+                pause.request('settings').catch(() => undefined);
+              }
             }}
           />
           <ListRow title={t('settings.conversion')} chevron onPress={open('Conversion')} />
@@ -54,6 +69,16 @@ export function SettingsScreen() {
             value={entitlement.plus ? t('settings.plusActive') : t('settings.plusFree')}
             chevron
             onPress={open('Paywall')}
+          />
+          <ListRow
+            title={t('settings.pauseHistory')}
+            chevron
+            onPress={open('PauseHistory')}
+          />
+          <ListRow
+            title={t('settings.agentPrivacy')}
+            chevron
+            onPress={open('AgentPrivacy')}
           />
           <ListRow
             title={t('settings.emergency')}
