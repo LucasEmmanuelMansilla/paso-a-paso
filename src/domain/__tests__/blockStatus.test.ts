@@ -21,7 +21,9 @@ const schedule: ScheduleConfig = {
 describe('blockStatus', () => {
   it('avisa que está en pausa aunque sea hora de bloquear', () => {
     const clock = new MutableClock(atLocal(24, 10), 0);
-    expect(blockStatus({ systemEnabled: false, schedule, clock })).toEqual({ kind: 'paused' });
+    expect(blockStatus({ systemEnabled: false, schedule, clock })).toEqual({
+      kind: 'paused',
+    });
   });
 
   it('dentro del horario indica hasta cuándo', () => {
@@ -34,28 +36,41 @@ describe('blockStatus', () => {
 
   it('sin hora de fin, el bloqueo llega a medianoche', () => {
     const clock = new MutableClock(atLocal(24, 10), 0);
-    const open = { ...schedule, days: schedule.days.map(day => ({ ...day, endMinutes: null })) };
-    expect(blockStatus({ systemEnabled: true, schedule: open, clock })).toEqual({
-      kind: 'blocking',
-      endWallMs: atLocal(25, 0),
-    });
+    const open = {
+      ...schedule,
+      days: schedule.days.map(day => ({ ...day, endMinutes: null })),
+    };
+    expect(blockStatus({ systemEnabled: true, schedule: open, clock })).toEqual(
+      {
+        kind: 'blocking',
+        endWallMs: atLocal(25, 0),
+      },
+    );
   });
 
   it('sin horario, el bloqueo no tiene fin', () => {
     const clock = new MutableClock(atLocal(24, 10), 0);
     expect(
-      blockStatus({ systemEnabled: true, schedule: { ...schedule, enabled: false }, clock }),
+      blockStatus({
+        systemEnabled: true,
+        schedule: { ...schedule, enabled: false },
+        clock,
+      }),
     ).toEqual({ kind: 'blocking', endWallMs: null });
   });
 
   it('fuera de horario indica cuándo empieza', () => {
     const night = new MutableClock(atLocal(24, 23), 0);
-    expect(blockStatus({ systemEnabled: true, schedule, clock: night })).toEqual({
+    expect(
+      blockStatus({ systemEnabled: true, schedule, clock: night }),
+    ).toEqual({
       kind: 'free',
       startWallMs: atLocal(25, 8),
     });
     const early = new MutableClock(atLocal(24, 7), 0);
-    expect(blockStatus({ systemEnabled: true, schedule, clock: early })).toEqual({
+    expect(
+      blockStatus({ systemEnabled: true, schedule, clock: early }),
+    ).toEqual({
       kind: 'free',
       startWallMs: atLocal(24, 8),
     });
@@ -63,10 +78,52 @@ describe('blockStatus', () => {
 
   it('sin días elegidos no hay próximo inicio', () => {
     const clock = new MutableClock(atLocal(24, 10), 0);
-    const none = { ...schedule, days: schedule.days.map(day => ({ ...day, enabled: false })) };
-    expect(blockStatus({ systemEnabled: true, schedule: none, clock })).toEqual({
-      kind: 'free',
-      startWallMs: null,
+    const none = {
+      ...schedule,
+      days: schedule.days.map(day => ({ ...day, enabled: false })),
+    };
+    expect(blockStatus({ systemEnabled: true, schedule: none, clock })).toEqual(
+      {
+        kind: 'free',
+        startWallMs: null,
+      },
+    );
+  });
+});
+
+describe('blockStatus con pausa corta', () => {
+  const shortPause = {
+    startedAtWallMs: atLocal(24, 10),
+    startedElapsedMs: 1_000,
+    durationMs: 5 * 60_000,
+  };
+
+  it('muestra la pausa corta aunque el horario esté desactivado', () => {
+    const clock = new MutableClock(atLocal(24, 10), 1_000);
+    expect(
+      blockStatus({
+        systemEnabled: true,
+        schedule: { ...schedule, enabled: false },
+        clock,
+        shortPause,
+      }),
+    ).toEqual({ kind: 'short_pause', endWallMs: atLocal(24, 10, 5) });
+  });
+
+  it('cuando la pausa corta termina vuelve a bloquear', () => {
+    const clock = new MutableClock(atLocal(24, 10), 1_000);
+    clock.advance(5 * 60_000);
+    expect(
+      blockStatus({ systemEnabled: true, schedule, clock, shortPause }).kind,
+    ).toBe('blocking');
+  });
+
+  it('con el sistema pausado manda la pausa hasta reactivar', () => {
+    const clock = new MutableClock(atLocal(24, 10), 1_000);
+    expect(
+      blockStatus({ systemEnabled: false, schedule, clock, shortPause }),
+    ).toEqual({
+      kind: 'paused',
     });
   });
 });

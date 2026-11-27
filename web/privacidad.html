@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Política de privacidad y términos de uso de Paso a Paso. Los datos se quedan en el teléfono: no hay cuenta, no se venden ni se envían a un servidor."
+      content="Política de privacidad y términos de uso de Paso a Paso. Sin cuenta y sin venta de datos. Solo el asistente que conversa antes de pausar envía datos, y solo si lo aceptas."
     />
     <meta name="robots" content="index,follow" />
     <title>Privacidad y términos · Paso a Paso</title>
@@ -322,7 +322,7 @@
       <div class="hero">
         <p class="kicker">Aplicación Android</p>
         <h1>Privacidad y términos de uso</h1>
-        <p class="meta">Última actualización: 4 de septiembre de 2026.</p>
+        <p class="meta">Última actualización: 26 de noviembre de 2026.</p>
         <p>
           Paso a Paso es una app de bienestar digital. Convierte actividad física
           —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges
@@ -336,6 +336,7 @@
         <h2>Contenido</h2>
         <ol>
           <li><a href="#datos">Datos que trata la app</a></li>
+          <li><a href="#asistente">Asistente antes de pausar</a></li>
           <li><a href="#accesibilidad">Servicio de accesibilidad</a></li>
           <li><a href="#uso">Acceso de uso</a></li>
           <li><a href="#superposicion">Superposición</a></li>
@@ -358,9 +359,65 @@
           <p>
             En el dispositivo se guardan: pasos del sensor, créditos de
             desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones
-            temporales y el estado de los permisos. No se crea una cuenta. No
-            hay servidor propio al que se envíen estos datos.
+            temporales, el estado de los permisos y el historial de tus pausas.
+            No se crea una cuenta. Estos datos no salen del teléfono, salvo lo
+            que envía el asistente antes de pausar, y solo si lo aceptas (ver
+            la sección siguiente).
           </p>
+        </section>
+
+        <section id="asistente">
+          <h2>Asistente antes de pausar</h2>
+          <p>
+            Cuando pides pausar el bloqueo, un asistente conversa contigo antes
+            de aplicar la pausa. Solo funciona si lo aceptas en una pantalla
+            propia, con una casilla. Si no lo aceptas, no se envía nada y la
+            pausa se aplica al confirmar. Puedes aceptar o retirar la aceptación
+            en Ajustes → Privacidad del asistente.
+          </p>
+          <ul>
+            <li>
+              <strong>Qué se envía:</strong> el texto que escribes en el chat,
+              desde dónde pediste pausar (Inicio o Ajustes), tus minutos
+              disponibles, tus pasos de hoy, los pasos que faltan para el
+              próximo minuto, tu lista de apps bloqueadas y tu horario. No se
+              envía la app que tienes abierta ni nada del servicio de
+              accesibilidad.
+            </li>
+            <li>
+              <strong>A quién:</strong> al servicio de Paso a Paso, que guarda
+              las conversaciones en Supabase, y a Anthropic, que provee el
+              modelo de lenguaje. Ambos tratan los datos por cuenta de Paso a
+              Paso y no los usan para publicidad.
+            </li>
+            <li>
+              <strong>Para qué:</strong> para responderte y, con los mensajes
+              guardados, para revisar denuncias, detectar fallos del asistente,
+              mejorarlo y hacer estadísticas propias (por ejemplo, cuántas
+              conversaciones terminan en una pausa).
+            </li>
+            <li>
+              <strong>Qué se guarda:</strong> tus mensajes, las respuestas del
+              asistente y cómo terminó cada conversación, asociados a un
+              identificador aleatorio de esta instalación. No hay cuenta. Tus
+              pasos, minutos, apps y horario se usan solo para responder y no se
+              guardan.
+            </li>
+            <li>
+              <strong>Cuánto tiempo:</strong> las conversaciones se conservan
+              sin fecha de borrado automático, porque sirven para revisar
+              denuncias y mejorar el asistente con el tiempo. Puedes borrarlas
+              cuando quieras con el botón de Ajustes → Privacidad del
+              asistente. Si desinstalas la app sin borrarlas, quedan en el
+              servidor y ya no puedes borrarlas desde la app, porque no hay una
+              cuenta que permita asociarlas a ti.
+            </li>
+            <li>
+              Los datos viajan cifrados (HTTPS). Cada respuesta del asistente
+              se puede denunciar desde el chat; la denuncia queda marcada para
+              revisión.
+            </li>
+          </ul>
         </section>
 
         <section id="accesibilidad">
@@ -426,8 +483,10 @@
             créditos de tiempo. El conteo sigue durante todo el día, aunque el
             sistema de bloqueo esté en pausa o estés fuera del horario, y se
             reinicia a medianoche. Puede aparecer un aviso de seguimiento; no
-            queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Los
-            datos de salud no se comparten con terceros. La actividad marcada
+            queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Si
+            aceptas el asistente antes de pausar, tus pasos de hoy se envían al
+            servicio de Paso a Paso y a Anthropic solo para responderte; no se
+            guardan ni se usan para publicidad o perfiles. La actividad marcada
             como manual puede verse en el diario, pero no genera créditos.
           </p>
         </section>
@@ -442,9 +501,10 @@
           </p>
           <p>
             El manifiesto incluye el permiso de Internet porque lo usa el
-            runtime de React Native. Ese permiso <strong>no</strong> se emplea
-            para enviar pasos, listas de apps ni el paquete en primer plano a un
-            servidor.
+            runtime de React Native y el asistente antes de pausar. Nunca se
+            envía el paquete en primer plano. Pasos, minutos, apps bloqueadas y
+            horario solo se envían al asistente si lo aceptas, y no se
+            guardan.
           </p>
         </section>
 
@@ -464,9 +524,11 @@
         <section id="conservacion">
           <h2>Conservación y control</h2>
           <p>
-            Los datos viven en el almacenamiento local del teléfono. Si
+            Los datos del teléfono viven en su almacenamiento local. Si
             desinstalas la app o borras sus datos en Ajustes del sistema, se
-            eliminan. Puedes desactivar accesibilidad, superposición, acceso de
+            eliminan. Las conversaciones con el asistente se guardan en el
+            servidor hasta que las borres en Ajustes → Privacidad del
+            asistente. Puedes desactivar accesibilidad, superposición, acceso de
             uso y actividad física en cualquier momento; la app dejará de poder
             bloquear o contar pasos.
           </p>
@@ -490,33 +552,45 @@
             <tbody>
               <tr>
                 <td>Fitness (pasos)</td>
-                <td>Sí, en el dispositivo</td>
+                <td>
+                  Sí. En el dispositivo y, si aceptas el asistente, se envían
+                  para responder sin guardarse
+                </td>
                 <td>No</td>
                 <td>Funcionalidad de la app</td>
+              </tr>
+              <tr>
+                <td>Mensajes en la app (chat con el asistente)</td>
+                <td>Sí, si aceptas el asistente; se guardan en el servidor</td>
+                <td>No</td>
+                <td>Funcionalidad, analítica propia y desarrollo de la app</td>
               </tr>
               <tr>
                 <td>
                   Apps instaladas / actividad de apps (paquete en primer plano y
                   lista elegida)
                 </td>
-                <td>Sí, en el dispositivo</td>
+                <td>
+                  Sí. En el dispositivo; la lista de apps y el horario se envían
+                  al asistente si lo aceptas, sin guardarse. El paquete en
+                  primer plano nunca sale del teléfono
+                </td>
                 <td>No</td>
                 <td>Funcionalidad</td>
               </tr>
               <tr>
-                <td>Identificadores del dispositivo</td>
-                <td>
-                  No más allá de lo que el sistema operativo usa para permisos
-                </td>
+                <td>Identificadores (identificador aleatorio de instalación)</td>
+                <td>Sí, si aceptas el asistente</td>
                 <td>No</td>
-                <td>—</td>
+                <td>Funcionalidad (borrar tus conversaciones)</td>
               </tr>
             </tbody>
           </table>
           <p>
-            No hay cifrado en tránsito de estos datos porque no salen del
-            teléfono. Puedes borrarlos desinstalando la app o borrando sus datos
-            en el sistema. No hay cuenta propia ni publicidad. Las compras de
+            Lo que se envía al asistente viaja cifrado. Puedes borrar tus
+            conversaciones desde la app y el resto de los datos desinstalando la
+            app o borrando sus datos en el sistema. No hay cuenta propia ni
+            publicidad. Las compras de
             Paso Plus las procesa Google Play.
           </p>
         </section>
@@ -526,8 +600,9 @@
           <p>
             Paso a Paso no está dirigida a menores de 13 años y no recoge a
             sabiendas datos personales de niños. Si eres padre, madre o tutor y
-            crees que un menor ha usado la app, puedes desinstalarla o borrar
-            sus datos en el teléfono; no hay una cuenta remota que conservar.
+            crees que un menor ha usado la app, puedes borrar sus conversaciones
+            con el asistente en Ajustes → Privacidad del asistente y después
+            desinstalarla o borrar sus datos en el teléfono.
           </p>
         </section>
 
@@ -555,8 +630,9 @@
         <section id="contacto">
           <h2>Contacto</h2>
           <p>
-            El responsable del tratamiento en el dispositivo es el desarrollador
-            de Paso a Paso (paquete Android <code>com.saludapp</code>). Para
+            El responsable del tratamiento es el desarrollador de Paso a Paso
+            (paquete Android <code>com.saludapp</code>), también para las
+            conversaciones con el asistente. Para
             preguntas sobre esta política, usa el correo de contacto de la ficha
             de la app en Google Play.
           </p>
@@ -566,7 +642,7 @@
       <article id="terminos">
         <section>
           <h2>Términos de uso</h2>
-          <p class="meta">Última actualización: 4 de septiembre de 2026.</p>
+          <p class="meta">Última actualización: 26 de noviembre de 2026.</p>
           <p>
             Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al
             activar el sistema aceptas este comportamiento y la política de
@@ -627,6 +703,14 @@
             desactivar el sistema o revocar accesibilidad, superposición, acceso
             de uso y actividad física. Si revocas esos permisos, Paso a Paso
             dejará de poder bloquear o contar pasos.
+          </p>
+          <p>
+            Pausar o desactivar el sistema pasa antes por una conversación con
+            un asistente, que te pregunta el motivo e intenta ayudarte a
+            mantener el bloqueo. Si el motivo es urgente, pausa sin trabas.
+            Siempre puedes pausar tras 3 respuestas, si no hay conexión o si no
+            aceptas el envío de datos. Reactivar es inmediato. Funciona igual en
+            el plan gratis y en Paso Plus.
           </p>
         </section>
         <section>

@@ -44,6 +44,12 @@ export function blockStatusCopy(
   if (status.kind === 'paused') {
     return { title: t('home.paused'), detail: t('home.pausedHint') };
   }
+  if (status.kind === 'short_pause') {
+    return {
+      title: t('home.shortPause'),
+      detail: t('home.shortPauseUntil', { time: clockPhrase(status.endWallMs) }),
+    };
+  }
   if (status.kind === 'blocking') {
     return { title: t('home.blocking'), detail: untilCopy(status.endWallMs) };
   }

@@ -2,7 +2,7 @@
     <string name="app_name">Paso a Paso</string>
     <string name="accessibility_service_description">Paso a Paso usa el servicio de accesibilidad únicamente para detectar el paquete de la aplicación en primer plano y compararlo con la lista de apps que tú mismo has elegido limitar. Si coincide y no hay una sesión de desbloqueo vigente, vuelve al inicio y muestra su propia pantalla de bloqueo. También reaplica esa misma regla cuando se acaba el tiempo canjeado con créditos o llega la hora de inicio de bloqueo, si una app de tu lista sigue en pantalla. No lee el contenido, textos, mensajes ni botones de otras aplicaciones. No captura pantallas, no pulsa elementos de terceros y no envía estos datos a un servidor. Paso a Paso no es una herramienta de accesibilidad para personas con discapacidad.</string>
     <string name="steps_channel">Conteo de pasos</string>
-    <string name="steps_notification">Contando tus pasos. Los datos no salen del teléfono.</string>
+    <string name="steps_notification">Contando tus pasos.</string>
     <string name="steps_notification_hide">Ocultar</string>
     <string name="lock_soon_title">El bloqueo empieza en 15 minutos</string>
     <string name="lock_soon_body">Camina para ganar minutos.</string>

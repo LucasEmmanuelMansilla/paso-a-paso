@@ -5,6 +5,7 @@ import type { InstalledApp, PermissionStatus } from '../activity/types';
 type NativeMap = {
   PasoClock?: {
     getElapsedRealtime: () => Promise<number>;
+    randomId: () => Promise<string>;
   };
   PasoActivity?: {
     readSnapshot: () => Promise<{
@@ -85,6 +86,13 @@ export const nativeClock = {
       return Date.now();
     }
     return native.PasoClock.getElapsedRealtime();
+  },
+  /** UUID aleatorio generado en nativo; null donde no hay módulo nativo. */
+  async randomId(): Promise<string | null> {
+    if (!native.PasoClock) {
+      return null;
+    }
+    return native.PasoClock.randomId();
   },
 };
 

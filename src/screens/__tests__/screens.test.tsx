@@ -55,7 +55,10 @@ const mockPermissions = {
 };
 
 jest.mock('../../infrastructure/native/modules', () => ({
-  nativeClock: { elapsedMs: async () => Date.now() },
+  nativeClock: {
+    elapsedMs: async () => Date.now(),
+    randomId: async () => '0f8fad5b-d9cb-469f-a165-70867728950e',
+  },
   nativeActivity: undefined,
   nativeSchedule: undefined,
   nativeAppBlock: {
@@ -90,6 +93,9 @@ import { useCreditsStore } from '../../stores/creditsStore';
 import { useScheduleStore } from '../../stores/scheduleStore';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { useAgentConsentStore } from '../../stores/agentConsentStore';
+import { usePauseStore } from '../../stores/pauseStore';
+import { appClock } from '../../infrastructure/native/clock';
 import { ActivityScreen } from '../ActivityScreen';
 import { AppPickerScreen } from '../AppPickerScreen';
 import { BlockScreen } from '../BlockScreen';
@@ -267,6 +273,51 @@ describe('Hoy', () => {
     expect(mockNavigate).toHaveBeenCalledWith('Permissions');
   });
 
+  it('Pausar abre la conversación y el bloqueo sigue activo', async () => {
+    useAgentConsentStore.getState().setConsent('accepted');
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Pausar');
+    expect(mockNavigate).toHaveBeenCalledWith('PauseChat', { origin: 'home' });
+    expect(useSettingsStore.getState().settings.systemEnabled).toBe(true);
+  });
+
+  it('la primera vez, Pausar lleva a la aceptación del envío de datos', async () => {
+    useAgentConsentStore.getState().setConsent('unknown');
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Pausar');
+    expect(mockNavigate).toHaveBeenCalledWith('PauseConsent', { origin: 'home' });
+  });
+
+  it('con el rechazo recordado, Pausar pide confirmar y no abre el chat', async () => {
+    useAgentConsentStore.getState().setConsent('declined');
+    usePauseStore.setState({ shortPause: null, history: [] });
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Pausar');
+    expect(texts(tree)).toContain('¿Pausar el bloqueo?');
+    expect(mockNavigate).not.toHaveBeenCalledWith('PauseChat', expect.anything());
+    await press(tree, 'Pausar el bloqueo');
+    await act(async () => {
+      jest.advanceTimersByTime(200);
+    });
+    expect(usePauseStore.getState().history[0]?.outcome).toBe('consent_declined');
+  });
+
+  it('en una pausa corta muestra cuándo vuelve y Activar la termina', async () => {
+    usePauseStore.setState({
+      history: [],
+      shortPause: {
+        startedAtWallMs: Date.now(),
+        startedElapsedMs: appClock.elapsedMs(),
+        durationMs: 5 * MINUTE,
+      },
+    });
+    const tree = await render(<HomeScreen />);
+    expect(texts(tree)).toEqual(expect.arrayContaining(['Pausa corta', 'Activar']));
+    await press(tree, 'Activar');
+    expect(usePauseStore.getState().shortPause).toBeNull();
+    expect(mockNavigate).not.toHaveBeenCalledWith('PauseChat', expect.anything());
+  });
+
   it('sin apps invita a elegirlas', async () => {
     useAppsStore.setState({ apps: [] });
     const tree = await render(<HomeScreen />);
@@ -363,9 +414,52 @@ describe('Ajustes', () => {
       'Falta 1',
       'Paso Plus',
       'Gratis',
+      'Historial de pausas',
+      'Privacidad del asistente',
       'Desbloqueo de emergencia',
       'Privacidad y términos',
     ]);
+  });
+
+  it('apagar el bloqueo abre la conversación y el interruptor sigue encendido', async () => {
+    useAgentConsentStore.getState().setConsent('accepted');
+    const tree = await render(<SettingsScreen />);
+    const toggle = tree.root.findAll(node => node.props.accessibilityLabel === 'Bloqueo activado' && typeof node.props.onValueChange === 'function')[0];
+    await act(async () => {
+      toggle.props.onValueChange(false);
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('PauseChat', { origin: 'settings' });
+    expect(useSettingsStore.getState().settings.systemEnabled).toBe(true);
+  });
+
+  it('durante una pausa corta, apagar el bloqueo también abre la conversación', async () => {
+    useAgentConsentStore.getState().setConsent('accepted');
+    usePauseStore.setState({
+      history: [],
+      shortPause: {
+        startedAtWallMs: Date.now(),
+        startedElapsedMs: appClock.elapsedMs(),
+        durationMs: 5 * MINUTE,
+      },
+    });
+    const tree = await render(<SettingsScreen />);
+    const toggle = tree.root.findAll(node => node.props.accessibilityLabel === 'Bloqueo activado' && typeof node.props.onValueChange === 'function')[0];
+    await act(async () => {
+      toggle.props.onValueChange(false);
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('PauseChat', { origin: 'settings' });
+  });
+
+  it('sin permisos de bloqueo, apagar no abre la conversación', async () => {
+    useAgentConsentStore.getState().setConsent('accepted');
+    mockPermissions.accessibility = false;
+    const tree = await render(<SettingsScreen />);
+    const toggle = tree.root.findAll(node => node.props.accessibilityLabel === 'Bloqueo activado' && typeof node.props.onValueChange === 'function')[0];
+    await act(async () => {
+      toggle.props.onValueChange(false);
+    });
+    expect(mockNavigate).not.toHaveBeenCalledWith('PauseChat', expect.anything());
+    expect(mockNavigate).not.toHaveBeenCalledWith('PauseConsent', expect.anything());
   });
 
   it('la emergencia libera la app elegida y lo confirma', async () => {

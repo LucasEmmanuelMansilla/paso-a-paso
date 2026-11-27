@@ -15,6 +15,10 @@ import { LegalScreen } from '../screens/LegalScreen';
 import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { TermsScreen } from '../screens/TermsScreen';
 import { PaywallScreen } from '../screens/PaywallScreen';
+import { PauseChatScreen } from '../screens/PauseChatScreen';
+import { PauseConsentScreen } from '../screens/PauseConsentScreen';
+import { PauseHistoryScreen } from '../screens/PauseHistoryScreen';
+import { AgentPrivacyScreen } from '../screens/AgentPrivacyScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
 import { SetupAccessibilityScreen } from '../screens/setup/SetupAccessibilityScreen';
 import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
@@ -22,6 +26,7 @@ import { SetupPermissionsScreen } from '../screens/setup/SetupPermissionsScreen'
 import { SetupScheduleScreen } from '../screens/setup/SetupScheduleScreen';
 import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
 import { Muted, Screen } from '../components/ui';
+import type { PauseOrigin } from '../domain/models';
 import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
 import { fonts, useTheme } from '../theme';
@@ -38,6 +43,10 @@ export type RootStackParamList = {
   Privacy: undefined;
   Terms: undefined;
   Paywall: undefined;
+  PauseChat: { origin: PauseOrigin };
+  PauseConsent: { origin: PauseOrigin };
+  PauseHistory: undefined;
+  AgentPrivacy: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -188,6 +197,26 @@ export function RootNavigator() {
             name="Paywall"
             component={PaywallScreen}
             options={{ title: t('plus.screenTitle') }}
+          />
+          <Stack.Screen
+            name="PauseChat"
+            component={PauseChatScreen}
+            options={{ title: t('pauseChat.title'), presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="PauseConsent"
+            component={PauseConsentScreen}
+            options={{ title: t('pauseChat.title'), presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="PauseHistory"
+            component={PauseHistoryScreen}
+            options={{ title: t('pauseHistory.title') }}
+          />
+          <Stack.Screen
+            name="AgentPrivacy"
+            component={AgentPrivacyScreen}
+            options={{ title: t('agentPrivacy.title') }}
           />
         </Stack.Navigator>
       ) : (

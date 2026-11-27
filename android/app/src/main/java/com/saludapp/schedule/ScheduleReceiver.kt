@@ -37,7 +37,7 @@ class ScheduleReceiver : BroadcastReceiver() {
         StepTracker.start(context)
         PasoAlarms.sync(context)
       }
-      PasoAlarms.SESSION_END -> {
+      PasoAlarms.SESSION_END, PasoAlarms.SHORT_PAUSE_END -> {
         AppBlocker.enforceForeground(context)
         PasoAlarms.sync(context)
       }

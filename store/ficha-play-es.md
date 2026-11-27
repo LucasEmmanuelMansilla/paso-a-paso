@@ -40,7 +40,7 @@ OTROS PERMISOS
 Puedes revocarlos cuando quieras. Si lo haces, la app deja de bloquear o de contar pasos.
 
 PRIVACIDAD
-Tus pasos, tus minutos, tus horarios y tu lista de apps se quedan en el teléfono. Sin cuenta. Sin anuncios. Tus datos no se venden ni se envían a un servidor.
+Tus pasos, tus minutos, tus horarios y tu lista de apps se guardan en el teléfono. Sin cuenta. Sin anuncios. Tus datos no se venden. Antes de pausar el bloqueo, un asistente conversa contigo: solo si lo aceptas, recibe lo que escribes y un resumen de tu día para responderte.
 
 REQUISITOS
 Un teléfono Android con sensor de pasos.
