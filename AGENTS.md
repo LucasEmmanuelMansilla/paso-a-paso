@@ -28,7 +28,10 @@ minutes earned from real physical activity measured by the phone's step sensor.
   other apps without the Family Controls entitlement; it answers
   `supported: false` and must never fake a block. See `docs/PLATAFORMA.md`.
 - Android application id and namespace: `com.saludapp` (historical name, keep
-  it). Display name: "Paso a Paso". Current version lives in
+  it). Display name on the phone: "Paso a Paso". Public name (Play Store
+  listing, web, ads): "Paso a Paso - Limita tu Scroll"; use it in titles,
+  branding, first mentions, and every "search for us" call to action. Current
+  version lives in
   `android/app/build.gradle` (`versionCode`, `versionName`) and `package.json`.
 - Offline, no backend, no accounts, no third-party analytics. The only network
   dependency is Google Play Billing (Paso Plus). See `docs/PLAY-BILLING.md`.
