@@ -40,7 +40,6 @@ export const es = {
     loading: 'Comprobando permisos…',
     welcomeTitle: 'Camina y gana tiempo para tus apps',
     welcomeBody: 'Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas.',
-    welcomePrivacy: 'Todo se queda en tu teléfono.',
     welcomeContinue: 'Empezar',
     appsTitle: '¿Qué apps quieres bloquear?',
     appsNeedOne: 'Elige al menos una',
@@ -145,7 +144,7 @@ export const es = {
     pauseHistory: 'Historial de pausas',
     agentPrivacy: 'Privacidad del asistente',
     legal: 'Privacidad y términos',
-    legalBody: 'Tus datos se quedan en el teléfono, salvo lo que envía el asistente si lo aceptas.',
+    legalBody: 'La política de privacidad y los términos de uso de Paso a Paso.',
     openPrivacy: 'Política de privacidad',
     openTerms: 'Términos de uso',
   },
@@ -230,12 +229,12 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 26 de noviembre de 2026.',
+    updated: 'Última actualización: 1 de diciembre de 2026.',
     intro:
-      'Paso a Paso es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan, para qué y dónde se quedan.',
+      'Paso a Paso - Limita tu Scroll es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan y para qué.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos, el historial de tus pausas y, en Android, el estado local de Paso Plus. No se crea una cuenta. Estos datos no salen del teléfono, salvo lo que envía el asistente antes de pausar, y solo si lo aceptas.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos, el historial de tus pausas y el estado local de Paso Plus. No se crea una cuenta. Lo que se envía al asistente antes de pausar se describe en la sección siguiente.',
     agentTitle: 'Asistente antes de pausar',
     agent:
       'Si lo aceptas, al pedir pausar el bloqueo se envían el texto que escribes, desde dónde pediste pausar, tus minutos disponibles, tus pasos de hoy, los pasos para el próximo minuto, tu lista de apps bloqueadas y tu horario. Nunca se envía la app que tienes abierta ni nada del servicio de accesibilidad. Los recibe el servicio de Paso a Paso, que guarda las conversaciones en Supabase, y Anthropic, que provee el modelo de lenguaje; ambos los tratan por cuenta de Paso a Paso. Se guardan tus mensajes, las respuestas y cómo terminó cada conversación, asociados a un identificador aleatorio de esta instalación, sin fecha de borrado automático, para revisar denuncias, detectar fallos, mejorar el asistente y hacer estadísticas propias. Pasos, minutos, apps y horario no se guardan. Los datos viajan cifrados. Puedes borrar tus conversaciones o retirar la aceptación en Ajustes → Privacidad del asistente; si desinstalas sin borrarlas, quedan en el servidor y ya no puedes borrarlas desde la app.',
@@ -256,14 +255,14 @@ export const es = {
       'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
     billingTitle: 'Compras en Google Play',
     billing:
-      'Paso Plus se vende solo en Android, con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
-    retentionTitle: 'Conservación y control',
+      'Paso Plus se vende con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
+    retentionTitle: 'Conservación y borrado',
     retention:
       'Los datos del teléfono viven en su almacenamiento local. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Las conversaciones con el asistente se guardan en el servidor hasta que las borres en Ajustes → Privacidad del asistente. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 26 de noviembre de 2026.',
+    updated: 'Última actualización: 1 de diciembre de 2026.',
     intro:
       'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
@@ -278,7 +277,7 @@ export const es = {
     creditsTitle: 'Créditos y sesiones',
     credits:
       'Una sesión dura el tiempo que pagaste con créditos. Cuando el sistema está activo y tienes saldo, puedes canjearlo desde el candado y elegir cuántos minutos usar, sin abrir primero Paso a Paso. Al canjear, el candado se cierra y la app a la que intentabas entrar vuelve a primer plano. Cuando ese tiempo termina, la sesión deja de estar vigente y, si sigues dentro de esa app, el candado se reaplica. También puedes canjear o extender una sesión desde la pestaña Hoy.',
-    controlTitle: 'Tu control',
+    controlTitle: 'Cambiar la configuración',
     control:
       'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición, acceso de uso y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos. Pausar o desactivar el sistema pasa antes por una conversación con un asistente, que te pregunta el motivo e intenta ayudarte a mantener el bloqueo. Si el motivo es urgente, pausa sin trabas. Siempre puedes pausar tras 3 respuestas, si no hay conexión o si no aceptas el envío de datos. Reactivar es inmediato. Funciona igual en el plan gratis y en Paso Plus.',
     emergencyTitle: 'Desbloqueo de emergencia',

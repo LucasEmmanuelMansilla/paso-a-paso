@@ -310,11 +310,9 @@ El HTML público de privacidad y términos está en `web/privacidad.html` (sitio
 
 El texto coincide con la pantalla `Privacidad` de la app.
 
-### 5.6. Ficha de Play Store (borrador de descripción)
+### 5.6. Ficha de Play Store
 
-> Paso a Paso te ayuda a usar menos el teléfono moviéndote más. Eliges las apps que quieres limitar y un horario. Cuando llega el momento, esas apps se bloquean. Caminar genera créditos. Los créditos se cambian por minutos de uso.
->
-> Para detectar la app que acabas de abrir, Paso a Paso usa el servicio de accesibilidad **solo** para leer el nombre del paquete, no el contenido de la pantalla. También pide superposición (para mostrar su propio candado), acceso de uso (como respaldo) y actividad física (para contar pasos). Todo se queda en el teléfono.
+El texto vigente de la ficha está en `store/ficha-play-es.md`. Nombre en Play: **Paso a Paso - Limita tu Scroll** (el nombre en el teléfono sigue siendo «Paso a Paso»). La ficha habla solo de bloquear apps, recuperar el tiempo perdido y caminar para desbloquear. El uso del servicio de accesibilidad y de los permisos se explica dentro de la app (disclosure a pantalla completa), en la declaración de Play Console y en la política de privacidad, no en la descripción.
 
 Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honestos de que hay un componente de actividad física.
 
