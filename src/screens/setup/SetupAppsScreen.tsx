@@ -1,5 +1,4 @@
 import React from 'react';
-import { ScrollView } from 'react-native';
 import { Muted, PrimaryButton } from '../../components/ui';
 import { isAppsConfigured, SETUP_STEP_INDEX } from '../../domain/setupGate';
 import { t } from '../../i18n';
@@ -36,20 +35,19 @@ export function SetupAppsScreen() {
             onPress={confirmApps}
           />
         </>
-      }>
-      <ScrollView
+      }
+    >
+      <AppPickerList
+        offerUpgrade={false}
+        gap={spacing.sm}
         contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <AppPickerList offerUpgrade={false} />
-      </ScrollView>
+      />
     </SetupFrame>
   );
 }
 
 const useStyles = makeStyles(() => ({
   content: {
-    gap: spacing.sm,
     paddingBottom: spacing.md,
   },
   center: {

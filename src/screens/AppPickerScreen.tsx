@@ -1,13 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { AppText, Field, Icon, Muted, Screen } from '../components/ui';
 import { AppBadge } from '../components/AppBadge';
 import { useUpgradePlanModal } from '../components/UpgradePlanModal';
-import { nativeAppBlock } from '../infrastructure/native/modules';
 import type { InstalledApp } from '../infrastructure/activity/types';
 import { useAppsStore } from '../stores/appsStore';
 import { pushNativePolicy } from '../application/runtime';
-import { canAddEnabledApp, canEnableApp, enabledCount } from '../domain/featureGates';
+import {
+  cachedInstalledApps,
+  loadInstalledApps,
+} from '../application/installedApps';
+import {
+  canAddEnabledApp,
+  canEnableApp,
+  enabledCount,
+} from '../domain/featureGates';
 import { FREE_MAX_ENABLED_APPS } from '../domain/plans';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { t } from '../i18n';
@@ -24,16 +37,32 @@ export function usePickerCount(): string | null {
   if (entitlement.plus) {
     return null;
   }
-  return t('picker.count', { count: enabledCount(apps), max: FREE_MAX_ENABLED_APPS });
+  return t('picker.count', {
+    count: enabledCount(apps),
+    max: FREE_MAX_ENABLED_APPS,
+  });
 }
 
+/**
+ * Virtualized list of installed apps (there can be well over 100). It owns the
+ * scrolling, so screens render it directly instead of inside a ScrollView;
+ * `header` and the search field scroll with the rows.
+ */
 export function AppPickerList({
   offerUpgrade = true,
+  header,
+  gap = spacing.md,
+  contentContainerStyle,
 }: {
   offerUpgrade?: boolean;
+  header?: React.ReactNode;
+  /** Space between the header items and before the first row. */
+  gap?: number;
+  contentContainerStyle?: StyleProp<ViewStyle>;
 }) {
   const [query, setQuery] = useState('');
-  const [installed, setInstalled] = useState<InstalledApp[]>([]);
+  const [installed, setInstalled] =
+    useState<InstalledApp[]>(cachedInstalledApps);
   const apps = useAppsStore(s => s.apps);
   const upsert = useAppsStore(s => s.upsert);
   const remove = useAppsStore(s => s.remove);
@@ -43,19 +72,29 @@ export function AppPickerList({
   const { c } = useTheme();
 
   useEffect(() => {
-    nativeAppBlock
-      ?.getInstalledApps()
+    let mounted = true;
+    // Without a native list the suggestions stay, which is the defined fallback.
+    loadInstalledApps()
       .then(list => {
-        if (list.length > 0) {
+        if (mounted && list.length > 0) {
           setInstalled(list);
         }
       })
       .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const filtered = useMemo(
     () => filterInstalledApps(mergeInstalledWithSuggestions(installed), query),
     [installed, query],
+  );
+  const headerStyle = useMemo(() => ({ gap, marginBottom: gap }), [gap]);
+  const selectedPackages = useMemo(
+    () =>
+      new Set(apps.filter(item => item.enabled).map(item => item.packageName)),
+    [apps],
   );
 
   const denyAdd = () => {
@@ -91,9 +130,44 @@ export function AppPickerList({
     pushNativePolicy().catch(() => undefined);
   };
 
-  return (
-    <>
-      {offerUpgrade ? upgrade.modal : null}
+  const renderItem = ({
+    item: app,
+    index,
+  }: {
+    item: InstalledApp;
+    index: number;
+  }) => {
+    const selected = selectedPackages.has(app.packageName);
+    return (
+      <Pressable
+        onPress={() => toggle(app)}
+        accessibilityRole="checkbox"
+        accessibilityLabel={app.displayName}
+        accessibilityState={{ checked: selected }}
+        style={({ pressed }) => [
+          styles.row,
+          index > 0 ? styles.rowRule : null,
+          pressed ? styles.pressed : null,
+        ]}
+      >
+        <AppBadge name={app.displayName} />
+        <AppText variant="subtitle" style={styles.grow}>
+          {app.displayName}
+        </AppText>
+        <View style={[styles.check, selected ? styles.checkOn : null]}>
+          {selected ? (
+            <Icon name="check" size={16} color={c.bg} strokeWidth={2.4} />
+          ) : null}
+        </View>
+      </Pressable>
+    );
+  };
+
+  // An element, not a component: the search field keeps its focus and text
+  // across re-renders.
+  const listHeader = (
+    <View style={headerStyle}>
+      {header}
       <View style={styles.search}>
         <View style={styles.searchIcon} pointerEvents="none">
           <Icon name="search" size={18} color={c.muted} />
@@ -106,34 +180,23 @@ export function AppPickerList({
           style={styles.searchField}
         />
       </View>
-      <View>
-        {filtered.map((app, index) => {
-          const selected = apps.some(
-            item => item.packageName === app.packageName && item.enabled,
-          );
-          return (
-            <Pressable
-              key={app.packageName}
-              onPress={() => toggle(app)}
-              accessibilityRole="checkbox"
-              accessibilityLabel={app.displayName}
-              accessibilityState={{ checked: selected }}
-              style={({ pressed }) => [
-                styles.row,
-                index > 0 ? styles.rowRule : null,
-                pressed ? styles.pressed : null,
-              ]}>
-              <AppBadge name={app.displayName} />
-              <AppText variant="subtitle" style={styles.grow}>
-                {app.displayName}
-              </AppText>
-              <View style={[styles.check, selected ? styles.checkOn : null]}>
-                {selected ? <Icon name="check" size={16} color={c.bg} strokeWidth={2.4} /> : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+    </View>
+  );
+
+  return (
+    <>
+      {offerUpgrade ? upgrade.modal : null}
+      <FlatList
+        data={filtered}
+        keyExtractor={app => app.packageName}
+        renderItem={renderItem}
+        extraData={selectedPackages}
+        ListHeaderComponent={listHeader}
+        contentContainerStyle={contentContainerStyle}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={16}
+      />
     </>
   );
 }
@@ -143,20 +206,16 @@ export function AppPickerScreen() {
   const count = usePickerCount();
   return (
     <Screen safeTop={false}>
-      <ScrollView
+      <AppPickerList
+        header={count ? <Muted>{count}</Muted> : null}
         contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        {count ? <Muted>{count}</Muted> : null}
-        <AppPickerList />
-      </ScrollView>
+      />
     </Screen>
   );
 }
 
 const useStyles = makeStyles(c => ({
   content: {
-    gap: spacing.md,
     paddingBottom: spacing.xxl,
   },
   search: {

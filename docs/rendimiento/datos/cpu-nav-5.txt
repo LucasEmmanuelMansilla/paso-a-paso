@@ -1,0 +1,13 @@
+nav5 thread RenderThread              11.61%
+nav5 thread com.saludapp              11.46%
+nav5 thread mqt_v_js                   5.23%
+nav5 thread Binder:6298_3              0.66%
+nav5 thread mqt_v_native               0.47%
+nav5 thread Binder:6298_4              0.38%
+nav5 thread Binder:6298_2              0.21%
+nav5 thread HeapTaskDaemon             0.09%
+nav5 thread FinalizerDaemon            0.09%
+nav5 thread ReferenceQueueD            0.06%
+nav5 thread Profile Saver              0.02%
+nav5 thread HybridData Dest            0.04%
+nav5 TOTAL 30.31% of one core over 47.0s

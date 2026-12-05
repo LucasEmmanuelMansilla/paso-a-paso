@@ -1,0 +1,11 @@
+screen,run,first_change_s,settled_s,transition_ms,note
+apppicker,1,1.151578,2.430078,1278,primera apertura tras un rato: lista completa llega ~1.1 s despues
+apppicker,2,1.330133,1.561433,231,
+apppicker,3,1.353467,1.471578,118,
+apppicker,4,1.347989,1.465844,117,
+apppicker,5,1.301644,1.513611,211,
+permisos,1,1.244033,1.434422,190,
+permisos,2,1.2899,1.491744,201,
+permisos,3,1.2461,1.4363,190,
+permisos,4,1.270111,1.476822,206,
+permisos,5,1.256578,1.455222,198,

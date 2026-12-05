@@ -1,0 +1,6 @@
+screen,run,first_change_s,settled_s,transition_ms,note
+apppicker,1,1.133311,1.318933,185,con caché de etiquetas y FlatList (lista completa desde el primer frame)
+apppicker,2,1.193122,1.379011,185,con caché de etiquetas y FlatList (lista completa desde el primer frame)
+apppicker,3,1.135044,1.3184,183,con caché de etiquetas y FlatList (lista completa desde el primer frame)
+apppicker,4,1.269367,1.445133,175,con caché de etiquetas y FlatList (lista completa desde el primer frame)
+apppicker,5,1.251244,1.429567,178,con caché de etiquetas y FlatList (lista completa desde el primer frame)
