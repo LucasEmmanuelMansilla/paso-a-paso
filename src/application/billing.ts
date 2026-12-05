@@ -69,11 +69,10 @@ export async function refreshBilling(): Promise<Entitlement> {
       store.setPurchases(productId != null, productId);
     }
     store.setStatus({ loading: false, lastSyncedAt: Date.now() });
-  } catch (error) {
-    store.setStatus({
-      loading: false,
-      error: error instanceof Error ? error.message : t('plus.errorRefresh'),
-    });
+  } catch {
+    // Google Play's messages are in the device language or in English
+    // ("An internal error occurred."); show our own copy instead.
+    store.setStatus({ loading: false, error: t('plus.errorRefresh') });
   }
   const entitlement = currentEntitlement();
   applyEntitlementLimits(entitlement.plus);
@@ -86,7 +85,9 @@ export async function purchasePlan(productId: string): Promise<Entitlement> {
     store.setStatus({ error: t('plus.errorUnavailable') });
     return currentEntitlement();
   }
-  if (!PLUS_PRODUCT_IDS.includes(productId as (typeof PLUS_PRODUCT_IDS)[number])) {
+  if (
+    !PLUS_PRODUCT_IDS.includes(productId as (typeof PLUS_PRODUCT_IDS)[number])
+  ) {
     store.setStatus({ error: t('plus.errorUnknownProduct') });
     return currentEntitlement();
   }

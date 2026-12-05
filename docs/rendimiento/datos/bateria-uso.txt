@@ -1,0 +1,25 @@
+# dumpsys batterystats --charged com.saludapp, recortado a la estimación global y a la UID de Paso (u0a607).
+# 30 min de uso (escenario D), batería simulada como desenchufada (dumpsys battery unplug). UID 2000 = shell de adb (muestreo).
+  Estimated power use (mAh):
+    Capacity: 3670, Computed drain: 0, actual drain: 0
+    Global
+      screen: 74.6 apps: 74.6 duration: 30m 15s 975ms 
+      cpu: 15.8 apps: 15.8
+      bluetooth: 1.21 apps: 0 duration: 6m 36s 115ms 
+      system_services: 0.825 apps: 0.825
+      mobile_radio: 10.1 apps: 0
+      sensors: 0.525 apps: 0.525
+      wifi: 2.05 apps: 2.05
+      wakelock: 0.00000503 apps: 0 duration: 1ms 
+      idle: 13.2 apps: 0 duration: 30m 15s 975ms 
+    UID u0a607: 78.7 ( screen=74.6 cpu=3.90 system_services=0.176 sensors=0.0757 ) 
+    UID 2000: 0.595 ( cpu=0.595 ) 
+  u0a607:
+    Sensor 191: 30m 15s 962ms realtime (0 times)
+    Foreground activities: 30m 15s 962ms realtime (0 times) (running)
+    Top for: 30m 15s 962ms 
+    Total running: 30m 15s 962ms 
+    Total cpu time: u=4m 34s 991ms s=1m 16s 538ms 
+    Total cpu time per freq: 0 0 0 0 80749 2828 2365 17101 2103 4513 1584 1014 763 1760 15474 0 48330 1683 598 90911 3700 1630 1785 5701 1578 1164 1376 36098 0 0 0 0 172 19 3126 391 377 160 108 316 830 0 0 0 0 0 0 0 0 0 0 0 0
+    Proc com.saludapp:
+      CPU: 4m 37s 610ms usr + 1m 13s 920ms krn ; 0ms fg

@@ -20,6 +20,8 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.saludapp.MainActivity
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), LifecycleEventListener {
@@ -59,7 +61,18 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
       "com.samsung.accessibility.installed_service"
     private const val ACTION_ACCESSIBILITY_DETAILS_SETTINGS =
       "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
+
+    /**
+     * Resolving a label loads the other app's resources, which took ~1.1 s for
+     * ~100 apps on a cold open of the app picker. The process lives all day
+     * (accessibility service), so labels are kept in memory. The key includes
+     * the APK path, which changes when the app is updated, and the locale.
+     */
+    private val labelCache = ConcurrentHashMap<String, String>()
   }
+
+  private fun cachedLabel(key: String, load: () -> String): String =
+    labelCache.getOrPut("$key|${Locale.getDefault().toLanguageTag()}", load)
 
   @ReactMethod
   fun getBlockingCapability(promise: Promise) {
@@ -213,7 +226,9 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
       pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
     }
     return resolved.map { info ->
-      info.activityInfo.packageName to info.loadLabel(pm).toString()
+      val activity = info.activityInfo
+      val key = "${activity.packageName}/${activity.name}|${activity.applicationInfo.sourceDir}"
+      activity.packageName to cachedLabel(key) { info.loadLabel(pm).toString() }
     }
   }
 
@@ -225,7 +240,9 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
         @Suppress("DEPRECATION")
         pm.getApplicationInfo(packageName, 0)
       }
-      pm.getApplicationLabel(appInfo).toString()
+      cachedLabel("$packageName|${appInfo.sourceDir}") {
+        pm.getApplicationLabel(appInfo).toString()
+      }
     } catch (_: PackageManager.NameNotFoundException) {
       null
     }
