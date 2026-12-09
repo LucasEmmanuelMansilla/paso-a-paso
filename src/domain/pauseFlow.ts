@@ -1,4 +1,5 @@
 import type { AgentConsent } from './models';
+import type { OnboardingProgress } from './setupGate';
 import { areBlockingPermissionsGranted, type SetupPermissionStatus } from './setupGate';
 
 /** Respuestas de la persona tras las que siempre puede pausar (D-04). */
@@ -11,11 +12,11 @@ export const PAUSE_CHAT_MAX_CHARS = 500;
  * Qué pasa cuando la persona pide pausar el sistema:
  * - `none`: ya está pausado, no hay nada que hacer.
  * - `immediate`: faltan permisos y el sistema ya no puede bloquear (D-15).
- * - `confirm`: rechazó el envío de datos; pausa tras confirmar (RF-12).
- * - `consent`: primera vez; pantalla de aceptación (RF-11).
+ * - `consent`: los términos no están aceptados; se piden en cada pausa
+ *   (`permisos-en-contexto` RF-04, que modifica RF-12 del agente).
  * - `chat`: conversación con el asistente.
  */
-export type PauseRoute = 'none' | 'immediate' | 'confirm' | 'consent' | 'chat';
+export type PauseRoute = 'none' | 'immediate' | 'consent' | 'chat';
 
 export function decidePauseRoute(params: {
   systemEnabled: boolean;
@@ -33,13 +34,25 @@ export function decidePauseRoute(params: {
   ) {
     return 'immediate';
   }
-  if (params.consent === 'declined') {
-    return 'confirm';
+  return params.consent === 'accepted' ? 'chat' : 'consent';
+}
+
+/** Si el modal de términos del asistente aún debe ofrecerse en «Hoy». */
+export type AgentTermsOffer = 'pending' | 'done';
+
+/**
+ * Valor inicial cuando no hay nada guardado (permisos-en-contexto RF-03,
+ * RF-10): quien ya había terminado la configuración de 6 pasos, o ya decidió
+ * sobre los términos, no ve el modal; los verá al pedir pausar.
+ */
+export function initialAgentTermsOffer(
+  progress: Partial<OnboardingProgress> | null,
+  consent: AgentConsent,
+): AgentTermsOffer {
+  if (consent !== 'unknown' || progress?.permissionsConfirmed) {
+    return 'done';
   }
-  if (params.consent === 'unknown') {
-    return 'consent';
-  }
-  return 'chat';
+  return 'pending';
 }
 
 /** La opción "pausar igual" aparece tras 3 respuestas sin urgencia (RF-04). */

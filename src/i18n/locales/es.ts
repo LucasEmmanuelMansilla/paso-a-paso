@@ -37,7 +37,6 @@ export const es = {
   setup: {
     step: 'Paso {current} de {total}',
     back: 'Atrás',
-    loading: 'Comprobando permisos…',
     welcomeTitle: 'Camina y gana tiempo para tus apps',
     welcomeBody: 'Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas.',
     welcomeContinue: 'Empezar',
@@ -45,15 +44,9 @@ export const es = {
     appsNeedOne: 'Elige al menos una',
     scheduleTitle: '¿Cuándo se bloquean?',
     conversionTitle: '¿Cuántos pasos vale 1 minuto?',
-    permsTitle: 'Activar permisos',
-    permsIntro: 'Son necesarios para el uso de la app',
-    permsMissing: 'Activa los permisos para poder avanzar',
-    a11yNeedGrant:
-      'Activa el servicio desde las configuraciones del teléfono para poder utilizar Paso a Paso correctamente.',
     a11ySamsungTitle: 'Activa el servicio de Paso a Paso',
     a11ySamsungBody:
       'Si no ves Paso a Paso en la lista, abre Aplicaciones instaladas. Ahí aparece: entra y activa el servicio.',
-    a11yContinue: 'Empezar a usar Paso a Paso',
     openSettings: 'Abrir ajustes',
   },
   home: {
@@ -75,6 +68,7 @@ export const es = {
     broken: 'El bloqueo no funciona',
     missingOne: 'Falta activar {name}',
     missingMany: 'Faltan {count} permisos',
+    motionMissing: 'Activa Actividad física para contar tus pasos',
     clockOne: 'la {time}',
     clockMany: 'las {time}',
     stepsOfGoal: '{steps} de {goal} pasos',
@@ -217,7 +211,7 @@ export const es = {
     a11yUseTitle: 'Para qué se usa',
     a11yUse:
       'Si la aplicación está en tu lista de apps bloqueadas y el sistema está activo y en horario de bloqueo, Paso a Paso vuelve al inicio y muestra la pantalla de bloqueo. La misma regla se aplica si se acaban los minutos que canjeaste o si llega la hora de inicio de bloqueo y esa app sigue en primer plano.',
-    a11yCheck: 'He leído los Términos y acepto el uso del servicio de accesibilidad.',
+    a11yCheck: 'He leído esta explicación y acepto el uso del servicio de accesibilidad.',
     a11yAccept: 'Aceptar y abrir ajustes',
   },
   privacy: {
@@ -383,6 +377,7 @@ export const es = {
     privacyLink: 'Leer la política de privacidad',
     check: 'Entiendo y acepto enviar estos datos',
     accept: 'Aceptar y continuar',
+    acceptTerms: 'Aceptar',
     decline: 'No acepto',
     declinedTitle: '¿Pausar el bloqueo?',
     declinedBody:

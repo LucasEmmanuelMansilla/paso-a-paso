@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView } from 'react-native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
 import { PermissionRow } from '../components/PermissionRow';
 import { SamsungAccessibilityHint } from '../components/SamsungAccessibilityHint';
@@ -8,9 +9,12 @@ import { useMotionPermission } from '../hooks/useMotionPermission';
 import { usePermissionStatus } from '../hooks/usePermissionStatus';
 import type { PermissionStatus } from '../infrastructure/activity/types';
 import { nativeAppBlock } from '../infrastructure/native/modules';
+import type { RootStackParamList } from '../navigation/RootNavigator';
+import { useActivationStore } from '../stores/activationStore';
+import { useSettingsStore } from '../stores/settingsStore';
 import { t } from '../i18n';
 import { makeStyles, spacing } from '../theme';
-import { motionExplanation } from './setup/permissionsCopy';
+import { motionExplanation } from './permissionsCopy';
 
 /** Cuántos permisos de la lista faltan activar. */
 export function missingPermissionCount(status: PermissionStatus): number {
@@ -26,11 +30,35 @@ export function PermissionsScreen() {
   const styles = useStyles();
   const { status, reload } = usePermissionStatus();
   const [a11yOpen, setA11yOpen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
   const motion = useMotionPermission(reload);
   const apiLevel = Platform.OS === 'android' ? Number(Platform.Version) : 0;
+  const navigation = useNavigation();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'Permissions'>>();
+  const systemEnabled = useSettingsStore(s => s.settings.systemEnabled);
+
+  // Si se llegó desde «Activar», al encenderse el bloqueo se vuelve a «Hoy» (RF-06).
+  useEffect(() => {
+    if (params?.activate && systemEnabled && navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [params?.activate, systemEnabled, navigation]);
+
+  // Salir de Permisos olvida la intención de activar. Ir a Ajustes del sistema
+  // no desmonta la pantalla, así que la intención sigue mientras tanto.
+  useEffect(() => () => useActivationStore.getState().setPending(false), []);
 
   return (
     <Screen safeTop={false} safeBottom>
+      <AppModal
+        visible={overlayOpen}
+        onClose={() => setOverlayOpen(false)}
+        onAction={() => nativeAppBlock?.openOverlaySettings()}
+        title={t('permissions.overlay')}
+        body={t('disclosure.overlayBody')}
+        actionLabel={t('setup.openSettings')}
+        closeLabel={t('common.later')}
+      />
       <AppModal
         visible={motion.step === 'explain'}
         onClose={motion.close}
@@ -69,7 +97,7 @@ export function PermissionsScreen() {
             title={t('permissions.overlay')}
             body={t('permissions.overlayShort')}
             granted={Boolean(status?.overlay)}
-            onPress={() => nativeAppBlock?.openOverlaySettings()}
+            onPress={() => setOverlayOpen(true)}
           />
           <PermissionRow
             title={t('permissions.motion')}

@@ -228,7 +228,7 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 | `INTERNET` | Mantener | Runtime de React Native; **no** se usa para enviar pasos ni listas de apps |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | **Eliminar** | No había flujo de producto que lo pidiera |
 
-`SCHEDULE_EXACT_ALARM` no se exige en el onboarding. Es opcional: sin él el horario puede retrasarse. Se explica en Ajustes.
+`SCHEDULE_EXACT_ALARM` no se exige para activar el bloqueo. Es opcional: sin él el horario puede retrasarse. Se explica en Ajustes.
 
 `QUERY_ALL_PACKAGES` **no** se añade. El listado usa `MAIN`/`LAUNCHER` y un conjunto finito de paquetes conocidos.
 
@@ -236,11 +236,11 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 
 Play exige un disclosure de Accessibility **separado** de cualquier otro dato sensible, en el uso normal de la app, con consentimiento afirmativo, **antes** de abrir Ajustes.
 
-No basta un modal en una pantalla que también pide overlay y movimiento. El onboarding dedica el **paso 6 entero** a esa explicación (texto completo, casilla, “Entiendo y quiero continuar”). “Ahora no” vuelve al paso 5; el usuario puede reabrir el disclosure. Eso cubre el vídeo de Play del flujo de rechazo.
+Desde el 2026-12-09 (`docs/features/permisos-en-contexto/`) los permisos ya no se piden en la configuración inicial, sino **en contexto**: al tocar «Activar» en «Hoy» (o el interruptor de Ajustes) con permisos pendientes, se abre la pantalla de Permisos. En ella, «Activar» en Accesibilidad muestra la explicación **a pantalla completa y sola** (texto completo, casilla «He leído esta explicación y acepto el uso del servicio de accesibilidad.», «Aceptar y abrir ajustes») antes de abrir Ajustes; «Ahora no» la cierra sin abrir nada y se puede reabrir. La casilla se refiere a la explicación, no a unos términos: Play no acepta que aceptar unos términos valga como consentimiento para un permiso sensible. Eso cubre el vídeo de Play del flujo de rechazo.
 
-En Ajustes, si el permiso se revocó, se reutiliza el mismo texto en un modal a pantalla completa.
+El mismo modal se usa si el permiso se revocó después.
 
-Overlay y movimiento se piden en el paso 5, cada uno con una explicación **antes** del diálogo del sistema o de Ajustes. No se dispara `ACTIVITY_RECOGNITION` al entrar en la pantalla. En Android 13+ la explicación de movimiento avisa de que también se piden notificaciones (opcionales). Si Android ya no muestra el diálogo de movimiento (rechazo definitivo), la app lo explica y abre la ficha de la app en Ajustes.
+Overlay y movimiento se piden en la misma pantalla de Permisos, cada uno con una explicación **antes** del diálogo del sistema o de Ajustes. No se dispara `ACTIVITY_RECOGNITION` al entrar en la pantalla. En Android 13+ la explicación de movimiento avisa de que también se piden notificaciones (opcionales). Si Android ya no muestra el diálogo de movimiento (rechazo definitivo), la app lo explica y abre la ficha de la app en Ajustes.
 
 ### 4.13. Política de privacidad in-app
 
@@ -254,14 +254,14 @@ El flujo anterior (horario → apps → todos los permisos juntos) no era el má
 - El disclosure de Accessibility **no puede ir mezclado** con otros de datos sensibles.
 - Los diálogos runtime no deben saltar solos al abrir una pantalla.
 
-Orden actual:
+Orden actual (desde el 2026-12-09):
 
 1. **Propósito** — qué hace la app y que los datos se quedan en el teléfono.
 2. **Apps** — el usuario fija el alcance de lo que se observará.
 3. **Horario** — cuándo se aplica el bloqueo a esa lista.
 4. **Pasos** — el usuario decide cuántos pasos valen 1 minuto y cuál es su objetivo diario. No hay un umbral impuesto.
-5. **Permisos de runtime** — movimiento y superposición, con explicación previa.
-6. **Accessibility** — pantalla exclusiva, consentimiento, luego Ajustes.
+
+Al terminar se abre «Hoy» con el bloqueo apagado y, una sola vez, los términos del asistente de pausa (opcionales). Los permisos se piden al activar el bloqueo (§4.12); al volver con Accesibilidad, superposición y Actividad física concedidas, el bloqueo se enciende solo.
 
 Pedir el horario antes que las apps no viola una cláusula concreta, pero debilita el relato de “solo miramos lo que tú elegiste”. Por eso se invirtió.
 
@@ -275,7 +275,7 @@ El código no puede enviar el formulario. Al crear la ficha, usar **exactamente*
 
 - ¿Por qué usáis el API? **App functionality**.
 - ¿Recogéis o compartís datos personales con Accessibility? **No** (solo se usa el package name en el dispositivo para aplicar la lista del usuario; no se envía).
-- Vídeo obligatorio: abrir la app → pantalla de propósito → elegir apps → horario → **elegir cuántos pasos valen un minuto y el objetivo diario** → permisos de runtime (cada `Alert`) → **pantalla completa de Accessibility** (scroll lento de todo el texto) → casilla → Entiendo y continuar → activar el servicio en Ajustes → volver → Empezar a usar. Incluir “Ahora no” en Accessibility (vuelve al paso 5) y reabrir el disclosure.
+- Vídeo obligatorio: abrir la app → pantalla de propósito → elegir apps → horario → **elegir cuántos pasos valen un minuto y el objetivo diario** → «Hoy» (términos del asistente: «Ahora no») → «Activar» → Permisos: Actividad física y superposición (cada explicación) → «Activar» en Accesibilidad → **pantalla completa de Accessibility** (scroll lento de todo el texto) → casilla → «Aceptar y abrir ajustes» → activar el servicio en Ajustes → volver → bloqueo activo. Incluir «Ahora no» en Accessibility y reabrir la explicación. Hay que volver a grabarlo: el vídeo anterior mostraba la explicación en la configuración inicial.
 
 Texto corto para “feature que requiere Accessibility”:
 
@@ -325,14 +325,15 @@ Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honest
 3. El usuario elige las apps a limitar.
 4. El usuario elige el horario.
 5. El usuario elige cuántos pasos valen 1 minuto y su objetivo diario.
-6. Actividad física y superposición, cada uno con su texto y consentimiento.
-7. Pantalla exclusiva de Accessibility, consentimiento, activación en el sistema. Si rechaza, no entra a la app y puede repetir el disclosure.
-8. Sistema activo.
-9. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
-10. Caminar → los pasos del candado se actualizan.
-11. Gastar créditos → sesión por esa app → la app se puede usar.
-12. Al expirar, vuelve a bloquearse.
-13. Ningún contenido de Instagram/YouTube/etc. es leído, guardado ni enviado.
+6. «Hoy» con el bloqueo apagado y los términos del asistente (aceptar o «Ahora no»).
+7. «Activar» → pantalla de Permisos: Actividad física y superposición, cada uno con su texto y consentimiento.
+8. «Activar» en Accesibilidad → explicación exclusiva a pantalla completa, casilla, activación en el sistema. Si rechaza, el bloqueo sigue apagado y puede repetir la explicación.
+9. Al volver con los tres permisos, el bloqueo se enciende solo.
+10. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
+11. Caminar → los pasos del candado se actualizan.
+12. Gastar créditos → sesión por esa app → la app se puede usar.
+13. Al expirar, vuelve a bloquearse.
+14. Ningún contenido de Instagram/YouTube/etc. es leído, guardado ni enviado.
 
 Si este vídeo y las declaraciones coinciden con el código, la revisión tiene una base sólida. Si se cambia el uso de Accessibility, hay que volver a enviar el formulario.
 

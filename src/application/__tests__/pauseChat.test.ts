@@ -98,9 +98,9 @@ describe('pedido de pausa', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('con el rechazo recordado va directo a confirmar', async () => {
+  it('con el rechazo recordado vuelve a pedir los términos', async () => {
     useAgentConsentStore.getState().setConsent('declined');
-    expect(await requestPause()).toBe('confirm');
+    expect(await requestPause()).toBe('consent');
   });
 
   it('con la aceptación dada abre el chat y el sistema sigue activo', async () => {

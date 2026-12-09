@@ -2,6 +2,11 @@
 
 **Estado:** Aprobada <!-- Borrador | En revisión | Aprobada -->
 
+> **Modificada (2026-12-09):** RF-12 cambia según
+> `docs/features/permisos-en-contexto/SPEC.md` (RF-03, RF-04): los términos se
+> ofrecen una vez en «Hoy» y, mientras no estén aceptados, se piden en cada
+> pausa; el rechazo ya no lleva directo a confirmar.
+
 <!-- PARA LA PERSONA
 Copia esta plantilla como SPEC.md en una carpeta de la funcionalidad.
 Pide al agente que la complete contigo usando MOBILE_GUIDELINES.md.

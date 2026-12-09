@@ -2,6 +2,11 @@
 
 **Estado:** Aprobada <!-- Borrador | En revisión | Aprobada -->
 
+> **Reemplazada en parte (2026-12-09):** el paso de permisos y el de
+> Accesibilidad de la configuración (RF-02, RF-04 y el flujo del paso 5) ya no
+> existen; los permisos se piden en contexto según
+> `docs/features/permisos-en-contexto/SPEC.md`. El resto sigue vigente.
+
 <!-- PARA LA PERSONA
 Copia esta plantilla como SPEC.md en una carpeta de la funcionalidad.
 Pide al agente que la complete contigo usando MOBILE_GUIDELINES.md.

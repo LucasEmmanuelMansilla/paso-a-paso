@@ -1,4 +1,4 @@
-import { motionExplanation } from '../setup/permissionsCopy';
+import { motionExplanation } from '../permissionsCopy';
 
 describe('permissionsCopy', () => {
   it('en Android 13 o superior avisa de las notificaciones', () => {

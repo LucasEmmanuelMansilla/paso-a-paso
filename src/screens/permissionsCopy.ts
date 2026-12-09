@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { t } from '../i18n';
 
 /** Nivel de API desde el que Android pide notificaciones junto a Actividad física. */
 const NOTIFICATIONS_API_LEVEL = 33;

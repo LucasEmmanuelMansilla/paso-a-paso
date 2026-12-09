@@ -7,15 +7,13 @@ export type SetupPermissionStatus = {
   motion?: boolean;
 };
 
-export type SetupStep =
-  | 'welcome'
-  | 'apps'
-  | 'schedule'
-  | 'conversion'
-  | 'permissions'
-  | 'accessibility'
-  | 'loading';
+export type SetupStep = 'welcome' | 'apps' | 'schedule' | 'conversion';
 
+/**
+ * Progreso de la configuración. `runtimePermissionsConfirmed` y
+ * `permissionsConfirmed` son de la versión con 6 pasos: ya no se escriben,
+ * pero se leen para saber si alguien había terminado la configuración antigua.
+ */
 export type OnboardingProgress = {
   welcomeConfirmed: boolean;
   scheduleConfirmed: boolean;
@@ -30,11 +28,9 @@ export const SETUP_STEP_INDEX = {
   apps: 2,
   schedule: 3,
   conversion: 4,
-  permissions: 5,
-  accessibility: 6,
 } as const;
 
-export const SETUP_STEP_TOTAL = 6;
+export const SETUP_STEP_TOTAL = 4;
 
 export const EMPTY_ONBOARDING: OnboardingProgress = {
   welcomeConfirmed: false,
@@ -76,20 +72,6 @@ export function permissionChecklist(status: SetupPermissionStatus | null): {
   };
 }
 
-export function areRuntimePermissionsGranted(
-  status: SetupPermissionStatus | null,
-  nativeAvailable: boolean,
-): boolean {
-  if (!nativeAvailable) {
-    return true;
-  }
-  if (!status) {
-    return false;
-  }
-  const checklist = permissionChecklist(status);
-  return checklist.overlay && checklist.motion;
-}
-
 export function areBlockingPermissionsGranted(
   status: SetupPermissionStatus | null,
   nativeAvailable: boolean,
@@ -104,6 +86,7 @@ export function areBlockingPermissionsGranted(
   return checklist.accessibility && checklist.overlay;
 }
 
+/** Permisos sin los que no se enciende el bloqueo: los de bloqueo y Actividad física. */
 export function areRequiredPermissionsGranted(
   status: SetupPermissionStatus | null,
   nativeAvailable: boolean,
@@ -112,8 +95,8 @@ export function areRequiredPermissionsGranted(
     return true;
   }
   return (
-    areRuntimePermissionsGranted(status, nativeAvailable) &&
-    areBlockingPermissionsGranted(status, nativeAvailable)
+    areBlockingPermissionsGranted(status, nativeAvailable) &&
+    permissionChecklist(status).motion
   );
 }
 
@@ -145,49 +128,27 @@ export function hydrateOnboarding(
   };
 }
 
+/**
+ * Paso pendiente de la configuración, o null si terminó. Los permisos ya no
+ * forman parte de ella: se piden en Permisos al activar el bloqueo.
+ */
 export function nextSetupStep(params: {
   schedule: ScheduleConfig;
   apps: BlockedApp[];
   onboarding: OnboardingProgress;
-  permissions: SetupPermissionStatus | null;
-  nativeAvailable: boolean;
-  permissionsKnown: boolean;
 }): SetupStep | null {
   if (!params.onboarding.welcomeConfirmed) {
     return 'welcome';
   }
-
   const appsReady = params.onboarding.appsConfirmed && isAppsConfigured(params.apps);
   if (!appsReady) {
     return 'apps';
   }
-
   if (!params.onboarding.scheduleConfirmed || !isScheduleConfigured(params.schedule)) {
     return 'schedule';
   }
-
   if (!params.onboarding.conversionConfirmed) {
     return 'conversion';
   }
-
-  if (!params.nativeAvailable) {
-    return null;
-  }
-
-  if (!params.permissionsKnown) {
-    return params.onboarding.permissionsConfirmed ? null : 'loading';
-  }
-
-  if (
-    !areRuntimePermissionsGranted(params.permissions, true) ||
-    !params.onboarding.runtimePermissionsConfirmed
-  ) {
-    return 'permissions';
-  }
-
-  if (!params.onboarding.permissionsConfirmed) {
-    return 'accessibility';
-  }
-
   return null;
 }

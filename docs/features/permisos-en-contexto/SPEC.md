@@ -1,0 +1,276 @@
+# SPEC: Permisos en contexto y términos del agente fuera de la configuración
+
+**Estado:** Aprobada <!-- Borrador | En revisión | Aprobada -->
+
+<!-- PARA LA PERSONA
+Copia esta plantilla como SPEC.md en una carpeta de la funcionalidad.
+Pide al agente que la complete contigo usando MOBILE_GUIDELINES.md.
+SPEC.md define qué debe cumplirse; PLAN.md desarrolla cómo implementarlo;
+TASKS.md organiza los pasos de ejecución.
+-->
+
+<!-- PARA EL AGENTE
+- Lee las instrucciones del proyecto y MOBILE_GUIDELINES.md. Inspecciona el
+  repositorio para comprobar el comportamiento actual. Si falta la guía, pide su ubicación.
+- Completa esta spec con la persona: investiga lo comprobable y consulta las
+  decisiones pendientes. Haz pocas preguntas por vez y actualiza las respuestas.
+- No inventes requisitos ni exclusiones. Distingue propuestas de decisiones
+  confirmadas y marca como PENDIENTE lo que aún no esté resuelto.
+- Aplica las consideraciones mobile relevantes sin ampliar el alcance automáticamente.
+- No incluyas diseño de clases, tablas, componentes, archivos o algoritmos:
+  esos detalles pertenecen a PLAN.md. Sí registra restricciones explícitas del pedido.
+- Mantén el documento breve y proporcional a la funcionalidad. Conserva los comentarios.
+- Un documento completo no está aprobado automáticamente. Solicita aprobación
+  antes de marcarlo como Aprobada. No implementes durante esta etapa.
+-->
+
+## Qué construimos y para quién
+
+<!-- Qué necesidad resolvemos, quién tiene esa necesidad y qué podrá hacer.
+Describe el objetivo en lenguaje de producto. -->
+
+Para quien instala Paso a Paso: terminar la configuración sin pedir ningún
+permiso, llegar enseguida a «Hoy» y conceder cada permiso cuando decide activar
+el bloqueo, con la explicación de cada uno en ese momento. Los términos del
+asistente de pausa se presentan una vez al llegar a «Hoy» y se pueden dejar
+para más tarde: sin aceptarlos se usa toda la app salvo la conversación con el
+asistente.
+
+## Situación actual
+
+<!-- Comportamiento actual relevante, limitación que queremos resolver y
+comportamientos existentes que deben conservarse. No describas la arquitectura. -->
+
+- La configuración tiene 6 pasos: bienvenida, apps, horario, pasos por minuto,
+  permisos (Actividad física y Mostrar sobre otras apps) y Accesibilidad. Al
+  terminar el paso 6 se intenta activar el bloqueo.
+- Si después falta Actividad física o la superposición, la app vuelve sola al
+  paso de permisos de la configuración.
+- «Activar» en «Hoy» (y el interruptor de Ajustes), con permisos de bloqueo
+  pendientes, muestra el aviso «Faltan permisos», que abre la explicación de
+  Accesibilidad o la pantalla de Ajustes del sistema que falta.
+- Ajustes → Permisos ya muestra Accesibilidad, Mostrar sobre otras apps,
+  Actividad física y Alarmas exactas, con la explicación previa de cada una, el
+  trato del rechazo definitivo de Actividad física y el modal de Accesibilidad
+  a pantalla completa con casilla.
+- Los términos del asistente se muestran la primera vez que el usuario quiere
+  pausar. Si los rechaza, la app lo recuerda y las pausas siguientes se hacen
+  tras confirmar, sin volver a preguntar (RF-11 y RF-12 de
+  `docs/features/agent/SPEC.md`).
+- El bloqueo empieza apagado por defecto.
+
+Esta spec **reemplaza** el paso de permisos y el de Accesibilidad de la
+configuración definidos en `docs/features/permisos-onboarding/SPEC.md` (RF-02,
+RF-04 y el flujo del paso 5) y **modifica** RF-12 de
+`docs/features/agent/SPEC.md`. Se conserva lo demás de
+`permisos-onboarding`: sin Acceso de uso, textos de cada permiso, explicación
+previa, rechazo definitivo de Actividad física y explicación de Accesibilidad.
+
+## Dentro del alcance
+
+<!-- Requisitos concretos, con identificadores estables para vincularlos a
+criterios, decisiones del plan y tareas. -->
+
+- **RF-01:** La configuración tiene 4 pasos (bienvenida, apps, horario y pasos
+  por minuto), sin cambios en ellos. Al terminar el cuarto, la app abre en
+  «Hoy». No se pide ningún permiso durante la configuración.
+- **RF-02:** Al terminar la configuración, el bloqueo queda apagado.
+- **RF-03:** La primera vez que se abre «Hoy» tras la configuración aparece un
+  modal con los términos de uso del asistente, con el mismo contenido que la
+  pantalla de aceptación actual. Se puede aceptar o cerrar sin aceptar; sin
+  aceptar, la app se usa igual, salvo el asistente.
+- **RF-04:** Mientras los términos no estén aceptados, cada vez que el usuario
+  pide pausar aparecen los términos. Si los acepta, sigue la conversación; si
+  no, la pausa se hace tras confirmar, como hoy. (Modifica RF-12 del agente.)
+- **RF-05:** «Activar» en «Hoy» y en Ajustes, si falta Accesibilidad, Mostrar
+  sobre otras apps o Actividad física, abre la pantalla de Permisos.
+- **RF-06:** Si el usuario llegó a Permisos desde «Activar» y vuelve con los
+  tres permisos concedidos, el bloqueo se enciende solo.
+- **RF-07:** En Permisos, Actividad física y Mostrar sobre otras apps se
+  activan como ya están implementadas (explicación previa y rechazo
+  definitivo). Accesibilidad muestra antes de abrir Ajustes su explicación a
+  pantalla completa con casilla de aceptación.
+- **RF-08:** Sin Actividad física, «Hoy» muestra en lugar de los pasos un aviso
+  que lleva a Permisos.
+- **RF-09:** Si se revoca un permiso después, la app ya no vuelve a la
+  configuración: «Hoy» indica lo que falta y lleva a Permisos.
+- **RF-10:** Quien actualice la app con la configuración a medio hacer (en el
+  paso de permisos o el de Accesibilidad) pasa a «Hoy» sin repetir pasos.
+  Quien ya la había terminado no ve cambios en su configuración ni el modal de
+  términos: los ve al pedir pausar, como hasta ahora.
+- **RF-11:** La documentación de publicación describe el flujo nuevo que verá
+  el revisor de Google Play.
+- **RF-12:** La casilla de la explicación de Accesibilidad dice «He leído esta
+  explicación y acepto el uso del servicio de accesibilidad.»
+
+## Fuera de alcance
+
+<!-- Exclusiones acordadas, no deducidas por el agente. Si no hay exclusiones
+adicionales, indícalo tras revisarlo con la persona. -->
+
+- Cambios en los pasos 1 a 4 de la configuración.
+- Cambios en la conversación con el asistente, salvo cuándo se piden los
+  términos.
+- Revisado con la persona: no hay más exclusiones.
+
+## Flujo de usuario
+
+<!-- Cómo se inicia, qué hace el usuario y qué resultado obtiene.
+Incluye pantallas afectadas, navegación y alternativas relevantes. -->
+
+1. El usuario hace los pasos 1 a 4 y llega a «Hoy», con el bloqueo apagado.
+2. Aparece el modal de términos del asistente. Acepta, o lo cierra sin aceptar.
+3. Toca «Activar». Como faltan permisos, se abre la pantalla de Permisos.
+4. Activa Actividad física y Mostrar sobre otras apps, cada una con su
+   explicación previa.
+5. Toca «Activar» en Accesibilidad: ve la explicación a pantalla completa,
+   marca la casilla, acepta y activa el servicio en Ajustes del sistema.
+6. Vuelve a la app con los tres permisos concedidos: el bloqueo se enciende y
+   ve «Hoy» con el bloqueo activo.
+7. Alternativas:
+   - Cierra Permisos sin conceder todo: vuelve a «Hoy» con el bloqueo apagado.
+   - Más tarde quiere pausar sin haber aceptado los términos: los ve otra vez;
+     si no acepta, pausa tras confirmar.
+   - Sin Actividad física, «Hoy» muestra el aviso que lleva a Permisos.
+
+## Datos y reglas de negocio
+
+<!-- Información que necesita el usuario, campos obligatorios, validaciones,
+límites y reglas como duplicados u orden de presentación. Describe significado
+y comportamiento, sin diseñar stores, claves de almacenamiento, modelos de
+dominio ni módulos nativos. -->
+
+- Permisos necesarios para encender el bloqueo: Accesibilidad, Mostrar sobre
+  otras apps y Actividad física. Opcionales: notificaciones y Alarmas exactas.
+- El modal de términos del asistente aparece una sola vez, la primera vez que
+  se abre «Hoy» tras la configuración.
+- Cerrar el modal sin aceptar y rechazar al pedir pausar tienen el mismo efecto:
+  los términos quedan sin aceptar.
+- Los términos se pueden aceptar o retirar en Ajustes → Privacidad del
+  asistente, como hoy.
+- El encendido automático (RF-06) solo ocurre si el usuario pidió activar el
+  bloqueo; conceder permisos desde Ajustes → Permisos sin haber tocado
+  «Activar» no lo enciende. Esa intención se recuerda aunque la app se cierre
+  mientras el usuario está en Ajustes del sistema.
+
+## Comportamiento mobile y casos alternativos
+
+<!-- Adapta la tabla usando MOBILE_GUIDELINES.md. Añade escenarios relevantes.
+Marca No aplica con su motivo cuando corresponda. No presupongas soporte offline
+ni conservación de todo el estado. Expresa resultados, no mecanismos técnicos. -->
+
+| Situación | Comportamiento esperado |
+| --- | --- |
+| Carga o acción en curso | Mientras se comprueba el estado de los permisos, «Activar» no enciende ni abre nada dos veces. |
+| Sin datos | Sin Actividad física, «Hoy» muestra el aviso de RF-08 en lugar de los pasos. |
+| Entrada inválida | No aplica: no hay campos de texto nuevos. |
+| Error o espera excesiva | Si no se puede leer el estado de los permisos, «Activar» abre Permisos. |
+| Sin conexión o conexión interrumpida | El modal de términos no necesita red. Sin conexión al pedir pausar, se mantiene el comportamiento actual del asistente. |
+| Cancelar o volver atrás | Volver desde Permisos lleva a «Hoy» sin encender el bloqueo. Cerrar el modal de términos equivale a no aceptar. |
+| Pasar a segundo plano y regresar | Al volver de Ajustes del sistema, Permisos muestra el estado real y, si corresponde, se enciende el bloqueo (RF-06). |
+| Recrear la pantalla | El modal de términos no vuelve a aparecer si ya se mostró. |
+| Reabrir después de terminarse el proceso | Si el proceso muere mientras el usuario está en Ajustes del sistema, al reabrir se muestra el estado real y se mantiene la intención de encender el bloqueo (RF-06). |
+| Permiso denegado o revocado, o capacidad no disponible (sensor, accesibilidad, overlay, alarmas, iOS) | Rechazo definitivo de Actividad física: como ya está implementado. Revocación posterior: RF-09. Sensor ausente: sin cambios. iOS: no muestra los permisos de bloqueo ni bloquea; el modal de términos del asistente sí aplica. |
+| App cerrada, reinicio del teléfono o cambio de hora | Sin cambios: el bloqueo encendido sigue como hoy. |
+| Plan gratis frente a Paso Plus | Sin diferencias. |
+| Cambios en disclosures, privacidad o declaraciones de Google Play | La explicación de Accesibilidad sigue siendo exclusiva, antes de abrir Ajustes y con aceptación propia, pero ya no está en la configuración sino en Permisos: hay que volver a grabar el vídeo de la declaración de Accesibilidad y actualizar el flujo en `DECISIONES-PUBLICACION-ANDROID.md`. Los términos del asistente se piden antes, sin cambiar qué datos se envían; la política de privacidad no cambia. |
+| Otros puntos aplicables de la guía | El modal de términos respeta el tamaño de texto dinámico y se puede leer completo con desplazamiento. |
+
+**Puntos de la guía no aplicables y motivo:** validación de formularios (no
+hay campos), sincronización con servidor (el flujo no la cambia).
+
+## Restricciones del pedido
+
+<!-- Condiciones ya impuestas: compatibilidad, límites de alcance, requisitos
+de accesibilidad o rendimiento medibles, o una tecnología expresamente exigida.
+Ejemplo: "No agregar permisos nuevos al manifiesto" o "Cobrar solo con Google
+Play Billing" pueden ser restricciones; cómo se implementan va en PLAN.md.
+No conviertas una preferencia del agente en una restricción. -->
+
+- Los pasos 1 a 4 de la configuración no cambian.
+- No se agregan permisos al manifiesto.
+- La explicación de Accesibilidad sigue cumpliendo lo que exige Google Play:
+  exclusiva, a pantalla completa, con aceptación propia y antes de abrir Ajustes.
+- Los términos del asistente son opcionales: sin aceptarlos, la app se usa
+  entera salvo el asistente.
+
+## Criterios de aceptación
+
+<!-- Resultados observables que permitan decidir si se cumple cada requisito.
+Incluye los casos alternativos acordados. No uses Funciona correctamente.
+Repite el formato según sea necesario. -->
+
+- **CA-01 · RF-01, RF-02:** Dada una instalación nueva, cuando el usuario
+  termina el paso de pasos por minuto, entonces ve «Hoy» con el bloqueo apagado
+  y no se le pidió ningún permiso.
+- **CA-02 · RF-03:** Dada la primera llegada a «Hoy», cuando se muestra,
+  entonces aparece el modal de términos del asistente; tras aceptarlo o
+  cerrarlo, no vuelve a aparecer al reabrir «Hoy».
+- **CA-03 · RF-04:** Dado que el usuario no aceptó los términos y el bloqueo
+  está activo, cuando pide pausar, entonces ve los términos; si los acepta,
+  empieza la conversación; si no, pausa tras confirmar; la siguiente vez que
+  pide pausar, los vuelve a ver.
+- **CA-04 · RF-05:** Dado algún permiso de los tres sin conceder, cuando toca
+  «Activar» en «Hoy» o en Ajustes, entonces se abre Permisos y el bloqueo sigue
+  apagado.
+- **CA-05 · RF-06:** Dado que llegó a Permisos desde «Activar», cuando vuelve
+  con los tres permisos concedidos, entonces el bloqueo queda activo sin otro
+  toque.
+- **CA-06 · RF-07:** Dado Accesibilidad sin conceder, cuando toca «Activar» en
+  su fila, entonces ve la explicación a pantalla completa y no puede abrir
+  Ajustes sin marcar la casilla.
+- **CA-07 · RF-08:** Dado Actividad física sin conceder, cuando abre «Hoy»,
+  entonces ve el aviso en lugar de los pasos y tocarlo abre Permisos.
+- **CA-08 · RF-09:** Dado el bloqueo activo, cuando se revoca la superposición,
+  entonces la app no vuelve a la configuración y «Hoy» indica lo que falta.
+- **CA-09 · RF-10:** Dado un usuario que estaba en el paso de permisos o de
+  Accesibilidad de la versión anterior, cuando actualiza y abre la app,
+  entonces ve «Hoy».
+- **CA-10 · RF-11:** Dado `DECISIONES-PUBLICACION-ANDROID.md`, cuando se
+  revisa, entonces describe el flujo nuevo y dónde aparece la explicación de
+  Accesibilidad.
+- **CA-11 · RF-10:** Dado un usuario que ya había terminado la configuración y
+  no vio los términos, cuando actualiza y abre «Hoy», entonces no aparece el
+  modal; al pedir pausar, sí.
+- **CA-12 · RF-06:** Dado que el usuario no tocó «Activar», cuando concede los
+  tres permisos desde Ajustes → Permisos, entonces el bloqueo sigue apagado.
+- **CA-13 · RF-12:** Dada la explicación de Accesibilidad, cuando se muestra,
+  entonces la casilla dice «He leído esta explicación y acepto el uso del
+  servicio de accesibilidad.»
+
+## Cómo se comprueba el comportamiento
+
+<!-- Una fila por criterio: escenario y resultado que debemos comprobar.
+La selección de tests, herramientas, comandos y evidencias se desarrolla en PLAN.md.
+No marques los criterios como superados durante la especificación. -->
+
+| Criterio | Condiciones y pasos | Resultado esperado |
+| --- | --- | --- |
+| CA-01 | Instalación limpia en un teléfono físico; hacer los pasos 1 a 4. | «Hoy» con el bloqueo apagado, sin diálogos de permisos. |
+| CA-02 | Llegar a «Hoy»; cerrar el modal; reabrir la app. | El modal aparece una vez. |
+| CA-03 | Sin aceptar términos y con el bloqueo activo, pedir pausar dos veces, rechazando. | Los términos aparecen las dos veces; pausa tras confirmar. |
+| CA-04 | Sin permisos, tocar «Activar» en «Hoy» y en Ajustes. | Se abre Permisos; el bloqueo sigue apagado. |
+| CA-05 | Desde «Activar», conceder los tres permisos y volver. | Bloqueo activo. |
+| CA-06 | En Permisos, tocar «Activar» en Accesibilidad. | Explicación completa; Ajustes solo tras marcar la casilla. |
+| CA-07 | Sin Actividad física, abrir «Hoy» y tocar el aviso. | Aviso visible; se abre Permisos. |
+| CA-08 | Con el bloqueo activo, revocar la superposición y volver a la app. | Sigue en «Hoy», con lo que falta indicado. |
+| CA-09 | Instalar la versión anterior, quedarse en el paso 5, actualizar. | Abre en «Hoy». |
+| CA-10 | Revisar el documento. | Flujo nuevo descrito. |
+| CA-11 | Con la configuración terminada en la versión anterior y sin términos, actualizar y abrir. | Sin modal en «Hoy»; términos al pedir pausar. |
+| CA-12 | Sin tocar «Activar», conceder los tres permisos desde Ajustes → Permisos. | Bloqueo apagado. |
+| CA-13 | Abrir la explicación de Accesibilidad. | Texto de la casilla nuevo. |
+
+## Decisiones pendientes
+
+<!-- Al resolverlas, actualiza las secciones afectadas. Escribe Ninguna cuando
+no queden pendientes funcionales ni restricciones por decidir. -->
+
+Ninguna.
+
+Resueltas con la persona (2026-12-09): el modal de términos se puede cerrar sin
+aceptar; sin aceptar, los términos se piden en cada pausa; el bloqueo se
+enciende solo al volver con los tres permisos si se tocó «Activar»; sin
+Actividad física, «Hoy» muestra un aviso que lleva a Permisos; los usuarios que
+ya terminaron la configuración no ven el modal; al revocar un permiso la app se
+queda en «Hoy»; la casilla de Accesibilidad cambia a «He leído esta
+explicación…».

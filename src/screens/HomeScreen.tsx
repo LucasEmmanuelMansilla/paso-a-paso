@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 import {
   AppText,
   Dial,
@@ -13,9 +15,9 @@ import {
   TextButton,
   Title,
 } from '../components/ui';
+import { AgentTermsModal } from '../components/AgentTermsModal';
 import { AppBadge } from '../components/AppBadge';
 import { UseMinutesSheet } from '../components/UseMinutesSheet';
-import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
 import { stepsLeftLabel } from '../components/minutesCopy';
 import { formatRemaining, formatSteps } from '../domain/format';
 import { missingBlockingPermissions } from '../application/runtime';
@@ -25,17 +27,30 @@ import { useHome } from '../hooks/useHome';
 import { usePauseRequest } from '../hooks/usePauseRequest';
 import { usePermissionStatus } from '../hooks/usePermissionStatus';
 import type { BlockedApp } from '../domain/models';
+import { useAgentConsentStore } from '../stores/agentConsentStore';
 import { t } from '../i18n';
 import { makeStyles, spacing } from '../theme';
 import { blockStatusCopy, missingPermissionsCopy } from './blockStatusCopy';
 
 export function HomeScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const home = useHome();
   const styles = useStyles();
   const { status: permissions, reload: reloadPermissions } = usePermissionStatus();
   const [, setTick] = useState(0);
   const [usingApp, setUsingApp] = useState<BlockedApp | null>(null);
+  const [activating, setActivating] = useState(false);
+  const termsOffer = useAgentConsentStore(s => s.termsOffer);
+  const setTermsOffer = useAgentConsentStore(s => s.setTermsOffer);
+  const setConsent = useAgentConsentStore(s => s.setConsent);
+  // El modal se oculta mientras se lee la política de privacidad desde él.
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
   const pause = usePauseRequest();
 
   useEffect(() => {
@@ -84,11 +99,27 @@ export function HomeScreen() {
   const blocking = !broken && home.status.kind === 'blocking';
   const copy = blockStatusCopy(home.status, appClock.wallMs());
 
-  // Activar es inmediato (RF-07): reactiva el sistema o termina la pausa corta.
+  // Activar termina la pausa corta o enciende el bloqueo; si faltan permisos,
+  // abre Permisos (permisos-en-contexto RF-05).
   const resume = () => {
-    const action =
-      home.status.kind === 'short_pause' ? endShortPause() : home.enableSystem(true);
-    action.then(reloadPermissions).catch(() => undefined);
+    if (activating) {
+      return;
+    }
+    if (home.status.kind === 'short_pause') {
+      endShortPause().then(reloadPermissions).catch(() => undefined);
+      return;
+    }
+    setActivating(true);
+    home
+      .enableSystem(true)
+      .then(result => {
+        if (result === 'needs_permissions') {
+          navigation.navigate('Permissions', { activate: true });
+        }
+        reloadPermissions();
+      })
+      .catch(() => undefined)
+      .finally(() => setActivating(false));
   };
   // Pausar pasa por la conversación (RF-01).
   const requestPause = () => {
@@ -97,12 +128,14 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <ConfirmPauseSheet
-        visible={pause.confirmVisible}
-        onClose={pause.closeConfirm}
-        onConfirm={() => {
-          pause.confirmDeclined().catch(() => undefined);
+      <AgentTermsModal
+        visible={termsOffer === 'pending' && focused}
+        onAccept={() => {
+          setConsent('accepted');
+          setTermsOffer('done');
         }}
+        onClose={() => setTermsOffer('done')}
+        onOpenPrivacy={() => navigation.navigate('Privacy')}
       />
       <UseMinutesSheet
         app={usingApp}
@@ -136,13 +169,23 @@ export function HomeScreen() {
             <AppText variant="hero">{home.availableMinutes}</AppText>
             <Muted>{t('minutes.unitShort')}</Muted>
           </Dial>
-          <StepsLine
-            error={home.error}
-            stepsToNextMinute={home.availableMinutes === 0 ? home.stepsToNextMinute : 0}
-            steps={home.steps}
-            goal={home.goal}
-            progress={home.progress}
-          />
+          {permissions && !(permissions.activityRecognition || permissions.motion) ? (
+            // Sin Actividad física no se cuentan pasos (permisos-en-contexto RF-08).
+            <TextButton
+              center
+              label={t('home.motionMissing')}
+              tone="accentText"
+              onPress={() => navigation.navigate('Permissions')}
+            />
+          ) : (
+            <StepsLine
+              error={home.error}
+              stepsToNextMinute={home.availableMinutes === 0 ? home.stepsToNextMinute : 0}
+              steps={home.steps}
+              goal={home.goal}
+              progress={home.progress}
+            />
+          )}
         </View>
 
         {home.apps.length > 0 ? (

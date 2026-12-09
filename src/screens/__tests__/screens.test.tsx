@@ -33,12 +33,18 @@ jest.mock('react-native-reanimated', () => {
 });
 
 const mockNavigate = jest.fn();
+let mockRouteParams: Record<string, unknown> | undefined;
 const mockGoBack = jest.fn();
 jest.mock('@react-navigation/native', () => {
   const mockReact = require('react');
   return {
     NavigationContext: mockReact.createContext({ navigate: () => undefined }),
-    useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack }),
+    useNavigation: () => ({
+      navigate: mockNavigate,
+      goBack: mockGoBack,
+      canGoBack: () => true,
+    }),
+    useRoute: () => ({ params: mockRouteParams }),
     useFocusEffect: (effect: () => void | (() => void)) =>
       mockReact.useEffect(() => effect(), [effect]),
   };
@@ -53,6 +59,10 @@ const mockPermissions = {
   healthConnect: false,
   motion: true,
 };
+
+const mockEnableSystem = jest.fn(
+  async (_enabled: boolean): Promise<string> => 'applied',
+);
 
 const mockRequestMotion = jest.fn(async (): Promise<string | null> => 'granted');
 
@@ -85,7 +95,7 @@ jest.mock('../../application/runtime', () => ({
   bootstrap: async () => undefined,
   refreshActivity: async () => 0,
   pushNativePolicy: async () => undefined,
-  enableSystem: async () => null,
+  enableSystem: (enabled: boolean) => mockEnableSystem(enabled),
   applySchedule: () => undefined,
 }));
 
@@ -106,7 +116,7 @@ import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useAgentConsentStore } from '../../stores/agentConsentStore';
 import { usePauseStore } from '../../stores/pauseStore';
-import { useOnboardingStore } from '../../stores/onboardingStore';
+import { useActivationStore } from '../../stores/activationStore';
 import { AppModal } from '../../components/ui';
 import { appClock } from '../../infrastructure/native/clock';
 import { ActivityScreen } from '../ActivityScreen';
@@ -120,10 +130,8 @@ import { PaywallScreen } from '../PaywallScreen';
 import { PermissionsScreen } from '../PermissionsScreen';
 import { ScheduleScreen } from '../ScheduleScreen';
 import { SettingsScreen } from '../SettingsScreen';
-import { SetupAccessibilityScreen } from '../setup/SetupAccessibilityScreen';
 import { SetupAppsScreen } from '../setup/SetupAppsScreen';
 import { SetupConversionScreen } from '../setup/SetupConversionScreen';
-import { SetupPermissionsScreen } from '../setup/SetupPermissionsScreen';
 import { SetupScheduleScreen } from '../setup/SetupScheduleScreen';
 import { SetupWelcomeScreen } from '../setup/SetupWelcomeScreen';
 
@@ -179,6 +187,15 @@ function press(tree: ReactTestRenderer, label: string) {
   });
 }
 
+/** Deja terminar las promesas encadenadas tras un toque. */
+async function flush() {
+  for (let i = 0; i < 10; i += 1) {
+    await act(async () => {
+      await Promise.resolve();
+    });
+  }
+}
+
 /** Pulsa la acción de la hoja abierta con ese título. */
 function modalAction(tree: ReactTestRenderer, title: string) {
   const modal = tree.root
@@ -212,6 +229,10 @@ beforeEach(() => {
   });
   mockNavigate.mockClear();
   mockGoBack.mockClear();
+  mockRouteParams = undefined;
+  useAgentConsentStore.getState().setTermsOffer('done');
+  mockEnableSystem.mockClear();
+  useActivationStore.getState().setPending(false);
   useAppsStore.setState({
     apps: [
       app('ig', 'Instagram', 1),
@@ -344,23 +365,72 @@ describe('Hoy', () => {
     });
   });
 
-  it('con el rechazo recordado, Pausar pide confirmar y no abre el chat', async () => {
+  it('si rechazó los términos, Pausar vuelve a pedirlos y no abre el chat', async () => {
     useAgentConsentStore.getState().setConsent('declined');
-    usePauseStore.setState({ shortPause: null, history: [] });
     const tree = await render(<HomeScreen />);
     await press(tree, 'Pausar');
-    expect(texts(tree)).toContain('¿Pausar el bloqueo?');
-    expect(mockNavigate).not.toHaveBeenCalledWith(
-      'PauseChat',
-      expect.anything(),
-    );
-    await press(tree, 'Pausar el bloqueo');
-    await act(async () => {
-      jest.advanceTimersByTime(200);
+    expect(mockNavigate).toHaveBeenCalledWith('PauseConsent', { origin: 'home' });
+    expect(mockNavigate).not.toHaveBeenCalledWith('PauseChat', expect.anything());
+  });
+
+  it('la primera vez muestra los términos del asistente y se pueden dejar para después', async () => {
+    useAgentConsentStore.getState().setConsent('unknown');
+    useAgentConsentStore.getState().setTermsOffer('pending');
+    const tree = await render(<HomeScreen />);
+    expect(texts(tree)).toContain('Antes de pausar, una conversación');
+    await press(tree, 'Ahora no');
+    expect(useAgentConsentStore.getState().termsOffer).toBe('done');
+    expect(useAgentConsentStore.getState().consent).toBe('unknown');
+    expect(texts(tree)).not.toContain('Antes de pausar, una conversación');
+  });
+
+  it('aceptar los términos en Hoy los guarda y no vuelven a aparecer', async () => {
+    useAgentConsentStore.getState().setConsent('unknown');
+    useAgentConsentStore.getState().setTermsOffer('pending');
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Entiendo y acepto enviar estos datos');
+    await press(tree, 'Aceptar');
+    expect(useAgentConsentStore.getState().consent).toBe('accepted');
+    expect(useAgentConsentStore.getState().termsOffer).toBe('done');
+  });
+
+  it('sin Actividad física invita a activarla en lugar de mostrar los pasos', async () => {
+    mockPermissions.activityRecognition = false;
+    mockPermissions.motion = false;
+    const tree = await render(<HomeScreen />);
+    await flush();
+    expect(texts(tree)).toContain('Activa Actividad física para contar tus pasos');
+    await press(tree, 'Activa Actividad física para contar tus pasos');
+    expect(mockNavigate).toHaveBeenCalledWith('Permissions');
+  });
+
+  it('con Actividad física muestra los pasos', async () => {
+    const tree = await render(<HomeScreen />);
+    await flush();
+    expect(texts(tree)).not.toContain('Activa Actividad física para contar tus pasos');
+  });
+
+  it('Activar con permisos pendientes abre Permisos', async () => {
+    useSettingsStore.setState({
+      settings: { ...DEFAULT_SETTINGS, systemEnabled: false },
     });
-    expect(usePauseStore.getState().history[0]?.outcome).toBe(
-      'consent_declined',
-    );
+    mockEnableSystem.mockResolvedValueOnce('needs_permissions');
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Activar');
+    await flush();
+    expect(mockEnableSystem).toHaveBeenCalledWith(true);
+    expect(mockNavigate).toHaveBeenCalledWith('Permissions', { activate: true });
+  });
+
+  it('Activar con los tres permisos no abre Permisos', async () => {
+    useSettingsStore.setState({
+      settings: { ...DEFAULT_SETTINGS, systemEnabled: false },
+    });
+    const tree = await render(<HomeScreen />);
+    await press(tree, 'Activar');
+    await flush();
+    expect(mockEnableSystem).toHaveBeenCalledWith(true);
+    expect(mockNavigate).not.toHaveBeenCalledWith('Permissions', expect.anything());
   });
 
   it('en una pausa corta muestra cuándo vuelve y Activar la termina', async () => {
@@ -507,6 +577,24 @@ describe('Ajustes', () => {
     ]);
   });
 
+  it('encender el bloqueo con permisos pendientes abre Permisos', async () => {
+    useSettingsStore.setState({
+      settings: { ...DEFAULT_SETTINGS, systemEnabled: false },
+    });
+    mockEnableSystem.mockResolvedValueOnce('needs_permissions');
+    const tree = await render(<SettingsScreen />);
+    const toggle = tree.root.findAll(
+      node =>
+        node.props.accessibilityLabel === 'Bloqueo activado' &&
+        typeof node.props.onValueChange === 'function',
+    )[0];
+    await act(async () => {
+      toggle.props.onValueChange(true);
+    });
+    await flush();
+    expect(mockNavigate).toHaveBeenCalledWith('Permissions', { activate: true });
+  });
+
   it('apagar el bloqueo abre la conversación y el interruptor sigue encendido', async () => {
     useAgentConsentStore.getState().setConsent('accepted');
     const tree = await render(<SettingsScreen />);
@@ -621,6 +709,55 @@ describe('Ajustes', () => {
     openSettings.mockRestore();
   });
 
+  it('Activar Mostrar sobre otras apps explica antes para qué sirve', async () => {
+    mockPermissions.overlay = false;
+    const tree = await render(<PermissionsScreen />);
+    await press(tree, 'Activar Mostrar sobre otras apps');
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        'Muestra la pantalla de bloqueo sobre las apps que bloqueaste. En Ajustes, busca Paso a Paso y activa el interruptor.',
+        'Abrir ajustes',
+      ]),
+    );
+  });
+
+  it('Activar Accesibilidad muestra su explicación con la casilla antes de Ajustes', async () => {
+    mockPermissions.accessibility = false;
+    const tree = await render(<PermissionsScreen />);
+    await press(tree, 'Activar Accesibilidad');
+    const shown = texts(tree);
+    expect(shown).toContain('Para qué se usa');
+    expect(shown).toContain(
+      'He leído esta explicación y acepto el uso del servicio de accesibilidad.',
+    );
+    expect(
+      shown.some(text =>
+        text.includes('se procesan únicamente de forma local en tu dispositivo'),
+      ),
+    ).toBe(true);
+    ['Qué datos se usan', 'Qué no hace', 'Con quién se comparte'].forEach(title =>
+      expect(shown).not.toContain(title),
+    );
+  });
+
+  it('salir de Permisos olvida la intención de activar', async () => {
+    useActivationStore.getState().setPending(true);
+    const tree = await render(<PermissionsScreen />);
+    await act(async () => {
+      tree.unmount();
+    });
+    expect(useActivationStore.getState().pending).toBe(false);
+  });
+
+  it('desde Activar, al encenderse el bloqueo Permisos vuelve atrás', async () => {
+    mockRouteParams = { activate: true };
+    useSettingsStore.setState({
+      settings: { ...DEFAULT_SETTINGS, systemEnabled: true },
+    });
+    await render(<PermissionsScreen />);
+    expect(mockGoBack).toHaveBeenCalled();
+  });
+
   it('Permisos ya no pide Acceso de uso', async () => {
     const shown = texts(await render(<PermissionsScreen />));
     expect(shown).not.toContain('Acceso de uso');
@@ -651,12 +788,6 @@ describe('Configuración inicial', () => {
     ['apps', <SetupAppsScreen />, '3 de 3 elegidas'],
     ['horario', <SetupScheduleScreen />, '¿Cuándo se bloquean?'],
     ['pasos', <SetupConversionScreen />, 'Con 6000 pasos al día ganas 60 min.'],
-    ['permisos', <SetupPermissionsScreen />, 'Activar permisos'],
-    [
-      'accesibilidad',
-      <SetupAccessibilityScreen />,
-      'Uso del servicio de accesibilidad',
-    ],
     ['elegir apps', <AppPickerScreen />, '3 de 3 elegidas'],
   ])('%s se muestra', async (_name, element, expected) => {
     expect(texts(await render(element))).toContain(expected);
@@ -680,78 +811,6 @@ describe('Configuración inicial', () => {
     expect(texts(second)).toContain('Chrome');
     await act(async () => resolveSecond([chrome]));
     resetInstalledAppsCache();
-  });
-
-  it('antes de cada permiso se explica para qué sirve', async () => {
-    const tree = await render(<SetupPermissionsScreen />);
-    await press(tree, 'Activar Mostrar sobre otras apps');
-    expect(texts(tree)).toEqual(
-      expect.arrayContaining([
-        'Muestra la pantalla de bloqueo sobre las apps que bloqueaste. En Ajustes, busca Paso a Paso y activa el interruptor.',
-        'Abrir ajustes',
-      ]),
-    );
-  });
-
-  it('el paso de permisos dice para qué son, qué pierdes y que faltan', async () => {
-    useOnboardingStore.setState({ permissions: null });
-    const shown = texts(await render(<SetupPermissionsScreen />));
-    expect(shown).toEqual(
-      expect.arrayContaining([
-        'Activar permisos',
-        'Son necesarios para el uso de la app',
-        'Sin él no hay pasos ni minutos.',
-        'Sin él no ves la pantalla de bloqueo.',
-        'Activa los permisos para poder avanzar',
-      ]),
-    );
-    expect(shown).not.toContain('Acceso de uso');
-  });
-
-  it('con todos los permisos del paso ya no pide activarlos', async () => {
-    useOnboardingStore.setState({
-      permissions: { motion: true, activityRecognition: true, overlay: true },
-    });
-    const shown = texts(await render(<SetupPermissionsScreen />));
-    expect(shown).not.toContain('Activa los permisos para poder avanzar');
-  });
-
-  it('si Actividad física está rechazada del todo, lleva a los ajustes de la app', async () => {
-    useOnboardingStore.setState({ permissions: null });
-    mockRequestMotion.mockResolvedValueOnce('blocked');
-    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
-    const tree = await render(<SetupPermissionsScreen />);
-    await press(tree, 'Activar Actividad física');
-    await modalAction(tree, 'Actividad física');
-    expect(texts(tree)).toContain('Actividad física está desactivada');
-    await modalAction(tree, 'Actividad física está desactivada');
-    expect(openSettings).toHaveBeenCalled();
-    openSettings.mockRestore();
-  });
-
-  it('si Actividad física se concede, no muestra el aviso de rechazo', async () => {
-    useOnboardingStore.setState({ permissions: null });
-    mockRequestMotion.mockResolvedValueOnce('granted');
-    const tree = await render(<SetupPermissionsScreen />);
-    await press(tree, 'Activar Actividad física');
-    await modalAction(tree, 'Actividad física');
-    expect(texts(tree)).not.toContain('Actividad física está desactivada');
-  });
-
-  it('la explicación de accesibilidad dice qué hace, que es local y pide aceptar', async () => {
-    const shown = texts(await render(<SetupAccessibilityScreen />));
-    expect(shown).toContain('Para qué se usa');
-    expect(shown).toContain(
-      'He leído los Términos y acepto el uso del servicio de accesibilidad.',
-    );
-    expect(
-      shown.some(text =>
-        text.includes('se procesan únicamente de forma local en tu dispositivo'),
-      ),
-    ).toBe(true);
-    ['Qué datos se usan', 'Qué no hace', 'Con quién se comparte'].forEach(title =>
-      expect(shown).not.toContain(title),
-    );
   });
 });
 
