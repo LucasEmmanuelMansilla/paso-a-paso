@@ -80,12 +80,12 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
     }
     if (needed.isEmpty()) {
       StepTracker.start(reactContext)
-      promise.resolve(true)
+      promise.resolve(RESULT_GRANTED)
       return
     }
     val activity = reactContext.currentActivity as? PermissionAwareActivity
     if (activity == null) {
-      promise.resolve(false)
+      promise.resolve(RESULT_DENIED)
       return
     }
     permissionPromise = promise
@@ -111,11 +111,36 @@ class PasoActivityModule(private val reactContext: ReactApplicationContext) :
         grantResults.getOrNull(index) == PackageManager.PERMISSION_GRANTED
       }
     }
+    val result = when {
+      activityGranted -> RESULT_GRANTED
+      isActivityRecognitionBlocked() -> RESULT_BLOCKED
+      else -> RESULT_DENIED
+    }
     if (activityGranted) {
       StepTracker.start(reactContext)
     }
-    permissionPromise?.resolve(activityGranted)
+    permissionPromise?.resolve(result)
     permissionPromise = null
     return true
+  }
+
+  /**
+   * Tras un rechazo, Android deja de mostrar el diálogo cuando ya no
+   * corresponde dar una explicación: es el rechazo definitivo. Solo se
+   * llama después de un rechazo, porque antes del primer pedido también
+   * devuelve false.
+   */
+  private fun isActivityRecognitionBlocked(): Boolean {
+    if (Build.VERSION.SDK_INT < 29) {
+      return false
+    }
+    val activity = reactContext.currentActivity ?: return false
+    return !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACTIVITY_RECOGNITION)
+  }
+
+  private companion object {
+    const val RESULT_GRANTED = "granted"
+    const val RESULT_DENIED = "denied"
+    const val RESULT_BLOCKED = "blocked"
   }
 }

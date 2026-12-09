@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -20,12 +20,9 @@ import { PauseConsentScreen } from '../screens/PauseConsentScreen';
 import { PauseHistoryScreen } from '../screens/PauseHistoryScreen';
 import { AgentPrivacyScreen } from '../screens/AgentPrivacyScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
-import { SetupAccessibilityScreen } from '../screens/setup/SetupAccessibilityScreen';
 import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
-import { SetupPermissionsScreen } from '../screens/setup/SetupPermissionsScreen';
 import { SetupScheduleScreen } from '../screens/setup/SetupScheduleScreen';
 import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
-import { Muted, Screen } from '../components/ui';
 import type { PauseOrigin } from '../domain/models';
 import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
@@ -38,7 +35,8 @@ export type RootStackParamList = {
   AppPicker: undefined;
   Schedule: undefined;
   Conversion: undefined;
-  Permissions: undefined;
+  /** `activate`: se llegó desde «Activar»; al encenderse el bloqueo, se vuelve. */
+  Permissions: { activate?: boolean } | undefined;
   Legal: undefined;
   Privacy: undefined;
   Terms: undefined;
@@ -88,18 +86,6 @@ function MainTabs() {
   );
 }
 
-function SetupLoadingScreen() {
-  const { c } = useTheme();
-  return (
-    <Screen>
-      <View style={styles.loading}>
-        <ActivityIndicator color={c.ink} />
-        <Muted>{t('setup.loading')}</Muted>
-      </View>
-    </Screen>
-  );
-}
-
 function SetupFlow({
   step,
 }: {
@@ -113,15 +99,6 @@ function SetupFlow({
   }
   if (step === 'conversion') {
     return <SetupConversionScreen />;
-  }
-  if (step === 'permissions') {
-    return <SetupPermissionsScreen />;
-  }
-  if (step === 'accessibility') {
-    return <SetupAccessibilityScreen />;
-  }
-  if (step === 'loading') {
-    return <SetupLoadingScreen />;
   }
   return <SetupWelcomeScreen />;
 }
@@ -225,12 +202,3 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-  },
-});

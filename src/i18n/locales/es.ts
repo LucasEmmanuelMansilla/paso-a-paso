@@ -37,7 +37,6 @@ export const es = {
   setup: {
     step: 'Paso {current} de {total}',
     back: 'Atrás',
-    loading: 'Comprobando permisos…',
     welcomeTitle: 'Camina y gana tiempo para tus apps',
     welcomeBody: 'Elige qué apps bloquear. Tus pasos se convierten en minutos para usarlas.',
     welcomeContinue: 'Empezar',
@@ -45,13 +44,9 @@ export const es = {
     appsNeedOne: 'Elige al menos una',
     scheduleTitle: '¿Cuándo se bloquean?',
     conversionTitle: '¿Cuántos pasos vale 1 minuto?',
-    permsTitle: 'Activa 3 permisos',
-    a11yNeedGrant:
-      'Activa el servicio de Paso a Paso en Ajustes y vuelve aquí. Sin él, la app cuenta pasos pero no puede bloquear.',
     a11ySamsungTitle: 'Activa el servicio de Paso a Paso',
     a11ySamsungBody:
       'Si no ves Paso a Paso en la lista, abre Aplicaciones instaladas. Ahí aparece: entra y activa el servicio.',
-    a11yContinue: 'Empezar a usar Paso a Paso',
     openSettings: 'Abrir ajustes',
   },
   home: {
@@ -73,6 +68,7 @@ export const es = {
     broken: 'El bloqueo no funciona',
     missingOne: 'Falta activar {name}',
     missingMany: 'Faltan {count} permisos',
+    motionMissing: 'Activa Actividad física para contar tus pasos',
     clockOne: 'la {time}',
     clockMany: 'las {time}',
     stepsOfGoal: '{steps} de {goal} pasos',
@@ -167,15 +163,16 @@ export const es = {
   },
   permissions: {
     accessibility: 'Accesibilidad',
-    accessibilityShort: 'Detecta qué app está abierta',
+    accessibilityShort: 'Sin él no hay bloqueo.',
     overlay: 'Mostrar sobre otras apps',
-    overlayShort: 'Muestra el bloqueo',
-    usage: 'Acceso de uso',
-    usageShort: 'Respaldo para detectar la app',
+    overlayShort: 'Sin él no ves la pantalla de bloqueo.',
     motion: 'Actividad física',
-    motionShort: 'Cuenta tus pasos',
+    motionShort: 'Sin él no hay pasos ni minutos.',
     alarms: 'Alarmas exactas',
-    alarmsShort: 'Bloquea a la hora exacta',
+    alarmsShort: 'Sin él el bloqueo puede retrasarse.',
+    blockedTitle: 'Actividad física está desactivada',
+    blockedBody:
+      'Lo rechazaste antes y Android ya no vuelve a preguntar. En los ajustes de Paso a Paso, entra en Permisos y permite Actividad física.',
     granted: 'Activado',
     activate: 'Activar {name}',
   },
@@ -198,38 +195,28 @@ export const es = {
   },
   runtime: {
     permTitle: 'Faltan permisos',
-    permBody: 'Para bloquear apps activa Accesibilidad, Mostrar sobre otras apps y Acceso de uso.',
+    permBody: 'Para bloquear apps activa Accesibilidad y Mostrar sobre otras apps.',
     permA11yBody: 'Para bloquear apps activa Accesibilidad.',
-    permBodyOverlayUsage: 'Para bloquear apps activa Mostrar sobre otras apps y Acceso de uso.',
+    permBodyOverlay: 'Para bloquear apps activa Mostrar sobre otras apps.',
   },
   disclosure: {
     overlayBody:
-      'Sirve para mostrar la pantalla de bloqueo encima de las apps que elegiste. No se usa para publicidad.',
-    usageBody:
-      'Sirve de respaldo para saber qué app está abierta y volver a bloquearla. No se guarda un historial ni se envía fuera del teléfono.',
-    motionBody:
-      'Sirve para contar tus pasos y convertirlos en minutos.',
+      'Muestra la pantalla de bloqueo sobre las apps que bloqueaste. En Ajustes, busca Paso a Paso y activa el interruptor.',
+    motionBody: 'Cuenta tus pasos para ganar minutos.',
+    motionNotifications:
+      'También pediremos notificaciones para avisarte de tus pasos y del bloqueo. Son opcionales.',
     a11yTitle: 'Uso del servicio de accesibilidad',
     a11yIntro:
-      'Paso a Paso necesita el servicio de Accesibilidad para una sola función: saber qué aplicación está en primer plano y compararla con la lista que tú mismo has elegido limitar. Eso incluye tanto cuando abres una de esas apps como cuando una de ellas sigue en pantalla y toca volver a bloquearla.',
-    a11yDataTitle: 'Qué datos se usan',
-    a11yData:
-      'Únicamente el identificador de paquete (package name) de la aplicación que está en pantalla. No se leen textos, mensajes, fotos, botones, ni el contenido visual de otras apps.',
+      'Paso a Paso utiliza el servicio de Accesibilidad para detectar qué aplicación está en primer plano y compararla con la lista de aplicaciones bloqueadas. Este servicio se utiliza cuando intentas abrir una app o cuando estás utilizándola y el tiempo en pantalla se agotó y hay que volver a bloquearla. Estos datos se procesan únicamente de forma local en tu dispositivo y no se recopilan ni se comparten con terceros.',
     a11yUseTitle: 'Para qué se usa',
     a11yUse:
-      'Si el paquete está en tu lista de apps bloqueadas, no hay una pausa activa y no existe una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. La misma regla se aplica si se acaba el tiempo que canjeaste con créditos o si llega la hora de inicio de bloqueo y esa app sigue en primer plano: no hace falta cerrarla y volver a abrirla. Es una regla fija: si ocurre X, se hace Y. No hay un agente autónomo que decida por ti.',
-    a11yNotTitle: 'Qué no hace',
-    a11yNot:
-      'No lee el contenido de otras apps. No pulsa botones dentro de aplicaciones de terceros. No captura pantallas. No graba audio. No cambia ajustes del sistema. Paso a Paso no es una herramienta de accesibilidad para personas con discapacidad y no se declara como tal.',
-    a11yShareTitle: 'Con quién se comparte',
-    a11yShare:
-      'Ese identificador de paquete no se envía a un servidor ni se usa para publicidad. Permanece en el teléfono para aplicar tu política de bloqueo.',
-    a11yCheck: 'He leído esta explicación y acepto el uso descrito del servicio de accesibilidad.',
+      'Si la aplicación está en tu lista de apps bloqueadas y el sistema está activo y en horario de bloqueo, Paso a Paso vuelve al inicio y muestra la pantalla de bloqueo. La misma regla se aplica si se acaban los minutos que canjeaste o si llega la hora de inicio de bloqueo y esa app sigue en primer plano.',
+    a11yCheck: 'He leído esta explicación y acepto el uso del servicio de accesibilidad.',
     a11yAccept: 'Aceptar y abrir ajustes',
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 1 de diciembre de 2026.',
+    updated: 'Última actualización: 9 de diciembre de 2026.',
     intro:
       'Paso a Paso - Limita tu Scroll es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan y para qué.',
     dataTitle: 'Datos que trata la app',
@@ -241,9 +228,6 @@ export const es = {
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
-    usageTitle: 'Acceso de uso',
-    usage:
-      'PACKAGE_USAGE_STATS se consulta como respaldo para el paquete en primer plano, incluso si esa app lleva un rato abierta. No se construye un historial de uso para analítica, publicidad ni perfiles.',
     overlayTitle: 'Superposición',
     overlay:
       'SYSTEM_ALERT_WINDOW se usa exclusivamente para mostrar el candado de Paso a Paso sobre las apps que tú bloqueaste. No hay anuncios ni overlays ajenos al bloqueo.',
@@ -258,11 +242,11 @@ export const es = {
       'Paso Plus se vende con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
     retentionTitle: 'Conservación y borrado',
     retention:
-      'Los datos del teléfono viven en su almacenamiento local. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Las conversaciones con el asistente se guardan en el servidor hasta que las borres en Ajustes → Privacidad del asistente. Puedes desactivar accesibilidad, superposición, acceso de uso y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
+      'Los datos del teléfono viven en su almacenamiento local. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Las conversaciones con el asistente se guardan en el servidor hasta que las borres en Ajustes → Privacidad del asistente. Puedes desactivar accesibilidad, superposición y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
   },
   terms: {
     title: 'Términos de uso',
-    updated: 'Última actualización: 1 de diciembre de 2026.',
+    updated: 'Última actualización: 9 de diciembre de 2026.',
     intro:
       'Estos términos describen cómo funciona el bloqueo de Paso a Paso. Al activar el sistema aceptas este comportamiento y la política de privacidad. El texto coincide con la página pública de términos.',
     serviceTitle: 'Qué hace la app',
@@ -273,13 +257,13 @@ export const es = {
       'Si una app de tu lista está en primer plano, el horario de bloqueo está activo y no hay una sesión de desbloqueo vigente, Paso a Paso vuelve al inicio y muestra su propia pantalla de bloqueo. Eso ocurre al abrir esa app y también si ya la tenías abierta: cuando se acaba el tiempo canjeado con créditos, o cuando llega la hora de inicio de bloqueo que configuraste. No hace falta cerrar la app y volver a entrar para que el candado se aplique.',
     methodTitle: 'Cómo se hace, sin leer otras apps',
     method:
-      'Para saber qué app está en pantalla se usa el identificador de paquete, no el contenido. El servicio de accesibilidad no recupera textos, mensajes, fotos ni botones de terceros (canRetrieveWindowContent está desactivado). La superposición muestra solo el candado de Paso a Paso. El acceso de uso es un respaldo del paquete en primer plano. Las alarmas del sistema avisan al reloj de pared y al final de una sesión. No se agregan permisos extra para este rebloqueo.',
+      'Para saber qué app está en pantalla se usa el identificador de paquete, no el contenido. El servicio de accesibilidad no recupera textos, mensajes, fotos ni botones de terceros (canRetrieveWindowContent está desactivado). La superposición muestra solo el candado de Paso a Paso. Las alarmas del sistema avisan al reloj de pared y al final de una sesión. No se agregan permisos extra para este rebloqueo.',
     creditsTitle: 'Créditos y sesiones',
     credits:
       'Una sesión dura el tiempo que pagaste con créditos. Cuando el sistema está activo y tienes saldo, puedes canjearlo desde el candado y elegir cuántos minutos usar, sin abrir primero Paso a Paso. Al canjear, el candado se cierra y la app a la que intentabas entrar vuelve a primer plano. Cuando ese tiempo termina, la sesión deja de estar vigente y, si sigues dentro de esa app, el candado se reaplica. También puedes canjear o extender una sesión desde la pestaña Hoy.',
     controlTitle: 'Cambiar la configuración',
     control:
-      'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición, acceso de uso y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos. Pausar o desactivar el sistema pasa antes por una conversación con un asistente, que te pregunta el motivo e intenta ayudarte a mantener el bloqueo. Si el motivo es urgente, pausa sin trabas. Siempre puedes pausar tras 3 respuestas, si no hay conexión o si no aceptas el envío de datos. Reactivar es inmediato. Funciona igual en el plan gratis y en Paso Plus.',
+      'Puedes quitar apps de la lista, cambiar el horario, pausar, desactivar el sistema o revocar accesibilidad, superposición y actividad física. Si revocas esos permisos, Paso a Paso dejará de poder bloquear o contar pasos. Pausar o desactivar el sistema pasa antes por una conversación con un asistente, que te pregunta el motivo e intenta ayudarte a mantener el bloqueo. Si el motivo es urgente, pausa sin trabas. Siempre puedes pausar tras 3 respuestas, si no hay conexión o si no aceptas el envío de datos. Reactivar es inmediato. Funciona igual en el plan gratis y en Paso Plus.',
     emergencyTitle: 'Desbloqueo de emergencia',
     emergency:
       'En Ajustes hay un desbloqueo de emergencia que gasta 15 minutos de saldo, o los crea si no hay créditos. Está pensado para un acceso puntual, no para sustituir el horario. No forma parte de Paso Plus: sigue disponible en el plan gratis.',
@@ -393,6 +377,7 @@ export const es = {
     privacyLink: 'Leer la política de privacidad',
     check: 'Entiendo y acepto enviar estos datos',
     accept: 'Aceptar y continuar',
+    acceptTerms: 'Aceptar',
     decline: 'No acepto',
     declinedTitle: '¿Pausar el bloqueo?',
     declinedBody:

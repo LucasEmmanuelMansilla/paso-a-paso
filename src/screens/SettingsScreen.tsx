@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 import { EmergencySheet } from '../components/EmergencySheet';
 import { ListRow, RowGroup, Screen, SwitchRow, Title } from '../components/ui';
 import { enableSystem } from '../application/runtime';
@@ -23,7 +24,7 @@ function permissionsSummary(missing: number): string {
 }
 
 export function SettingsScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const styles = useStyles();
   const systemEnabled = useSettingsStore(s => s.settings.systemEnabled);
   const entitlement = useEntitlement();
@@ -35,13 +36,6 @@ export function SettingsScreen() {
   return (
     <Screen>
       <EmergencySheet visible={emergencyOpen} onClose={() => setEmergencyOpen(false)} />
-      <ConfirmPauseSheet
-        visible={pause.confirmVisible}
-        onClose={pause.closeConfirm}
-        onConfirm={() => {
-          pause.confirmDeclined().catch(() => undefined);
-        }}
-      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Title>{t('settings.title')}</Title>
         <RowGroup>
@@ -51,7 +45,13 @@ export function SettingsScreen() {
             onValueChange={value => {
               // Encender es inmediato (RF-07); apagar pasa por la conversación (RF-01).
               if (value) {
-                enableSystem(true).catch(() => undefined);
+                enableSystem(true)
+                  .then(result => {
+                    if (result === 'needs_permissions') {
+                      navigation.navigate('Permissions', { activate: true });
+                    }
+                  })
+                  .catch(() => undefined);
               } else {
                 pause.request('settings').catch(() => undefined);
               }

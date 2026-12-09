@@ -57,7 +57,7 @@ describe('blockStatusCopy', () => {
 
   it('dice qué falta activar', () => {
     expect(missingPermissionsCopy(['Accesibilidad'])).toBe('Falta activar Accesibilidad');
-    expect(missingPermissionsCopy(['Accesibilidad', 'Acceso de uso'])).toBe('Faltan 2 permisos');
+    expect(missingPermissionsCopy(['Accesibilidad', 'Mostrar sobre otras apps'])).toBe('Faltan 2 permisos');
   });
 });
 

@@ -1,12 +1,11 @@
 package com.saludapp.blocking
 
 /**
- * Coordina las dos fuentes de primer plano.
+ * Recuerda la app en primer plano según los eventos de Accesibilidad.
  *
- * Accessibility es el mecanismo principal (eventos). Se recuerda el último
- * paquete de una app real para reaplicar el candado cuando expire una
- * sesión o arranque el horario, aunque no haya un cambio de ventana.
- * Usage Stats es solo un fallback si aún no hubo ningún evento.
+ * Se guarda el último paquete de una app real para reaplicar el candado
+ * cuando expire una sesión o arranque el horario, aunque no haya un
+ * cambio de ventana.
  */
 object ForegroundWatch {
   const val FALLBACK_INTERVAL_MS = 5_000L

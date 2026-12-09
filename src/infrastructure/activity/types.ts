@@ -8,7 +8,6 @@ export type InstalledApp = {
 
 export type PermissionStatus = {
   activityRecognition: boolean;
-  usageStats: boolean;
   overlay: boolean;
   accessibility: boolean;
   notifications: boolean;
@@ -16,6 +15,9 @@ export type PermissionStatus = {
   healthConnect: boolean;
   motion: boolean;
 };
+
+/** Resultado de pedir Actividad física. `blocked`: Android ya no muestra el diálogo. */
+export type MotionPermissionResult = 'granted' | 'denied' | 'blocked';
 
 export type ActivityProvider = {
   platform: 'android' | 'ios';

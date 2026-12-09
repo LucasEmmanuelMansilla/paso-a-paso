@@ -1,4 +1,5 @@
 import {
+  initialAgentTermsOffer,
   canPauseAnyway,
   canSendMore,
   decidePauseRoute,
@@ -6,7 +7,7 @@ import {
   PAUSE_CHAT_MAX_CHARS,
 } from '../pauseFlow';
 
-const granted = { accessibility: true, overlay: true, usageStats: true };
+const granted = { accessibility: true, overlay: true };
 
 describe('decidePauseRoute', () => {
   it('con el sistema ya pausado no hay nada que pausar', () => {
@@ -53,7 +54,7 @@ describe('decidePauseRoute', () => {
     ).toBe('consent');
   });
 
-  it('si rechazó el envío pausa tras confirmar, sin pantalla de aceptación', () => {
+  it('si rechazó el envío vuelve a pedir los términos en cada pausa', () => {
     expect(
       decidePauseRoute({
         systemEnabled: true,
@@ -61,7 +62,7 @@ describe('decidePauseRoute', () => {
         nativeAvailable: true,
         consent: 'declined',
       }),
-    ).toBe('confirm');
+    ).toBe('consent');
   });
 
   it('con la aceptación dada abre el chat, en cualquier plan y durante una pausa corta', () => {
@@ -96,5 +97,25 @@ describe('respuestas de la persona', () => {
     expect(isSendableMessage('Mi hijo me necesita')).toBe(true);
     expect(isSendableMessage('a'.repeat(PAUSE_CHAT_MAX_CHARS))).toBe(true);
     expect(isSendableMessage('a'.repeat(PAUSE_CHAT_MAX_CHARS + 1))).toBe(false);
+  });
+});
+
+describe('términos del asistente en Hoy', () => {
+  it('a quien configura por primera vez se le ofrecen', () => {
+    expect(initialAgentTermsOffer(null, 'unknown')).toBe('pending');
+    expect(
+      initialAgentTermsOffer({ conversionConfirmed: true, permissionsConfirmed: false }, 'unknown'),
+    ).toBe('pending');
+  });
+
+  it('a quien ya terminó la configuración anterior no se le muestran', () => {
+    expect(
+      initialAgentTermsOffer({ conversionConfirmed: true, permissionsConfirmed: true }, 'unknown'),
+    ).toBe('done');
+  });
+
+  it('a quien ya decidió sobre los términos no se le muestran', () => {
+    expect(initialAgentTermsOffer(null, 'accepted')).toBe('done');
+    expect(initialAgentTermsOffer(null, 'declined')).toBe('done');
   });
 });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   useNavigation,
   useRoute,
@@ -8,27 +8,12 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { applyPauseExit } from '../application/pauseFlow';
 import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
-import {
-  AppText,
-  GhostButton,
-  Icon,
-  Muted,
-  PrimaryButton,
-  Screen,
-  TextButton,
-  Title,
-} from '../components/ui';
+import { AgentConsentContent } from '../components/AgentConsentContent';
+import { GhostButton, PrimaryButton, Screen } from '../components/ui';
 import { t } from '../i18n';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { useAgentConsentStore } from '../stores/agentConsentStore';
-import { makeStyles, radius, spacing, useTheme } from '../theme';
-
-/** Qué se envía, a quién y qué se guarda (RF-10, RF-08). */
-const SECTIONS = [
-  { key: 'data', items: ['data1', 'data2', 'data3', 'data4'] },
-  { key: 'who', items: ['who1'] },
-  { key: 'keep', items: ['keep1', 'keep2', 'keep3', 'keep4'] },
-] as const;
+import { makeStyles, spacing } from '../theme';
 
 /**
  * Aceptación exclusiva del envío de datos al asistente, antes del primer
@@ -41,7 +26,6 @@ export function PauseConsentScreen() {
   const setConsent = useAgentConsentStore(s => s.setConsent);
   const [checked, setChecked] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
-  const { c } = useTheme();
   const styles = useStyles();
 
   const accept = () => {
@@ -50,7 +34,8 @@ export function PauseConsentScreen() {
   };
 
   const decline = () => {
-    // El rechazo se recuerda; se cambia en Ajustes → Privacidad del asistente (RF-12).
+    // Se guarda el rechazo; la próxima pausa vuelve a pedir los términos
+    // (permisos-en-contexto RF-04).
     setConsent('declined');
     setConfirmVisible(true);
   };
@@ -71,45 +56,11 @@ export function PauseConsentScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Title>{t('agentConsent.title')}</Title>
-        <Muted>{t('agentConsent.intro')}</Muted>
-        <Muted>{t('agentConsent.intro2')}</Muted>
-        {SECTIONS.map(section => (
-          <View key={section.key} style={styles.section}>
-            <AppText variant="subtitle" accessibilityRole="header">
-              {t(`agentConsent.${section.key}Title`)}
-            </AppText>
-            {section.items.map(item => (
-              <Muted key={item}>{t(`agentConsent.${item}`)}</Muted>
-            ))}
-          </View>
-        ))}
-        <TextButton
-          label={t('agentConsent.privacyLink')}
-          tone="accentText"
-          onPress={() => navigation.navigate('Privacy')}
+        <AgentConsentContent
+          checked={checked}
+          onToggle={() => setChecked(value => !value)}
+          onOpenPrivacy={() => navigation.navigate('Privacy')}
         />
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked }}
-          accessibilityLabel={t('agentConsent.check')}
-          onPress={() => setChecked(value => !value)}
-          style={styles.checkRow}
-        >
-          <View
-            style={[
-              styles.box,
-              checked ? { backgroundColor: c.ink, borderColor: c.ink } : null,
-            ]}
-          >
-            {checked ? (
-              <Icon name="check" size={18} color={c.buttonInk} />
-            ) : null}
-          </View>
-          <AppText variant="body" style={styles.grow}>
-            {t('agentConsent.check')}
-          </AppText>
-        </Pressable>
         <View style={styles.actions}>
           <PrimaryButton
             label={t('agentConsent.accept')}
@@ -123,31 +74,10 @@ export function PauseConsentScreen() {
   );
 }
 
-const useStyles = makeStyles(c => ({
+const useStyles = makeStyles(() => ({
   content: {
     gap: spacing.md,
     paddingBottom: spacing.xl,
-  },
-  section: {
-    gap: spacing.xxs,
-  },
-  checkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-  },
-  box: {
-    width: 26,
-    height: 26,
-    borderRadius: radius.xs,
-    borderWidth: 2,
-    borderColor: c.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  grow: {
-    flex: 1,
   },
   actions: {
     gap: spacing.sm,

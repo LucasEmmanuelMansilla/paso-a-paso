@@ -6,12 +6,7 @@ import { AppText, Display, Footer, Icon, Muted, PrimaryButton, TextButton } from
 import { t } from '../i18n';
 import { makeStyles, radius, spacing, useTheme } from '../theme';
 
-const SECTIONS = [
-  ['disclosure.a11yDataTitle', 'disclosure.a11yData'],
-  ['disclosure.a11yUseTitle', 'disclosure.a11yUse'],
-  ['disclosure.a11yNotTitle', 'disclosure.a11yNot'],
-  ['disclosure.a11yShareTitle', 'disclosure.a11yShare'],
-] as const;
+const SECTIONS = [['disclosure.a11yUseTitle', 'disclosure.a11yUse']] as const;
 
 /** Texto legal completo. No se resume ni se pliega: es el que revisa Google Play. */
 export function AccessibilityDisclosureCopy() {

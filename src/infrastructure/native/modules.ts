@@ -1,6 +1,10 @@
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type { NativeLockPolicy } from '../../domain/models';
-import type { InstalledApp, PermissionStatus } from '../activity/types';
+import type {
+  InstalledApp,
+  MotionPermissionResult,
+  PermissionStatus,
+} from '../activity/types';
 
 type NativeMap = {
   PasoClock?: {
@@ -21,12 +25,12 @@ type NativeMap = {
     }>;
     startTracking: () => Promise<void>;
     stopTracking: () => Promise<void>;
-    requestPermissions: () => Promise<boolean>;
+    // Android resuelve MotionPermissionResult; iOS, un booleano.
+    requestPermissions: () => Promise<boolean | MotionPermissionResult>;
   };
   PasoAppBlock?: {
     getInstalledApps: () => Promise<InstalledApp[]>;
     getPermissionStatus: () => Promise<PermissionStatus>;
-    openUsageAccessSettings: () => Promise<void>;
     openOverlaySettings: () => Promise<void>;
     openAccessibilitySettings: () => Promise<void>;
     openNotificationSettings: () => Promise<void>;
@@ -99,6 +103,21 @@ export const nativeClock = {
 export const nativeActivity = native.PasoActivity;
 export const nativeAppBlock = native.PasoAppBlock;
 export const nativeSchedule = native.PasoSchedule;
+
+/**
+ * Pide Actividad física (y notificaciones en Android 13+). Devuelve null si
+ * no hay módulo nativo.
+ */
+export async function requestMotionPermission(): Promise<MotionPermissionResult | null> {
+  if (!native.PasoActivity) {
+    return null;
+  }
+  const result = await native.PasoActivity.requestPermissions();
+  if (typeof result === 'boolean') {
+    return result ? 'granted' : 'denied';
+  }
+  return result;
+}
 
 export function activityEvents(): NativeEventEmitter | null {
   if (!native.PasoActivity) {

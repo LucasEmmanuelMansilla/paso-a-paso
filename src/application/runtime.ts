@@ -1,5 +1,5 @@
 import type { ScheduleConfig } from '../domain/models';
-import { areBlockingPermissionsGranted } from '../domain/setupGate';
+import { areRequiredPermissionsGranted } from '../domain/setupGate';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
@@ -8,12 +8,7 @@ import { syncActivity } from '../application/syncActivity';
 import { createActivityProvider } from '../infrastructure/activity';
 import type { PermissionStatus } from '../infrastructure/activity/types';
 import { appClock } from '../infrastructure/native/clock';
-import {
-  nativeActivity,
-  nativeAppBlock,
-  nativeSchedule,
-  syncNativePolicy,
-} from '../infrastructure/native/modules';
+import { nativeAppBlock, nativeSchedule, syncNativePolicy } from '../infrastructure/native/modules';
 import { refreshBilling, currentEntitlement, subscribeBillingUpdates } from './billing';
 import { appsForPlan, conversionModeForPlan, scheduleForPlan } from '../domain/featureGates';
 import { useActivityStore } from '../stores/activityStore';
@@ -22,7 +17,7 @@ import { useCreditsStore } from '../stores/creditsStore';
 import { useScheduleStore } from '../stores/scheduleStore';
 import { useSessionStore } from '../stores/sessionStore';
 import { useSettingsStore } from '../stores/settingsStore';
-import { usePermissionPromptStore } from '../stores/permissionPromptStore';
+import { useActivationStore } from '../stores/activationStore';
 import { usePauseStore } from '../stores/pauseStore';
 import { t } from '../i18n';
 
@@ -136,7 +131,7 @@ export async function bootstrap(): Promise<void> {
   const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
   useSessionStore.getState().setSessions(sessions);
   try {
-    await nativeActivity?.requestPermissions();
+    // Los permisos se piden en Permisos, con su explicación, al activar el bloqueo.
     try {
       await createActivityProvider().startTracking();
     } catch {
@@ -164,23 +159,26 @@ export function missingBlockingPermissions(status: PermissionStatus | null): str
   if (!status.overlay) {
     missing.push(t('permissions.overlay'));
   }
-  if (!status.usageStats) {
-    missing.push(t('permissions.usage'));
-  }
   return missing;
 }
 
-export async function enableSystem(enabled: boolean): Promise<PermissionStatus | null> {
-  if (enabled) {
-    const status = nativeAppBlock
-      ? await nativeAppBlock.getPermissionStatus().catch(() => null)
-      : null;
-    if (status && !areBlockingPermissionsGranted(status, true)) {
-      usePermissionPromptStore.getState().show(status);
-      return status;
+/** `needs_permissions`: no se encendió; hay que abrir Permisos. */
+export type EnableResult = 'applied' | 'needs_permissions';
+
+/**
+ * Enciende o apaga el bloqueo. Para encenderlo hacen falta Accesibilidad,
+ * superposición y Actividad física; si falta alguno no se enciende, se
+ * recuerda la intención y la pantalla abre Permisos (RF-05, RF-06).
+ */
+export async function enableSystem(enabled: boolean): Promise<EnableResult> {
+  if (enabled && nativeAppBlock) {
+    const status = await nativeAppBlock.getPermissionStatus().catch(() => null);
+    if (!areRequiredPermissionsGranted(status, true)) {
+      useActivationStore.getState().setPending(true);
+      return 'needs_permissions';
     }
-    await nativeActivity?.requestPermissions();
   }
+  useActivationStore.getState().setPending(false);
   useSettingsStore.getState().patch({ systemEnabled: enabled });
   await pushNativePolicy();
   try {
@@ -189,5 +187,23 @@ export async function enableSystem(enabled: boolean): Promise<PermissionStatus |
     // Sin permiso de actividad el bloqueo sigue; el conteo se reanudará al concederlo.
   }
   await syncAlarms();
-  return null;
+  return 'applied';
+}
+
+/**
+ * Si el usuario tocó «Activar» y ya concedió los tres permisos, enciende el
+ * bloqueo. Se llama cada vez que se releen los permisos al volver a la app,
+ * también si el sistema la cerró mientras estaba en Ajustes (RF-06).
+ */
+export async function resumePendingActivation(
+  status: PermissionStatus | null,
+): Promise<boolean> {
+  const activation = useActivationStore.getState();
+  if (!activation.pending || !areRequiredPermissionsGranted(status, true)) {
+    return false;
+  }
+  // Se borra antes de encender para no hacerlo dos veces si hay dos relecturas seguidas.
+  activation.setPending(false);
+  await enableSystem(true);
+  return true;
 }
