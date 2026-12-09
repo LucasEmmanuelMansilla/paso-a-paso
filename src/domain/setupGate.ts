@@ -3,7 +3,6 @@ import type { BlockedApp, ScheduleConfig } from './models';
 export type SetupPermissionStatus = {
   accessibility?: boolean;
   overlay?: boolean;
-  usageStats?: boolean;
   activityRecognition?: boolean;
   motion?: boolean;
 };
@@ -48,7 +47,6 @@ export const EMPTY_ONBOARDING: OnboardingProgress = {
 
 export const EMPTY_PERMISSIONS: Required<SetupPermissionStatus> = {
   activityRecognition: false,
-  usageStats: false,
   overlay: false,
   accessibility: false,
   motion: false,
@@ -69,13 +67,11 @@ export function isAppsConfigured(apps: BlockedApp[]): boolean {
 export function permissionChecklist(status: SetupPermissionStatus | null): {
   accessibility: boolean;
   overlay: boolean;
-  usageStats: boolean;
   motion: boolean;
 } {
   return {
     accessibility: Boolean(status?.accessibility),
     overlay: Boolean(status?.overlay),
-    usageStats: Boolean(status?.usageStats),
     motion: Boolean(status?.activityRecognition || status?.motion),
   };
 }
@@ -91,7 +87,7 @@ export function areRuntimePermissionsGranted(
     return false;
   }
   const checklist = permissionChecklist(status);
-  return checklist.overlay && checklist.usageStats && checklist.motion;
+  return checklist.overlay && checklist.motion;
 }
 
 export function areBlockingPermissionsGranted(
@@ -105,7 +101,7 @@ export function areBlockingPermissionsGranted(
     return false;
   }
   const checklist = permissionChecklist(status);
-  return checklist.accessibility && checklist.overlay && checklist.usageStats;
+  return checklist.accessibility && checklist.overlay;
 }
 
 export function areRequiredPermissionsGranted(

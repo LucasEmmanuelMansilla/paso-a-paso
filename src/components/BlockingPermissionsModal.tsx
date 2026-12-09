@@ -47,19 +47,13 @@ export function BlockingPermissionsModal() {
 
 function blockingPermissionPromptBody(status: PermissionStatus): string {
   if (!status.accessibility) {
-    return status.overlay && status.usageStats
-      ? t('runtime.permA11yBody')
-      : t('runtime.permBody');
+    return status.overlay ? t('runtime.permA11yBody') : t('runtime.permBody');
   }
-  return t('runtime.permBodyOverlayUsage');
+  return t('runtime.permBodyOverlay');
 }
 
 function openFirstMissingBlockingSetting(status: PermissionStatus): void {
   if (!status.overlay) {
     nativeAppBlock?.openOverlaySettings().catch(() => undefined);
-    return;
-  }
-  if (!status.usageStats) {
-    nativeAppBlock?.openUsageAccessSettings().catch(() => undefined);
   }
 }

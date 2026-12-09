@@ -15,7 +15,7 @@ jest.mock('../../infrastructure/native/modules', () => ({
   isIOS: false,
 }));
 
-import { pushNativePolicy } from '../runtime';
+import { missingBlockingPermissions, pushNativePolicy } from '../runtime';
 import { usePauseStore } from '../../stores/pauseStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import type { NativeLockPolicy } from '../../domain/models';
@@ -60,5 +60,28 @@ describe('pushNativePolicy y la pausa corta', () => {
     await pushNativePolicy();
     expect(lastPolicy().pauseUntilElapsedMs).toBe(0);
     expect(usePauseStore.getState().shortPause).toBeNull();
+  });
+});
+
+describe('missingBlockingPermissions', () => {
+  const base = {
+    activityRecognition: true,
+    overlay: true,
+    accessibility: true,
+    notifications: true,
+    exactAlarms: true,
+    healthConnect: false,
+    motion: true,
+  };
+
+  it('con accesibilidad y superposición no falta nada', () => {
+    expect(missingBlockingPermissions(base)).toEqual([]);
+  });
+
+  it('solo nombra accesibilidad y superposición', () => {
+    expect(missingBlockingPermissions({ ...base, accessibility: false, overlay: false })).toEqual([
+      'Accesibilidad',
+      'Mostrar sobre otras apps',
+    ]);
   });
 });

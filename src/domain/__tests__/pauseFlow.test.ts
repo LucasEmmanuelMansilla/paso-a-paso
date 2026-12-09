@@ -6,7 +6,7 @@ import {
   PAUSE_CHAT_MAX_CHARS,
 } from '../pauseFlow';
 
-const granted = { accessibility: true, overlay: true, usageStats: true };
+const granted = { accessibility: true, overlay: true };
 
 describe('decidePauseRoute', () => {
   it('con el sistema ya pausado no hay nada que pausar', () => {

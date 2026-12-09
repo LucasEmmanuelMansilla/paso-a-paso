@@ -164,9 +164,6 @@ export function missingBlockingPermissions(status: PermissionStatus | null): str
   if (!status.overlay) {
     missing.push(t('permissions.overlay'));
   }
-  if (!status.usageStats) {
-    missing.push(t('permissions.usage'));
-  }
   return missing;
 }
 

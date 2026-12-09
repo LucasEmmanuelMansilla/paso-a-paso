@@ -27,7 +27,6 @@ const granted = {
   ...EMPTY_PERMISSIONS,
   accessibility: true,
   overlay: true,
-  usageStats: true,
   activityRecognition: true,
   motion: true,
 };
@@ -35,7 +34,6 @@ const granted = {
 const runtimeOnly = {
   ...EMPTY_PERMISSIONS,
   overlay: true,
-  usageStats: true,
   activityRecognition: true,
   motion: true,
 };
@@ -80,7 +78,9 @@ const beforeConversion = {
 describe('setupGate', () => {
   it('acepta un solo día activo y no exige la semana completa', () => {
     expect(isScheduleConfigured(DEFAULT_SCHEDULE)).toBe(false);
-    expect(isScheduleConfigured({ ...DEFAULT_SCHEDULE, enabled: true })).toBe(false);
+    expect(isScheduleConfigured({ ...DEFAULT_SCHEDULE, enabled: true })).toBe(
+      false,
+    );
     expect(isScheduleConfigured(oneDaySchedule)).toBe(true);
     expect(isScheduleConfigured(scheduleWithDays([1, 5]))).toBe(true);
     expect(
@@ -109,8 +109,22 @@ describe('setupGate', () => {
     expect(areRequiredPermissionsGranted(null, false)).toBe(true);
   });
 
+  it('el bloqueo solo necesita accesibilidad y superposición', () => {
+    const blocking = {
+      ...EMPTY_PERMISSIONS,
+      accessibility: true,
+      overlay: true,
+    };
+    expect(areBlockingPermissionsGranted(blocking, true)).toBe(true);
+    expect(
+      areBlockingPermissionsGranted({ ...blocking, overlay: false }, true),
+    ).toBe(false);
+  });
+
   it('hidrata el onboarding de usuarios que ya tenían datos', () => {
-    const hydrated = hydrateOnboarding(EMPTY_ONBOARDING, oneDaySchedule, [sampleApp]);
+    const hydrated = hydrateOnboarding(EMPTY_ONBOARDING, oneDaySchedule, [
+      sampleApp,
+    ]);
     expect(hydrated.welcomeConfirmed).toBe(true);
     expect(hydrated.scheduleConfirmed).toBe(true);
     expect(hydrated.appsConfirmed).toBe(true);
@@ -145,7 +159,11 @@ describe('setupGate', () => {
       nextSetupStep({
         schedule: DEFAULT_SCHEDULE,
         apps: [sampleApp],
-        onboarding: { ...afterConfig, scheduleConfirmed: false, runtimePermissionsConfirmed: false },
+        onboarding: {
+          ...afterConfig,
+          scheduleConfirmed: false,
+          runtimePermissionsConfirmed: false,
+        },
         permissions: null,
         nativeAvailable: true,
         permissionsKnown: true,

@@ -38,11 +38,11 @@ Es la prueba técnica de que Accessibility no se usa para leer UI de terceros. D
 - la política de privacidad in-app;
 - `isAccessibilityTool="false"`.
 
-### 2.3. Accessibility como mecanismo principal y Usage Stats como respaldo
+### 2.3. Accessibility como único detector de primer plano
 
-Play pide usar la API de menor alcance cuando baste. Usage Stats no sustituye del todo a Accessibility: tiene latencia y no entrega el evento en el momento del cambio de ventana. Accessibility sí. Por eso **no** se eliminó Accessibility.
+Play pide usar la API de menor alcance cuando baste. Usage Stats no sustituye a Accessibility: tiene latencia y no entrega el evento en el momento del cambio de ventana. Accessibility sí. Por eso **no** se eliminó Accessibility.
 
-Usage Stats se conservó porque, en algunos fabricantes, los eventos de ventana se pierden. Sin un fallback, el bloqueo deja de ser la funcionalidad declarada. El cambio (sección 4.3) es dejar de usarlo como segundo bucle permanente.
+`PACKAGE_USAGE_STATS` se **eliminó** el 2026-12-09 (`docs/features/permisos-onboarding/`). En la práctica solo se consultaba antes del primer evento de Accessibility tras arrancar el proceso, y para cerrar el aviso de ayuda de Samsung; no cubría eventos de ventana perdidos, que era su justificación. Pedirlo como obligatorio no se sostenía ante el principio de menor alcance y añadía fricción a la configuración. Coste aceptado: si una sesión expira justo después de reiniciarse el proceso, antes de cualquier cambio de app, el rebloqueo espera al siguiente cambio de ventana.
 
 ### 2.4. `SYSTEM_ALERT_WINDOW`
 
@@ -75,7 +75,7 @@ Reglas aplicadas:
 - **No** marcar `isAccessibilityTool="true"`. Play enumera explícitamente las apps de monitoreo, automatización y bienestar como **no** elegibles. Mentir en ese flag es motivo de rechazo o suspensión.
 - Disclosure **dentro de la app**, en el flujo normal, **antes** de abrir Ajustes de accesibilidad.
 - Consentimiento afirmativo (casilla + botón), no un texto escondido en la política de privacidad.
-- El disclosure de Accessibility **no se mezcla** con overlay, usage ni actividad física.
+- El disclosure de Accessibility **no se mezcla** con overlay ni actividad física.
 - El uso debe ser una regla determinista (“si X, entonces Y”), no un agente que decide solo. `GLOBAL_ACTION_HOME` se mantiene porque es exactamente eso: app seleccionada + sin sesión → volver al inicio. Play permite automatización basada en reglas estáticas definidas por el usuario.
 - Hay que completar la declaración en Play Console y subir un vídeo del disclosure.
 
@@ -142,10 +142,10 @@ No se eliminó `LockActivity` del todo. En dispositivos sin overlay concedido, o
 **Decisión:**
 
 - **Primario:** `TYPE_WINDOW_STATE_CHANGED` en `AppMonitorService`. Ahí se marca el instante en `ForegroundWatch`.
-- **Fallback:** Usage Stats cada 5 s, **solo** si no ha habido evento de accesibilidad en los últimos 4 s.
+- **Reaplicar sin cambio de ventana:** cada 5 s, `AppMonitorService` reaplica la política al último paquete visto por Accessibility (sesión expirada, inicio del horario). Desde el 2026-12-09 ya no hay respaldo de Usage Stats (ver §2.3).
 - `StepTracker` **ya no vigila** el primer plano. Solo cuenta pasos y, si el overlay está visible, pide un refresco.
 
-**Por qué:** el polling duplicado gastaba CPU/batería, multiplicaba `consider()` y podía disparar dos bloqueos a la vez. Play y Android miran el abuso de APIs sensibles y el consumo en segundo plano. Un fallback lento cubre OEMs defectuosos sin parecer un scraper de Usage Stats.
+**Por qué:** el polling duplicado gastaba CPU/batería, multiplicaba `consider()` y podía disparar dos bloqueos a la vez. Play y Android miran el abuso de APIs sensibles y el consumo en segundo plano.
 
 También se quitó `typeWindowsChanged` y flags de Accessibility que sugerían inspección de vistas (`flagReportViewIds`, `flagRetrieveInteractiveWindows`, `flagIncludeNotImportantViews`). El servicio ahora pide solo `typeWindowStateChanged` + `flagDefault`. Menos capacidad = declaración más creíble.
 
@@ -222,7 +222,7 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 | `FOREGROUND_SERVICE` / `_HEALTH` | **Eliminar** | El conteo ya no usa un FGS |
 | `POST_NOTIFICATIONS` | Mantener | Avisos de horario de bloqueo |
 | `SYSTEM_ALERT_WINDOW` | Mantener | Candado sobre la app elegida |
-| `PACKAGE_USAGE_STATS` | Mantener | Solo fallback de primer plano |
+| `PACKAGE_USAGE_STATS` | **Eliminar** (2026-12-09) | No cubría eventos perdidos; ver §2.3 |
 | `RECEIVE_BOOT_COMPLETED` | Mantener | Rearrancar el contador si el sistema estaba activo |
 | `SCHEDULE_EXACT_ALARM` | Mantener | Activar el modo bloqueo a la hora configurada; si se deniega, el código ya cae a alarma inexacta |
 | `INTERNET` | Mantener | Runtime de React Native; **no** se usa para enviar pasos ni listas de apps |
@@ -236,11 +236,11 @@ El diario puede sumar pasos; el ledger no. El usuario no puede teclear 10.000 pa
 
 Play exige un disclosure de Accessibility **separado** de cualquier otro dato sensible, en el uso normal de la app, con consentimiento afirmativo, **antes** de abrir Ajustes.
 
-No basta un modal en una pantalla que también pide overlay, uso y movimiento. El onboarding dedica el **paso 6 entero** a esa explicación (texto completo, casilla, “Entiendo y quiero continuar”). “Ahora no” vuelve al paso 5; el usuario puede reabrir el disclosure. Eso cubre el vídeo de Play del flujo de rechazo.
+No basta un modal en una pantalla que también pide overlay y movimiento. El onboarding dedica el **paso 6 entero** a esa explicación (texto completo, casilla, “Entiendo y quiero continuar”). “Ahora no” vuelve al paso 5; el usuario puede reabrir el disclosure. Eso cubre el vídeo de Play del flujo de rechazo.
 
 En Ajustes, si el permiso se revocó, se reutiliza el mismo texto en un modal a pantalla completa.
 
-Overlay, Usage y movimiento se piden en el paso 5, cada uno con un `Alert` **antes** del diálogo del sistema. No se dispara `ACTIVITY_RECOGNITION` al entrar en la pantalla.
+Overlay y movimiento se piden en el paso 5, cada uno con una explicación **antes** del diálogo del sistema o de Ajustes. No se dispara `ACTIVITY_RECOGNITION` al entrar en la pantalla. En Android 13+ la explicación de movimiento avisa de que también se piden notificaciones (opcionales). Si Android ya no muestra el diálogo de movimiento (rechazo definitivo), la app lo explica y abre la ficha de la app en Ajustes.
 
 ### 4.13. Política de privacidad in-app
 
@@ -260,7 +260,7 @@ Orden actual:
 2. **Apps** — el usuario fija el alcance de lo que se observará.
 3. **Horario** — cuándo se aplica el bloqueo a esa lista.
 4. **Pasos** — el usuario decide cuántos pasos valen 1 minuto y cuál es su objetivo diario. No hay un umbral impuesto.
-5. **Permisos de runtime** — movimiento, superposición, acceso de uso, con explicación previa.
+5. **Permisos de runtime** — movimiento y superposición, con explicación previa.
 6. **Accessibility** — pantalla exclusiva, consentimiento, luego Ajustes.
 
 Pedir el horario antes que las apps no viola una cláusula concreta, pero debilita el relato de “solo miramos lo que tú elegiste”. Por eso se invirtió.
@@ -325,7 +325,7 @@ Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honest
 3. El usuario elige las apps a limitar.
 4. El usuario elige el horario.
 5. El usuario elige cuántos pasos valen 1 minuto y su objetivo diario.
-6. Actividad física, superposición y acceso de uso, cada uno con su texto y consentimiento.
+6. Actividad física y superposición, cada uno con su texto y consentimiento.
 7. Pantalla exclusiva de Accessibility, consentimiento, activación en el sistema. Si rechaza, no entra a la app y puede repetir el disclosure.
 8. Sistema activo.
 9. Abrir una app de la lista → HOME → candado de Paso a Paso con el nombre de esa app.
@@ -341,6 +341,6 @@ Si este vídeo y las declaraciones coinciden con el código, la revisión tiene 
 ## 7. Resumen de riesgo residual
 
 - Google puede seguir rechazando Accessibility en apps de bloqueo; la mitigación es honestidad (`isAccessibilityTool=false`), mínimo privilegio y vídeo claro. No hay alternativa pública equivalente.
-- Algunos OEM restringen sensores en segundo plano o retrasan Usage Stats. El `TYPE_STEP_COUNTER` acumulativo y el fallback lento de accesibilidad reducen el problema; no lo eliminan.
+- Algunos OEM restringen sensores en segundo plano. El `TYPE_STEP_COUNTER` acumulativo reduce el problema; no lo elimina.
 - El HTML de la política está en `web/`; falta publicarlo en una URL HTTPS y completar Play Console.
 - Hay que firmar el AAB de release con un keystore propio (el `build.gradle` de release sigue usando el debug keystore).

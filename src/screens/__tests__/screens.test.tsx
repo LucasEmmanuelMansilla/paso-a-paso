@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppState, Text } from 'react-native';
+import { AppState, Linking, Text } from 'react-native';
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer';
 
 jest.mock('react-native-svg', () => {
@@ -46,7 +46,6 @@ jest.mock('@react-navigation/native', () => {
 
 const mockPermissions = {
   activityRecognition: true,
-  usageStats: true,
   overlay: true,
   accessibility: true,
   notifications: true,
@@ -54,6 +53,8 @@ const mockPermissions = {
   healthConnect: false,
   motion: true,
 };
+
+const mockRequestMotion = jest.fn(async (): Promise<string | null> => 'granted');
 
 const mockInstalledApps = jest.fn(
   async (): Promise<{ packageName: string; displayName: string }[]> => [],
@@ -73,6 +74,7 @@ jest.mock('../../infrastructure/native/modules', () => ({
     dismissLock: async () => undefined,
   },
   activityEvents: () => null,
+  requestMotionPermission: () => mockRequestMotion(),
   syncNativePolicy: async () => undefined,
   isAndroid: true,
   isIOS: false,
@@ -104,6 +106,8 @@ import { useSessionStore } from '../../stores/sessionStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useAgentConsentStore } from '../../stores/agentConsentStore';
 import { usePauseStore } from '../../stores/pauseStore';
+import { useOnboardingStore } from '../../stores/onboardingStore';
+import { AppModal } from '../../components/ui';
 import { appClock } from '../../infrastructure/native/clock';
 import { ActivityScreen } from '../ActivityScreen';
 import { AppPickerScreen } from '../AppPickerScreen';
@@ -175,6 +179,19 @@ function press(tree: ReactTestRenderer, label: string) {
   });
 }
 
+/** Pulsa la acción de la hoja abierta con ese título. */
+function modalAction(tree: ReactTestRenderer, title: string) {
+  const modal = tree.root
+    .findAllByType(AppModal)
+    .find(node => node.props.visible && node.props.title === title);
+  if (!modal) {
+    throw new Error(`No hay una hoja abierta con el título ${title}`);
+  }
+  return act(async () => {
+    await modal.props.onAction();
+  });
+}
+
 function setBalance(minutes: number) {
   useCreditsStore.setState(state => ({
     ledger: { ...state.ledger, dayKey: today, balanceMs: minutes * MINUTE },
@@ -189,8 +206,9 @@ beforeEach(() => {
   Object.assign(mockPermissions, {
     accessibility: true,
     overlay: true,
-    usageStats: true,
     exactAlarms: true,
+    activityRecognition: true,
+    motion: true,
   });
   mockNavigate.mockClear();
   mockGoBack.mockClear();
@@ -584,9 +602,29 @@ describe('Ajustes', () => {
   });
 
   it('Permisos marca lo que falta', async () => {
-    mockPermissions.usageStats = false;
+    mockPermissions.overlay = false;
     const shown = texts(await render(<PermissionsScreen />));
     expect(shown.filter(text => text === 'Activar')).toHaveLength(1);
+  });
+
+  it('Permisos lleva a los ajustes de la app si Actividad física está rechazada del todo', async () => {
+    mockPermissions.activityRecognition = false;
+    mockPermissions.motion = false;
+    mockRequestMotion.mockResolvedValueOnce('blocked');
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    const tree = await render(<PermissionsScreen />);
+    expect(texts(tree)).toContain('Sin él no hay pasos ni minutos.');
+    await press(tree, 'Activar Actividad física');
+    await modalAction(tree, 'Actividad física');
+    await modalAction(tree, 'Actividad física está desactivada');
+    expect(openSettings).toHaveBeenCalled();
+    openSettings.mockRestore();
+  });
+
+  it('Permisos ya no pide Acceso de uso', async () => {
+    const shown = texts(await render(<PermissionsScreen />));
+    expect(shown).not.toContain('Acceso de uso');
+    expect(shown).toEqual(expect.arrayContaining(['Accesibilidad', 'Mostrar sobre otras apps']));
   });
 
   it('Privacidad y términos lleva a los dos documentos', async () => {
@@ -613,7 +651,7 @@ describe('Configuración inicial', () => {
     ['apps', <SetupAppsScreen />, '3 de 3 elegidas'],
     ['horario', <SetupScheduleScreen />, '¿Cuándo se bloquean?'],
     ['pasos', <SetupConversionScreen />, 'Con 6000 pasos al día ganas 60 min.'],
-    ['permisos', <SetupPermissionsScreen />, 'Activa 3 permisos'],
+    ['permisos', <SetupPermissionsScreen />, 'Activar permisos'],
     [
       'accesibilidad',
       <SetupAccessibilityScreen />,
@@ -646,23 +684,74 @@ describe('Configuración inicial', () => {
 
   it('antes de cada permiso se explica para qué sirve', async () => {
     const tree = await render(<SetupPermissionsScreen />);
-    await press(tree, 'Activar Acceso de uso');
+    await press(tree, 'Activar Mostrar sobre otras apps');
     expect(texts(tree)).toEqual(
       expect.arrayContaining([
-        'Sirve de respaldo para saber qué app está abierta y volver a bloquearla. No se guarda un historial ni se envía fuera del teléfono.',
+        'Muestra la pantalla de bloqueo sobre las apps que bloqueaste. En Ajustes, busca Paso a Paso y activa el interruptor.',
         'Abrir ajustes',
       ]),
     );
   });
 
-  it('el texto legal de accesibilidad aparece completo', async () => {
+  it('el paso de permisos dice para qué son, qué pierdes y que faltan', async () => {
+    useOnboardingStore.setState({ permissions: null });
+    const shown = texts(await render(<SetupPermissionsScreen />));
+    expect(shown).toEqual(
+      expect.arrayContaining([
+        'Activar permisos',
+        'Son necesarios para el uso de la app',
+        'Sin él no hay pasos ni minutos.',
+        'Sin él no ves la pantalla de bloqueo.',
+        'Activa los permisos para poder avanzar',
+      ]),
+    );
+    expect(shown).not.toContain('Acceso de uso');
+  });
+
+  it('con todos los permisos del paso ya no pide activarlos', async () => {
+    useOnboardingStore.setState({
+      permissions: { motion: true, activityRecognition: true, overlay: true },
+    });
+    const shown = texts(await render(<SetupPermissionsScreen />));
+    expect(shown).not.toContain('Activa los permisos para poder avanzar');
+  });
+
+  it('si Actividad física está rechazada del todo, lleva a los ajustes de la app', async () => {
+    useOnboardingStore.setState({ permissions: null });
+    mockRequestMotion.mockResolvedValueOnce('blocked');
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    const tree = await render(<SetupPermissionsScreen />);
+    await press(tree, 'Activar Actividad física');
+    await modalAction(tree, 'Actividad física');
+    expect(texts(tree)).toContain('Actividad física está desactivada');
+    await modalAction(tree, 'Actividad física está desactivada');
+    expect(openSettings).toHaveBeenCalled();
+    openSettings.mockRestore();
+  });
+
+  it('si Actividad física se concede, no muestra el aviso de rechazo', async () => {
+    useOnboardingStore.setState({ permissions: null });
+    mockRequestMotion.mockResolvedValueOnce('granted');
+    const tree = await render(<SetupPermissionsScreen />);
+    await press(tree, 'Activar Actividad física');
+    await modalAction(tree, 'Actividad física');
+    expect(texts(tree)).not.toContain('Actividad física está desactivada');
+  });
+
+  it('la explicación de accesibilidad dice qué hace, que es local y pide aceptar', async () => {
     const shown = texts(await render(<SetupAccessibilityScreen />));
-    [
-      'Qué datos se usan',
-      'Para qué se usa',
-      'Qué no hace',
-      'Con quién se comparte',
-    ].forEach(title => expect(shown).toContain(title));
+    expect(shown).toContain('Para qué se usa');
+    expect(shown).toContain(
+      'He leído los Términos y acepto el uso del servicio de accesibilidad.',
+    );
+    expect(
+      shown.some(text =>
+        text.includes('se procesan únicamente de forma local en tu dispositivo'),
+      ),
+    ).toBe(true);
+    ['Qué datos se usan', 'Qué no hace', 'Con quién se comparte'].forEach(title =>
+      expect(shown).not.toContain(title),
+    );
   });
 });
 

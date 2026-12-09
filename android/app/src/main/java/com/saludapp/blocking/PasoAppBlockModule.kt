@@ -2,7 +2,6 @@ package com.saludapp.blocking
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AlarmManager
-import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -10,7 +9,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Process
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import com.facebook.react.bridge.Arguments
@@ -116,7 +114,6 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
   fun getPermissionStatus(promise: Promise) {
     val map = Arguments.createMap()
     map.putBoolean("activityRecognition", hasActivityRecognition())
-    map.putBoolean("usageStats", hasUsageAccess())
     map.putBoolean("overlay", Settings.canDrawOverlays(reactContext))
     map.putBoolean("accessibility", isAccessibilityEnabled())
     map.putBoolean("notifications", hasNotifications())
@@ -124,12 +121,6 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
     map.putBoolean("healthConnect", false)
     map.putBoolean("motion", hasActivityRecognition())
     promise.resolve(map)
-  }
-
-  @ReactMethod
-  fun openUsageAccessSettings(promise: Promise) {
-    open(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-    promise.resolve(true)
   }
 
   @ReactMethod
@@ -323,16 +314,6 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
     } else {
       reactContext.startActivity(intent)
     }
-  }
-
-  private fun hasUsageAccess(): Boolean {
-    val appOps = reactContext.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-    val mode = appOps.checkOpNoThrow(
-      AppOpsManager.OPSTR_GET_USAGE_STATS,
-      Process.myUid(),
-      reactContext.packageName,
-    )
-    return mode == AppOpsManager.MODE_ALLOWED
   }
 
   private fun isAccessibilityEnabled(): Boolean {

@@ -20,32 +20,19 @@ import com.saludapp.ui.PasoTheme
  * Aviso flotante en Samsung: One UI abre Accesibilidad, no la lista
  * «Aplicaciones instaladas». No intercepta toques fuera de la tarjeta y
  * no cubre el diálogo del sistema al activar el servicio.
+ *
+ * Sin acceso a la app en primer plano no se sabe si el usuario salió de
+ * Ajustes hacia otra app, así que el aviso se cierra al volver a Paso a Paso,
+ * al conectarse el servicio o, como máximo, a los 30 segundos.
  */
 object AccessibilityHintOverlay {
-  private const val WATCH_MS = 900L
   private const val SHOW_DELAY_MS = 450L
-  private const val MAX_VISIBLE_MS = 2 * 60_000L
-
+  private const val MAX_VISIBLE_MS = 30_000L
 
   private val main = Handler(Looper.getMainLooper())
   private var view: View? = null
-  private var shownAt = 0L
 
-  private val watch = object : Runnable {
-    override fun run() {
-      val current = view ?: return
-      if (System.currentTimeMillis() - shownAt >= MAX_VISIBLE_MS) {
-        dismiss()
-        return
-      }
-      val pkg = ForegroundApp.current(current.context)
-      if (pkg != null && !isSettingsPackage(pkg)) {
-        dismiss()
-        return
-      }
-      main.postDelayed(this, WATCH_MS)
-    }
-  }
+  private val expire = Runnable { removeCurrentView() }
 
   fun showAfterOpeningSettings(context: Context) {
     if (!isSamsung()) {
@@ -65,14 +52,7 @@ object AccessibilityHintOverlay {
   }
 
   fun onHostResumed() {
-    main.postDelayed({
-      val current = view ?: return@postDelayed
-      val pkg = ForegroundApp.current(current.context)
-      if (pkg != null && isSettingsPackage(pkg)) {
-        return@postDelayed
-      }
-      dismiss()
-    }, 800)
+    main.postDelayed({ removeCurrentView() }, 800)
   }
 
   private fun tryShow(context: Context) {
@@ -99,15 +79,14 @@ object AccessibilityHintOverlay {
     try {
       windowManager.addView(overlay, params)
       view = overlay
-      shownAt = System.currentTimeMillis()
-      main.postDelayed(watch, 1_200L)
+      main.postDelayed(expire, MAX_VISIBLE_MS)
     } catch (_: Exception) {
       view = null
     }
   }
 
   private fun removeCurrentView() {
-    main.removeCallbacks(watch)
+    main.removeCallbacks(expire)
     val current = view ?: return
     view = null
     try {
@@ -169,12 +148,6 @@ object AccessibilityHintOverlay {
       ),
     )
     return wrap
-  }
-
-  private fun isSettingsPackage(pkg: String): Boolean {
-    return pkg == "com.android.settings" ||
-      pkg.contains("settings", ignoreCase = true) ||
-      pkg.contains("accessibility", ignoreCase = true)
   }
 
   private fun isSamsung(): Boolean {

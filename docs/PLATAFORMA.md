@@ -9,10 +9,10 @@ Documento de lo que las APIs públicas permiten. No hay workarounds frágiles ni
 Una app de consumidor **no puede** matar o desinstalar Instagram. Lo que sí puede hacer, con consentimiento:
 
 1. `AccessibilityService` recibe `TYPE_WINDOW_STATE_CHANGED` y el package name.
-2. Si el package está en la lista bloqueada y no hay sesión activa, se lanza `LockActivity`.
-3. `SYSTEM_ALERT_WINDOW` ayuda a dibujar por encima. El MVP usa una Activity a pantalla completa, más fiable que un overlay flotante.
+2. Si el package está en la lista bloqueada y no hay sesión activa, se vuelve al inicio y se muestra el candado.
+3. `SYSTEM_ALERT_WINDOW` dibuja el candado como superposición (mecanismo principal). Si no hay permiso o `addView` falla, se lanza `LockActivity` como respaldo.
 
-`PACKAGE_USAGE_STATS` es una señal complementaria, no el detector principal (tiene latencia).
+No se usa `PACKAGE_USAGE_STATS`: Accessibility es el único detector de primer plano (ver `DECISIONES-PUBLICACION-ANDROID.md` §2.3).
 
 **Play Store:** no marcar `isAccessibilityTool`. Hay que declarar el servicio, mostrar un disclosure y pedir consentimiento. Google puede rechazar el uso si considera que el servicio no está justificado.
 
