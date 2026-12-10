@@ -15,6 +15,8 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // Lee android/app/google-services.json (analitica-uso). Versión que pide React Native Firebase 27.
+        classpath("com.google.gms:google-services:4.5.0")
     }
 }
 

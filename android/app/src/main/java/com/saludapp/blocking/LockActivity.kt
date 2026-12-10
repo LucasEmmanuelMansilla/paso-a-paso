@@ -8,11 +8,14 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.saludapp.analytics.AnalyticsGate
 
 class LockActivity : ReactActivity() {
   override fun getMainComponentName(): String = "LockOverlay"
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Antes de super, para que Firebase no cuente esta pantalla (analitica-uso RF-10).
+    AnalyticsGate.suspend(this)
     super.onCreate(savedInstanceState)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       window.setDecorFitsSystemWindows(true)

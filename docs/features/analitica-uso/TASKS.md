@@ -1,0 +1,137 @@
+# TASKS: Analítica de uso
+
+**SPEC:** [SPEC.md](SPEC.md) (Aprobada) · **PLAN:** [PLAN.md](PLAN.md) (Aprobado)
+
+Derivadas del plan aprobado el 2026-12-09. Implementación autorizada el
+2026-12-09 («Sí, empieza»), en la rama `feat/analitica-uso`, empezando por
+T-03 y T-04 mientras se prepara T-00. Marca `[x]` solo con la validación hecha y su evidencia en
+**Result**. Las tareas marcadas **(acción tuya)** las hace la persona en una
+consola, o necesitan su confirmación explícita, porque crean recursos o
+publican algo.
+
+Comprobaciones de cierre de cada tarea de código: `npm test`,
+`npm run typecheck` y `npm run lint`. Si toca `android/`, también
+`./gradlew assembleDebug` desde `android/`.
+
+## Etapa 0 · Preparación
+
+- [x] **T-00 · (acción tuya):** crear el proyecto de Firebase y descargar `google-services.json`.
+  - Scope: consola de Firebase. App Android con paquete `com.saludapp`, Google Analytics vinculado. Guardar el archivo en `android/app/google-services.json`.
+  - Depends on: —.
+  - Validation: el archivo existe y su `package_name` es `com.saludapp`.
+  - Result: 2026-12-09. El archivo está en `android/app/` y su único cliente tiene `package_name` `com.saludapp` (leído con `node`, sin mostrar claves). Que Google Analytics esté vinculado no se ve en el archivo: se confirmará en T-02 cuando lleguen eventos a DebugView.
+
+## Etapa 1 · Prueba de la pantalla de bloqueo
+
+- [x] **T-01 · CA-09:** instalar React Native Firebase y configurar Android.
+  - Scope: `package.json` (`@react-native-firebase/app` y `/analytics`, misma versión ≥ 26, confirmada con `npm view`), `android/build.gradle` y `android/app/build.gradle` (plugin `com.google.gms.google-services`), `AndroidManifest.xml` (pantallas automáticas apagadas, id de publicidad apagado, señales de anuncios apagadas, `AD_ID` con `tools:node="remove"`), `react-native.config.js` (sin iOS), mock en `jest.setup.js`.
+  - Depends on: T-00.
+  - Validation: `./gradlew assembleDebug`; el manifiesto combinado no tiene `AD_ID`; `npm test` sigue en verde.
+  - Result: 2026-12-09. `@react-native-firebase/app` y `/analytics` 27.2.0 (última en npm). El lockfile solo **agrega** 117 paquetes; ninguna versión existente cambió (comparado contra `HEAD`). Plugin `com.google.gms:google-services:4.5.0` (el que pide React Native Firebase 27). **Ajuste respecto del plan:** las banderas de analítica van en `firebase.json` (raíz), porque React Native Firebase ya declara esos metadatos en su manifiesto y repetirlos en el de la app rompe la combinación. Manifiesto: `AD_ID`, `ACCESS_ADSERVICES_AD_ID` y `ACCESS_ADSERVICES_ATTRIBUTION` (Privacy Sandbox, de `play-services-measurement-api`) con `tools:node="remove"`. `react-native.config.js` excluye Firebase de iOS. Mock en `jest.setup.js`, con `/* eslint-env jest */`, que también resuelve los 6 errores de lint que ya tenía el archivo.
+    - `./gradlew assembleDebug`: BUILD SUCCESSFUL (10 min 22 s, primera descarga del SDK). Después de quitar los permisos de anuncios, `./gradlew :app:processDebugMainManifest` vuelve a combinar sin errores.
+    - Manifiesto combinado de debug: 0 apariciones de `AD_ID` y `ADSERVICES`; `google_analytics_adid_collection_enabled`, `_ssaid_`, `_automatic_screen_reporting_` y `default_allow_ad_storage`, `_ad_user_data` y `_ad_personalization_signals` en `false`.
+    - Permiso nuevo que queda: `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` (de `play-services-measurement`), necesario para RF-09. **Decidido (2026-12-09):** se acepta como única excepción y la SPEC (restricciones y CA-09) se ajustó. `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE` y `ACCESS_LOCAL_NETWORK` ya venían de notifee y React Native, según el informe del combinador de manifiestos.
+    - `npm test`: 39 suites, 287 tests en verde. `npm run typecheck`: sin errores. `npm run lint`: 0 errores, 3 avisos previos en `App.tsx`, `ui.tsx` y `RootNavigator.tsx`.
+- [x] **T-02 · CA-12:** apagar la recogida mientras se muestra `LockActivity` y probarlo.
+  - Scope: `LockActivity.kt` (apagar la recogida en `onCreate`) y una reactivación provisional al volver a la app normal.
+  - Depends on: T-01.
+  - Validation: teléfono real con DebugView (`adb shell setprop debug.firebase.analytics.app com.saludapp`). Abrir varias veces una app limitada con Paso a Paso cerrada: no aparecen `session_start`, `user_engagement` ni `screen_view` por los bloqueos. Abrir la app normal: los eventos siguen llegando. **Si falla, se detiene el trabajo y se vuelve a la SPEC.**
+  - Result: 2026-12-09, **superada**. moto g200 5G, Android 12, build de debug instalada encima de la que había (sin perder datos). En lugar de DebugView se leyó el registro de Firebase con `adb logcat FA:V FA-SVC:V` (`setprop log.tag.FA VERBOSE`).
+    - Código: `android/.../analytics/AnalyticsGate.kt` (`suspend`/`resume` con `setAnalyticsCollectionEnabled`). `LockActivity.onCreate` llama a `suspend` **antes** de `super.onCreate`, y `MainActivity.onResume` llama a `resume` antes de `super.onResume`. La reactivación es provisional (no respeta el interruptor todavía; lo resuelve T-11).
+    - **Ajuste de build:** para usar `FirebaseAnalytics` desde el módulo `app` se agregó `firebase-analytics` (BoM 35.2.0). Google Play Services 24 trae metadatos de Kotlin 2.4 y el proyecto usa Kotlin 2.2, así que `android/app/build.gradle` agrega `-Xskip-metadata-version-check` al compilador de Kotlin del módulo `app`. Sin ese ajuste, `installDebug` fallaba con «Module was compiled with an incompatible version of Kotlin».
+    - App normal: `session_start` y `user_engagement` se registran y se suben (respuesta 204). Google Analytics está vinculado.
+    - Recorrido de la persona (2 o 3 bloqueos y un canje): los bloqueos con el **candado superpuesto** (`LockOverlayWindow`, una ventana y no una Activity) no generan ninguna línea de Firebase. `LockActivity` apareció una vez, al canjear: `Setting app measurement enabled (FE): false` quedó **antes** de `onActivityCreated` y no hubo eventos, pero estuvo visible solo 387 ms, menos que el umbral de 1 s de Firebase, así que eso solo no alcanzaba.
+    - Experimento para cerrarlo (build temporal con `suspend` en `MainActivity`, ya revertida): 7,9 s de pantalla con la recogida apagada dan «Recording user engagement, ms: 7924» y «**Event not sent since app measurement is disabled**». Con la recogida apagada no sale ningún evento, cualquiera sea el tiempo de pantalla.
+    - Build final reinstalada: al volver a la app, «Setting app measurement enabled (FE): true» y `user_engagement` de 4,9 s registrado.
+    - `npm test` 287 en verde, `typecheck` sin errores, `lint` 0 errores (3 avisos previos).
+    - Queda en el teléfono `debug.firebase.analytics.app=com.saludapp` (modo debug de Firebase) hasta reiniciarlo o hasta `adb shell setprop debug.firebase.analytics.app .none.`; sirve para las próximas pruebas.
+
+## Etapa 2 · Núcleo
+
+- [x] **T-03 · RF-01, RF-02, RF-04:** catálogo de eventos en `domain`.
+  - Scope: `src/domain/analyticsEvents.ts` (hitos tipados con parámetros enumerados, nombre de pantalla por ruta, diferencia de permisos) y su test en `src/domain/__tests__/`.
+  - Depends on: —.
+  - Validation: test nuevo que recorre el catálogo y rechaza parámetros que no estén enumerados; test de la diferencia de permisos.
+  - Result: 2026-12-09. `src/domain/analyticsEvents.ts`: catálogo `ANALYTICS_EVENTS` con tipos derivados, `toAnalyticsPayload` (quita campos ajenos y descarta valores no enumerados), `screenNameForRoute`, `setupScreenName`, `setupTransitionMilestones`, `toPermissionSnapshot`, `revokedPermissionMilestones` y `enqueueMilestone`. Los planes usan los ids de `CATALOG_PLANS` (`yearly`, no `annual`); el PLAN se alineó. `npx jest src/domain/__tests__/analyticsEvents.test.ts`: 22 tests en verde, incluido que un `packageName` agregado al hito no sale en el payload.
+- [x] **T-04 · RF-06, RF-10, CA-06:** store de analítica.
+  - Scope: `storageKeys.analytics` en `persistence.ts`; `src/stores/analyticsStore.ts` (interruptor por defecto encendido, primeros minutos, últimos permisos, cola pendiente con tope de 50).
+  - Depends on: T-03.
+  - Validation: tests del valor por defecto sin clave guardada (instalaciones existentes), de la persistencia y del tope de la cola.
+  - Result: 2026-12-09. Clave `storageKeys.analytics` (`paso.analytics`) y `src/stores/analyticsStore.ts` con `loadPersistedAnalytics` tolerante a datos ausentes, corruptos o inválidos. `npx jest src/stores/__tests__/analyticsStore.test.ts`: 9 tests en verde. Cierre: `npm test` 39 suites y 287 tests en verde; `npm run typecheck` sin errores; `npx eslint` de los archivos nuevos y modificados sin problemas. `npm run lint` completo da 6 errores y 3 avisos **previos** en `jest.setup.js`, `App.tsx`, `src/components/ui.tsx` y `RootNavigator.tsx`, archivos que esta tarea no tocó.
+- [ ] **T-05 · RF-05, RF-07, D-05:** wrapper de Firebase.
+  - Scope: `src/infrastructure/analytics/firebaseAnalytics.ts`, el único que importa el SDK. No-op fuera de Android; captura todos los errores.
+  - Depends on: T-01.
+  - Validation: tests de no-op en iOS y de que un error del SDK no se propaga; no expone `setUserId`.
+  - Result:
+- [ ] **T-06 · RF-06, RF-07, RF-10, CA-11, CA-13:** casos de uso de analítica.
+  - Scope: `src/application/analytics.ts` (`track`, `trackScreen`, `setAnalyticsEnabled`, `syncAnalyticsCollection`, `suspendForLock`, `resumeAfterLock`); `bootstrap` en `runtime.ts` llama a `syncAnalyticsCollection`.
+  - Depends on: T-04, T-05.
+  - Validation: tests: apagada no envía nada; apagar llama a `reset`; en modo suspendido encola y al reanudar envía sin duplicar; un error del wrapper no corta el caso de uso.
+  - Result:
+
+## Etapa 3 · Pantallas e hitos
+
+- [ ] **T-07 · RF-01, RF-02, CA-01, CA-02:** pantallas y pasos de la configuración.
+  - Scope: `RootNavigator.tsx` (`onReady`/`onStateChange`, efecto sobre `gate.step`).
+  - Depends on: T-06.
+  - Validation: tests de sin duplicados y de transiciones (instalación nueva y ya configurada); DebugView con Inicio → Ajustes y con una configuración completa.
+  - Result:
+- [ ] **T-08 · RF-02:** hitos de uso y pausa.
+  - Scope: `enableSystem` (`block_enabled`), `spendMinutes`/`spendEmergency` (`minutes_redeemed`), `refreshActivity` (`first_minutes_earned`), `requestPause`, `applyPauseExit`, `startShortPause`, `choosePauseChatAlternative`.
+  - Depends on: T-06.
+  - Validation: tests de cada caso de uso con el mock (un evento, sin duplicados; `block_enabled` solo si estaba apagado).
+  - Result:
+- [ ] **T-09 · RF-02:** hitos de permisos.
+  - Scope: `PermissionsScreen.tsx`, `useMotionPermission.ts` (`permission_result`) y la diferencia de permisos al volver al frente (`permission_revoked`).
+  - Depends on: T-06.
+  - Validation: tests de la diferencia y del resultado de cada pedido.
+  - Result:
+- [ ] **T-10 · RF-02:** hitos de Paso Plus.
+  - Scope: `PaywallScreen.tsx` (`paywall_view`), `billing.ts` (`plus_purchase_start`, `_complete`, `_fail` con `cancelled` o `error`), propiedad de usuario `plan`.
+  - Depends on: T-06.
+  - Validation: tests de compra completada, cancelada y fallida.
+  - Result:
+- [ ] **T-11 · RF-10, CA-12, CA-13:** pantalla de bloqueo definitiva.
+  - Scope: `LockOverlay.tsx` (`suspendForLock`/`resumeAfterLock`, canje encolado con `origin: lock`) y reemplazo de la reactivación provisional de T-02.
+  - Depends on: T-02, T-06.
+  - Validation: test de encolado; teléfono real: canje en el bloqueo, que aparece en DebugView solo al abrir la app.
+  - Result:
+
+## Etapa 4 · Interruptor y textos
+
+- [ ] **T-12 · RF-06, CA-06, CA-11:** pantalla «Datos de uso».
+  - Scope: `src/screens/UsageDataScreen.tsx`, ruta `UsageData`, fila en `SettingsScreen.tsx`, textos en `es.ts`.
+  - Depends on: T-06.
+  - Validation: test de la pantalla (el interruptor cambia el store); teléfono real: apagar, cerrar, reabrir y actualizar encima sin que vuelvan eventos; al encender, id nuevo en DebugView.
+  - Result:
+- [ ] **T-13 · RF-08:** política in-app.
+  - Scope: sección `analytics` en `PrivacyScreen.tsx` y `es.ts`: Google Analytics para Firebase, qué se mide, qué nunca, 14 meses, cómo apagarla.
+  - Depends on: T-12.
+  - Validation: test de que la sección existe; lectura en el teléfono.
+  - Result:
+
+## Etapa 5 · Documentos y Play
+
+- [ ] **T-14 · RF-08, CA-08:** documentos del proyecto.
+  - Scope: `web/privacidad.html` (sección de analítica y tabla de Data safety), `docs/DECISIONES-PUBLICACION-ANDROID.md` (§3.2 y §5.4), `AGENTS.md` (línea 36).
+  - Depends on: T-13.
+  - Validation: revisión contra los eventos vistos en DebugView en T-07 a T-11.
+  - Result:
+- [ ] **T-15 · CA-09:** subir la versión.
+  - Scope: `versionCode` y `versionName` en `android/app/build.gradle` y `version` en `package.json`.
+  - Depends on: T-14.
+  - Validation: `./gradlew :app:processReleaseMainManifest`; el manifiesto combinado de release no tiene `AD_ID` ni `ACCESS_ADSERVICES_*`, y el único permiso nuevo es `BIND_GET_INSTALL_REFERRER_SERVICE`.
+  - Result:
+- [ ] **T-16 · (acción tuya) · RF-08, D-07:** configuración de consolas. **Bloquea la publicación.**
+  - Scope: propiedad de Google Analytics: conservación en 14 meses, uso compartido de datos apagado, señales de Google apagadas. Play Console: Data safety actualizado con lo que define T-14.
+  - Depends on: T-14.
+  - Validation: capturas de cada ajuste.
+  - Result:
+
+## Etapa 6 · Validación final
+
+- [ ] **T-17 · CA-01 a CA-13:** recorrido completo en un teléfono real.
+  - Scope: todos los criterios manuales; CA-03 a los 3 días de uso; CA-10 con una instalación desde un enlace de prueba de Play con `utm_*` (pista interna).
+  - Depends on: T-01 a T-16.
+  - Validation: evidencias de la tabla del PLAN, anotadas aquí.
+  - Result:
