@@ -37,14 +37,19 @@ const mockGoBack = jest.fn();
 const mockReplace = jest.fn();
 let mockParams: Record<string, unknown> = { origin: 'home' };
 
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({
-    navigate: mockNavigate,
-    goBack: mockGoBack,
-    replace: mockReplace,
-  }),
-  useRoute: () => ({ params: mockParams }),
-}));
+jest.mock('@react-navigation/native', () => {
+  const mockReact = require('react');
+  return {
+    useNavigation: () => ({
+      navigate: mockNavigate,
+      goBack: mockGoBack,
+      replace: mockReplace,
+    }),
+    useRoute: () => ({ params: mockParams }),
+    useFocusEffect: (effect: () => void | (() => void)) =>
+      mockReact.useEffect(() => effect(), [effect]),
+  };
+});
 
 const mockSync = jest.fn(async (_policy: unknown) => undefined);
 
@@ -69,11 +74,11 @@ import { usePauseStore } from '../../stores/pauseStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { AgentPrivacyScreen } from '../AgentPrivacyScreen';
 import { PauseChatScreen } from '../PauseChatScreen';
-import { PauseConsentScreen } from '../PauseConsentScreen';
 import { PauseHistoryScreen } from '../PauseHistoryScreen';
 
 const mounted: ReactTestRenderer[] = [];
 let replies: Array<() => Promise<unknown>> = [];
+let agentCalls = 0;
 
 async function render(element: React.ReactElement): Promise<ReactTestRenderer> {
   let tree!: ReactTestRenderer;
@@ -155,7 +160,9 @@ beforeEach(() => {
   mockGoBack.mockClear();
   mockReplace.mockClear();
   mockParams = { origin: 'home' };
+  agentCalls = 0;
   setPauseAgentFetch(async () => {
+    agentCalls += 1;
     const next = replies.shift();
     if (!next) {
       return { ok: true, status: 204, json: async () => ({}) } as Response;
@@ -249,20 +256,53 @@ describe('Conversación antes de pausar', () => {
   });
 });
 
-describe('Aceptación del envío de datos', () => {
-  it('no deja aceptar sin marcar la casilla', async () => {
+describe('Términos de los datos al enviar', () => {
+  async function settle() {
+    for (let i = 0; i < 10; i += 1) {
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+  }
+
+  it('sin aceptarlos, enviar muestra los términos y no envía nada', async () => {
     useAgentConsentStore.getState().setConsent('unknown');
-    const tree = await render(<PauseConsentScreen />);
-    expect(pressable(tree, 'Aceptar y continuar').props.disabled).toBe(true);
-    await press(tree, 'Entiendo y acepto enviar estos datos');
-    await press(tree, 'Aceptar y continuar');
-    expect(useAgentConsentStore.getState().consent).toBe('accepted');
-    expect(mockReplace).toHaveBeenCalledWith('PauseChat', { origin: 'home' });
+    const tree = await render(<PauseChatScreen />);
+    await sendMessage(tree, 'me aburro');
+    await settle();
+    const shown = texts(tree);
+    expect(shown).toEqual(
+      expect.arrayContaining([
+        'Antes de enviar tu mensaje',
+        'Para responderte, enviamos',
+        'Acepto enviar estos datos',
+      ]),
+    );
+    expect(shown.some(text => text.includes('3 respuestas'))).toBe(false);
+    expect(agentCalls).toBe(0);
+    expect(tree.root.findByType(TextInput).props.value).toBe('me aburro');
   });
 
-  it('no aceptar recuerda el rechazo y pausa tras confirmar', async () => {
+  it('al aceptarlos se envía el mensaje retenido', async () => {
     useAgentConsentStore.getState().setConsent('unknown');
-    const tree = await render(<PauseConsentScreen />);
+    const tree = await render(<PauseChatScreen />);
+    await sendMessage(tree, 'me aburro');
+    expect(pressable(tree, 'Aceptar y enviar').props.disabled).toBe(true);
+    agentSays('¿Seguro?');
+    await press(tree, 'Acepto enviar estos datos');
+    await press(tree, 'Aceptar y enviar');
+    await settle();
+    expect(useAgentConsentStore.getState().consent).toBe('accepted');
+    expect(agentCalls).toBe(1);
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining(['me aburro', '¿Seguro?']),
+    );
+  });
+
+  it('si no los acepta, pausa tras confirmar y la próxima vez los vuelve a pedir', async () => {
+    useAgentConsentStore.getState().setConsent('unknown');
+    const tree = await render(<PauseChatScreen />);
+    await sendMessage(tree, 'me aburro');
     await press(tree, 'No acepto');
     expect(useAgentConsentStore.getState().consent).toBe('declined');
     await press(tree, 'Pausar el bloqueo');
@@ -273,6 +313,14 @@ describe('Aceptación del envío de datos', () => {
     expect(usePauseStore.getState().history[0].outcome).toBe(
       'consent_declined',
     );
+    expect(agentCalls).toBe(0);
+
+    useSettingsStore.getState().patch({ systemEnabled: true });
+    const again = await render(<PauseChatScreen />);
+    await sendMessage(again, 'otra vez');
+    await settle();
+    expect(texts(again)).toContain('Antes de enviar tu mensaje');
+    expect(agentCalls).toBe(0);
   });
 });
 

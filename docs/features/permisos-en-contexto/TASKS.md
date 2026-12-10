@@ -34,6 +34,25 @@ Rama: `feat/permisos-onboarding`, sobre el commit `5fe0450`.
   `agentConsentStore` (clave `paso.agentTermsOffer`).
 - **Permisos vuelve a «Hoy»** al encenderse el bloqueo si se llegó desde
   «Activar» (parámetro de ruta `activate`).
+- **Textos de los términos del asistente, más cortos (pedido por la persona,
+  tras la implementación):** título «Asistente para pausar» (sirve en «Hoy» y
+  antes de pausar), dos secciones en lugar de tres, casilla «Acepto enviar
+  estos datos». Siguen diciendo qué se envía, a quién, qué se guarda, para qué
+  y cómo borrarlo. Segunda ronda: introducción neutra («Al pedir pausar, hablas
+  brevemente con un asistente…»), sin «Nunca qué app tienes abierta», sin
+  nombrar Supabase y sin la frase de lo que no se guarda. La política de
+  privacidad y los términos completos no cambian. Afecta también a la pantalla previa a la conversación.
+  Captura: `evidencias/terminos-del-asistente-cortos.png`.
+- **Términos al enviar, no en «Hoy» (pedido por la persona tras la
+  implementación, spec actualizada):** se quitan el modal de «Hoy», la marca
+  `paso.agentTermsOffer`, `initialAgentTermsOffer`, la ruta `consent` y la
+  pantalla `PauseConsentScreen`. «Pausar» abre siempre el chat; al tocar
+  «Enviar» sin términos aceptados aparece `AgentTermsModal` («Antes de enviar
+  tu mensaje», «Para responderte, enviamos…», «Aceptar y enviar» / «No
+  acepto»), sin mención a las 3 respuestas. El mensaje queda retenido y se
+  envía al aceptar; «No acepto» guarda el rechazo y pausa tras confirmar.
+  Tests en `pauseScreens.test.tsx` («Términos de los datos al enviar»: nada se
+  envía antes de aceptar, se envía al aceptar, rechazo y segunda vez).
 
 ## Dominio
 
@@ -201,9 +220,17 @@ Rama: `feat/permisos-onboarding`, sobre el commit `5fe0450`.
       Accesibilidad (comportamiento de Android ya visto); se reactivó desde el
       aviso de «Hoy», que lleva a Permisos sin volver solo (no venía de
       «Activar»).
+    - Repetido tras el cambio a «términos al enviar» (2026-12-09, 21:52):
+      CA-02 ✔ «Pausar» abre el chat sin términos aceptados; CA-03 ✔ y CA-11 ✔
+      al tocar «Enviar» aparecen los términos sin mención a las 3 respuestas
+      (`ca03-ca11-terminos-al-enviar.png`); «atrás» vuelve al chat con el
+      mensaje escrito; «No acepto» → «¿Pausar el bloqueo?» → «Pausar el
+      bloqueo» → «Bloqueo en pausa»; «Activar» con los tres permisos lo
+      enciende al instante. No se aceptaron los términos, así que no se envió
+      nada al servidor. Las capturas del modal en «Hoy» se quitaron.
     - Estado final del teléfono: Paso a Paso configurado, los tres permisos
       concedidos, bloqueo activo hasta medianoche para XRecorder, términos del
-      asistente sin aceptar.
+      asistente sin aceptar (rechazados en la última prueba).
 
 ## Cierre
 

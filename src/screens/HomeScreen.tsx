@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, ScrollView, View } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import {
@@ -15,7 +15,6 @@ import {
   TextButton,
   Title,
 } from '../components/ui';
-import { AgentTermsModal } from '../components/AgentTermsModal';
 import { AppBadge } from '../components/AppBadge';
 import { UseMinutesSheet } from '../components/UseMinutesSheet';
 import { stepsLeftLabel } from '../components/minutesCopy';
@@ -27,7 +26,6 @@ import { useHome } from '../hooks/useHome';
 import { usePauseRequest } from '../hooks/usePauseRequest';
 import { usePermissionStatus } from '../hooks/usePermissionStatus';
 import type { BlockedApp } from '../domain/models';
-import { useAgentConsentStore } from '../stores/agentConsentStore';
 import { t } from '../i18n';
 import { makeStyles, spacing } from '../theme';
 import { blockStatusCopy, missingPermissionsCopy } from './blockStatusCopy';
@@ -40,17 +38,6 @@ export function HomeScreen() {
   const [, setTick] = useState(0);
   const [usingApp, setUsingApp] = useState<BlockedApp | null>(null);
   const [activating, setActivating] = useState(false);
-  const termsOffer = useAgentConsentStore(s => s.termsOffer);
-  const setTermsOffer = useAgentConsentStore(s => s.setTermsOffer);
-  const setConsent = useAgentConsentStore(s => s.setConsent);
-  // El modal se oculta mientras se lee la política de privacidad desde él.
-  const [focused, setFocused] = useState(true);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
   const pause = usePauseRequest();
 
   useEffect(() => {
@@ -128,15 +115,6 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <AgentTermsModal
-        visible={termsOffer === 'pending' && focused}
-        onAccept={() => {
-          setConsent('accepted');
-          setTermsOffer('done');
-        }}
-        onClose={() => setTermsOffer('done')}
-        onOpenPrivacy={() => navigation.navigate('Privacy')}
-      />
       <UseMinutesSheet
         app={usingApp}
         remainingMs={usingApp ? home.remainingByAppId[usingApp.id] ?? 0 : 0}

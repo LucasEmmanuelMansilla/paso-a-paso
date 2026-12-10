@@ -16,7 +16,6 @@ import { PrivacyScreen } from '../screens/PrivacyScreen';
 import { TermsScreen } from '../screens/TermsScreen';
 import { PaywallScreen } from '../screens/PaywallScreen';
 import { PauseChatScreen } from '../screens/PauseChatScreen';
-import { PauseConsentScreen } from '../screens/PauseConsentScreen';
 import { PauseHistoryScreen } from '../screens/PauseHistoryScreen';
 import { AgentPrivacyScreen } from '../screens/AgentPrivacyScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
@@ -42,7 +41,6 @@ export type RootStackParamList = {
   Terms: undefined;
   Paywall: undefined;
   PauseChat: { origin: PauseOrigin };
-  PauseConsent: { origin: PauseOrigin };
   PauseHistory: undefined;
   AgentPrivacy: undefined;
 };
@@ -178,11 +176,6 @@ export function RootNavigator() {
           <Stack.Screen
             name="PauseChat"
             component={PauseChatScreen}
-            options={{ title: t('pauseChat.title'), presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="PauseConsent"
-            component={PauseConsentScreen}
             options={{ title: t('pauseChat.title'), presentation: 'modal' }}
           />
           <Stack.Screen

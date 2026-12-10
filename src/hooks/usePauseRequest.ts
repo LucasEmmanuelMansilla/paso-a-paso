@@ -6,8 +6,8 @@ import type { PauseOrigin } from '../domain/models';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 
 /**
- * Pedido de pausa desde Inicio o Ajustes (RF-01). Según la ruta abre el chat
- * o, si los términos no están aceptados, la pantalla de aceptación.
+ * Pedido de pausa desde Inicio o Ajustes (RF-01). Abre el chat; los términos
+ * de los datos se piden ahí al enviar (permisos-en-contexto RF-03, RF-04).
  */
 export function usePauseRequest() {
   const navigation =
@@ -23,8 +23,6 @@ export function usePauseRequest() {
       const route = await requestPause();
       if (route === 'chat') {
         navigation.navigate('PauseChat', { origin });
-      } else if (route === 'consent') {
-        navigation.navigate('PauseConsent', { origin });
       }
     } finally {
       setBusy(false);

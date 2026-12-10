@@ -6,15 +6,14 @@ import { makeStyles, radius, spacing, useTheme } from '../theme';
 
 /** Qué se envía, a quién y qué se guarda (RF-10, RF-08 del agente). */
 const SECTIONS = [
-  { key: 'data', items: ['data1', 'data2', 'data3', 'data4'] },
-  { key: 'who', items: ['who1'] },
-  { key: 'keep', items: ['keep1', 'keep2', 'keep3', 'keep4'] },
+  { key: 'data', items: ['data1'] },
+  { key: 'keep', items: ['who1', 'keep1', 'keep2'] },
 ] as const;
 
 /**
- * Términos del asistente con su casilla de aceptación. Lo comparten la
- * pantalla previa a la conversación y el modal de «Hoy». No se mezcla con la
- * explicación de accesibilidad.
+ * Términos de uso de los datos del asistente, con su casilla de aceptación.
+ * Se muestran en el chat al enviar el primer mensaje (permisos-en-contexto
+ * RF-04). No se mezclan con la explicación de accesibilidad.
  */
 export function AgentConsentContent({
   checked,
@@ -30,8 +29,6 @@ export function AgentConsentContent({
   return (
     <>
       <Title>{t('agentConsent.title')}</Title>
-      <Muted>{t('agentConsent.intro')}</Muted>
-      <Muted>{t('agentConsent.intro2')}</Muted>
       {SECTIONS.map(section => (
         <View key={section.key} style={styles.section}>
           <AppText variant="subtitle" accessibilityRole="header">

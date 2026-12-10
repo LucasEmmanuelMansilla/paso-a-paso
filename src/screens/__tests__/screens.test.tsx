@@ -230,7 +230,6 @@ beforeEach(() => {
   mockNavigate.mockClear();
   mockGoBack.mockClear();
   mockRouteParams = undefined;
-  useAgentConsentStore.getState().setTermsOffer('done');
   mockEnableSystem.mockClear();
   useActivationStore.getState().setPending(false);
   useAppsStore.setState({
@@ -356,42 +355,18 @@ describe('Hoy', () => {
     expect(useSettingsStore.getState().settings.systemEnabled).toBe(true);
   });
 
-  it('la primera vez, Pausar lleva a la aceptación del envío de datos', async () => {
+  it('sin términos aceptados, Pausar abre igual el chat', async () => {
     useAgentConsentStore.getState().setConsent('unknown');
     const tree = await render(<HomeScreen />);
     await press(tree, 'Pausar');
-    expect(mockNavigate).toHaveBeenCalledWith('PauseConsent', {
-      origin: 'home',
-    });
+    expect(mockNavigate).toHaveBeenCalledWith('PauseChat', { origin: 'home' });
   });
 
-  it('si rechazó los términos, Pausar vuelve a pedirlos y no abre el chat', async () => {
-    useAgentConsentStore.getState().setConsent('declined');
-    const tree = await render(<HomeScreen />);
-    await press(tree, 'Pausar');
-    expect(mockNavigate).toHaveBeenCalledWith('PauseConsent', { origin: 'home' });
-    expect(mockNavigate).not.toHaveBeenCalledWith('PauseChat', expect.anything());
-  });
-
-  it('la primera vez muestra los términos del asistente y se pueden dejar para después', async () => {
+  it('al terminar la configuración, Hoy no muestra términos', async () => {
     useAgentConsentStore.getState().setConsent('unknown');
-    useAgentConsentStore.getState().setTermsOffer('pending');
-    const tree = await render(<HomeScreen />);
-    expect(texts(tree)).toContain('Antes de pausar, una conversación');
-    await press(tree, 'Ahora no');
-    expect(useAgentConsentStore.getState().termsOffer).toBe('done');
-    expect(useAgentConsentStore.getState().consent).toBe('unknown');
-    expect(texts(tree)).not.toContain('Antes de pausar, una conversación');
-  });
-
-  it('aceptar los términos en Hoy los guarda y no vuelven a aparecer', async () => {
-    useAgentConsentStore.getState().setConsent('unknown');
-    useAgentConsentStore.getState().setTermsOffer('pending');
-    const tree = await render(<HomeScreen />);
-    await press(tree, 'Entiendo y acepto enviar estos datos');
-    await press(tree, 'Aceptar');
-    expect(useAgentConsentStore.getState().consent).toBe('accepted');
-    expect(useAgentConsentStore.getState().termsOffer).toBe('done');
+    const shown = texts(await render(<HomeScreen />));
+    expect(shown).not.toContain('Antes de enviar tu mensaje');
+    expect(shown).not.toContain('Acepto enviar estos datos');
   });
 
   it('sin Actividad física invita a activarla en lugar de mostrar los pasos', async () => {
@@ -650,10 +625,6 @@ describe('Ajustes', () => {
     });
     expect(mockNavigate).not.toHaveBeenCalledWith(
       'PauseChat',
-      expect.anything(),
-    );
-    expect(mockNavigate).not.toHaveBeenCalledWith(
-      'PauseConsent',
       expect.anything(),
     );
   });

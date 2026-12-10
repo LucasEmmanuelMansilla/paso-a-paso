@@ -31,10 +31,15 @@ Describe el objetivo en lenguaje de producto. -->
 
 Para quien instala Paso a Paso: terminar la configuración sin pedir ningún
 permiso, llegar enseguida a «Hoy» y conceder cada permiso cuando decide activar
-el bloqueo, con la explicación de cada uno en ese momento. Los términos del
-asistente de pausa se presentan una vez al llegar a «Hoy» y se pueden dejar
-para más tarde: sin aceptarlos se usa toda la app salvo la conversación con el
-asistente.
+el bloqueo, con la explicación de cada uno en ese momento. Los términos de uso
+de los datos del asistente de pausa aparecen recién cuando el usuario envía su
+primer mensaje en el chat: sin aceptarlos se usa toda la app salvo la
+conversación con el asistente.
+
+> **Cambio del 2026-12-09, pedido por la persona tras la implementación:** se
+> quita el modal de términos de «Hoy» (antiguos RF-03, CA-02, CA-11). «Pausar»
+> abre directamente el chat y los términos aparecen al tocar «Enviar» (RF-03 y
+> RF-04 reescritos).
 
 ## Situación actual
 
@@ -75,13 +80,15 @@ criterios, decisiones del plan y tareas. -->
   por minuto), sin cambios en ellos. Al terminar el cuarto, la app abre en
   «Hoy». No se pide ningún permiso durante la configuración.
 - **RF-02:** Al terminar la configuración, el bloqueo queda apagado.
-- **RF-03:** La primera vez que se abre «Hoy» tras la configuración aparece un
-  modal con los términos de uso del asistente, con el mismo contenido que la
-  pantalla de aceptación actual. Se puede aceptar o cerrar sin aceptar; sin
-  aceptar, la app se usa igual, salvo el asistente.
-- **RF-04:** Mientras los términos no estén aceptados, cada vez que el usuario
-  pide pausar aparecen los términos. Si los acepta, sigue la conversación; si
-  no, la pausa se hace tras confirmar, como hoy. (Modifica RF-12 del agente.)
+- **RF-03:** «Pausar» (en «Hoy» y en Ajustes) abre directamente el chat con el
+  asistente, haya o no aceptado los términos. No hay modal de términos al
+  terminar la configuración.
+- **RF-04:** Mientras los términos no estén aceptados, al tocar «Enviar» en el
+  chat aparecen los términos de uso de los datos, antes de enviar nada. Si los
+  acepta, el mensaje se envía; si no, la pausa se hace tras confirmar, sin
+  enviar nada. La próxima vez que envíe sin haberlos aceptado, los vuelve a ver.
+  Los términos no mencionan las 3 respuestas. (Modifica RF-11 y RF-12 del
+  agente.)
 - **RF-05:** «Activar» en «Hoy» y en Ajustes, si falta Accesibilidad, Mostrar
   sobre otras apps o Actividad física, abre la pantalla de Permisos.
 - **RF-06:** Si el usuario llegó a Permisos desde «Activar» y vuelve con los
@@ -96,8 +103,7 @@ criterios, decisiones del plan y tareas. -->
   configuración: «Hoy» indica lo que falta y lleva a Permisos.
 - **RF-10:** Quien actualice la app con la configuración a medio hacer (en el
   paso de permisos o el de Accesibilidad) pasa a «Hoy» sin repetir pasos.
-  Quien ya la había terminado no ve cambios en su configuración ni el modal de
-  términos: los ve al pedir pausar, como hasta ahora.
+  Quien ya la había terminado no ve cambios en su configuración.
 - **RF-11:** La documentación de publicación describe el flujo nuevo que verá
   el revisor de Google Play.
 - **RF-12:** La casilla de la explicación de Accesibilidad dice «He leído esta
@@ -119,18 +125,18 @@ adicionales, indícalo tras revisarlo con la persona. -->
 Incluye pantallas afectadas, navegación y alternativas relevantes. -->
 
 1. El usuario hace los pasos 1 a 4 y llega a «Hoy», con el bloqueo apagado.
-2. Aparece el modal de términos del asistente. Acepta, o lo cierra sin aceptar.
-3. Toca «Activar». Como faltan permisos, se abre la pantalla de Permisos.
-4. Activa Actividad física y Mostrar sobre otras apps, cada una con su
+2. Toca «Activar». Como faltan permisos, se abre la pantalla de Permisos.
+3. Activa Actividad física y Mostrar sobre otras apps, cada una con su
    explicación previa.
-5. Toca «Activar» en Accesibilidad: ve la explicación a pantalla completa,
+4. Toca «Activar» en Accesibilidad: ve la explicación a pantalla completa,
    marca la casilla, acepta y activa el servicio en Ajustes del sistema.
-6. Vuelve a la app con los tres permisos concedidos: el bloqueo se enciende y
+5. Vuelve a la app con los tres permisos concedidos: el bloqueo se enciende y
    ve «Hoy» con el bloqueo activo.
-7. Alternativas:
+6. Alternativas:
    - Cierra Permisos sin conceder todo: vuelve a «Hoy» con el bloqueo apagado.
-   - Más tarde quiere pausar sin haber aceptado los términos: los ve otra vez;
-     si no acepta, pausa tras confirmar.
+   - Quiere pausar: toca «Pausar», se abre el chat, escribe su motivo y toca
+     «Enviar». Si no aceptó los términos, los ve en ese momento; si los acepta,
+     el mensaje se envía; si no, pausa tras confirmar.
    - Sin Actividad física, «Hoy» muestra el aviso que lleva a Permisos.
 
 ## Datos y reglas de negocio
@@ -142,10 +148,8 @@ dominio ni módulos nativos. -->
 
 - Permisos necesarios para encender el bloqueo: Accesibilidad, Mostrar sobre
   otras apps y Actividad física. Opcionales: notificaciones y Alarmas exactas.
-- El modal de términos del asistente aparece una sola vez, la primera vez que
-  se abre «Hoy» tras la configuración.
-- Cerrar el modal sin aceptar y rechazar al pedir pausar tienen el mismo efecto:
-  los términos quedan sin aceptar.
+- Nada se envía al asistente antes de que el usuario acepte los términos.
+- Cerrar los términos con «atrás» no envía nada y deja el mensaje escrito.
 - Los términos se pueden aceptar o retirar en Ajustes → Privacidad del
   asistente, como hoy.
 - El encendido automático (RF-06) solo ocurre si el usuario pidió activar el
@@ -165,16 +169,16 @@ ni conservación de todo el estado. Expresa resultados, no mecanismos técnicos.
 | Sin datos | Sin Actividad física, «Hoy» muestra el aviso de RF-08 en lugar de los pasos. |
 | Entrada inválida | No aplica: no hay campos de texto nuevos. |
 | Error o espera excesiva | Si no se puede leer el estado de los permisos, «Activar» abre Permisos. |
-| Sin conexión o conexión interrumpida | El modal de términos no necesita red. Sin conexión al pedir pausar, se mantiene el comportamiento actual del asistente. |
-| Cancelar o volver atrás | Volver desde Permisos lleva a «Hoy» sin encender el bloqueo. Cerrar el modal de términos equivale a no aceptar. |
+| Sin conexión o conexión interrumpida | Los términos no necesitan red. Sin conexión al enviar, se mantiene el comportamiento actual del asistente. |
+| Cancelar o volver atrás | Volver desde Permisos lleva a «Hoy» sin encender el bloqueo. Cerrar los términos con «atrás» vuelve al chat sin enviar. |
 | Pasar a segundo plano y regresar | Al volver de Ajustes del sistema, Permisos muestra el estado real y, si corresponde, se enciende el bloqueo (RF-06). |
-| Recrear la pantalla | El modal de términos no vuelve a aparecer si ya se mostró. |
+| Recrear la pantalla | Sin cambios respecto del chat actual. |
 | Reabrir después de terminarse el proceso | Si el proceso muere mientras el usuario está en Ajustes del sistema, al reabrir se muestra el estado real y se mantiene la intención de encender el bloqueo (RF-06). |
-| Permiso denegado o revocado, o capacidad no disponible (sensor, accesibilidad, overlay, alarmas, iOS) | Rechazo definitivo de Actividad física: como ya está implementado. Revocación posterior: RF-09. Sensor ausente: sin cambios. iOS: no muestra los permisos de bloqueo ni bloquea; el modal de términos del asistente sí aplica. |
+| Permiso denegado o revocado, o capacidad no disponible (sensor, accesibilidad, overlay, alarmas, iOS) | Rechazo definitivo de Actividad física: como ya está implementado. Revocación posterior: RF-09. Sensor ausente: sin cambios. iOS: no muestra los permisos de bloqueo ni bloquea; los términos del asistente al enviar sí aplican. |
 | App cerrada, reinicio del teléfono o cambio de hora | Sin cambios: el bloqueo encendido sigue como hoy. |
 | Plan gratis frente a Paso Plus | Sin diferencias. |
-| Cambios en disclosures, privacidad o declaraciones de Google Play | La explicación de Accesibilidad sigue siendo exclusiva, antes de abrir Ajustes y con aceptación propia, pero ya no está en la configuración sino en Permisos: hay que volver a grabar el vídeo de la declaración de Accesibilidad y actualizar el flujo en `DECISIONES-PUBLICACION-ANDROID.md`. Los términos del asistente se piden antes, sin cambiar qué datos se envían; la política de privacidad no cambia. |
-| Otros puntos aplicables de la guía | El modal de términos respeta el tamaño de texto dinámico y se puede leer completo con desplazamiento. |
+| Cambios en disclosures, privacidad o declaraciones de Google Play | La explicación de Accesibilidad sigue siendo exclusiva, antes de abrir Ajustes y con aceptación propia, pero ya no está en la configuración sino en Permisos: hay que volver a grabar el vídeo de la declaración de Accesibilidad y actualizar el flujo en `DECISIONES-PUBLICACION-ANDROID.md`. Los términos del asistente se piden justo antes del primer envío, sin cambiar qué datos se envían; la política de privacidad no cambia. |
+| Otros puntos aplicables de la guía | Los términos respetan el tamaño de texto dinámico y se puede leer completo con desplazamiento. |
 
 **Puntos de la guía no aplicables y motivo:** validación de formularios (no
 hay campos), sincronización con servidor (el flujo no la cambia).
@@ -203,13 +207,13 @@ Repite el formato según sea necesario. -->
 - **CA-01 · RF-01, RF-02:** Dada una instalación nueva, cuando el usuario
   termina el paso de pasos por minuto, entonces ve «Hoy» con el bloqueo apagado
   y no se le pidió ningún permiso.
-- **CA-02 · RF-03:** Dada la primera llegada a «Hoy», cuando se muestra,
-  entonces aparece el modal de términos del asistente; tras aceptarlo o
-  cerrarlo, no vuelve a aparecer al reabrir «Hoy».
-- **CA-03 · RF-04:** Dado que el usuario no aceptó los términos y el bloqueo
-  está activo, cuando pide pausar, entonces ve los términos; si los acepta,
-  empieza la conversación; si no, pausa tras confirmar; la siguiente vez que
-  pide pausar, los vuelve a ver.
+- **CA-02 · RF-03:** Dado el bloqueo activo, con o sin términos aceptados,
+  cuando toca «Pausar», entonces se abre el chat; al terminar la configuración
+  no aparece ningún modal de términos.
+- **CA-03 · RF-04:** Dado que el usuario no aceptó los términos, cuando escribe
+  un mensaje y toca «Enviar», entonces ve los términos y no se envía nada; si
+  los acepta, el mensaje se envía; si no, pausa tras confirmar; la siguiente
+  vez que envíe sin aceptarlos, los vuelve a ver.
 - **CA-04 · RF-05:** Dado algún permiso de los tres sin conceder, cuando toca
   «Activar» en «Hoy» o en Ajustes, entonces se abre Permisos y el bloqueo sigue
   apagado.
@@ -229,9 +233,8 @@ Repite el formato según sea necesario. -->
 - **CA-10 · RF-11:** Dado `DECISIONES-PUBLICACION-ANDROID.md`, cuando se
   revisa, entonces describe el flujo nuevo y dónde aparece la explicación de
   Accesibilidad.
-- **CA-11 · RF-10:** Dado un usuario que ya había terminado la configuración y
-  no vio los términos, cuando actualiza y abre «Hoy», entonces no aparece el
-  modal; al pedir pausar, sí.
+- **CA-11 · RF-04:** Dados los términos, cuando se muestran, entonces no
+  mencionan las 3 respuestas.
 - **CA-12 · RF-06:** Dado que el usuario no tocó «Activar», cuando concede los
   tres permisos desde Ajustes → Permisos, entonces el bloqueo sigue apagado.
 - **CA-13 · RF-12:** Dada la explicación de Accesibilidad, cuando se muestra,
@@ -247,8 +250,8 @@ No marques los criterios como superados durante la especificación. -->
 | Criterio | Condiciones y pasos | Resultado esperado |
 | --- | --- | --- |
 | CA-01 | Instalación limpia en un teléfono físico; hacer los pasos 1 a 4. | «Hoy» con el bloqueo apagado, sin diálogos de permisos. |
-| CA-02 | Llegar a «Hoy»; cerrar el modal; reabrir la app. | El modal aparece una vez. |
-| CA-03 | Sin aceptar términos y con el bloqueo activo, pedir pausar dos veces, rechazando. | Los términos aparecen las dos veces; pausa tras confirmar. |
+| CA-02 | Terminar la configuración; con el bloqueo activo, tocar «Pausar». | Sin modal en «Hoy»; se abre el chat. |
+| CA-03 | Sin aceptar términos, escribir y tocar «Enviar»; rechazar; repetir y aceptar. | Términos al enviar; pausa tras confirmar; al aceptar, el mensaje se envía. |
 | CA-04 | Sin permisos, tocar «Activar» en «Hoy» y en Ajustes. | Se abre Permisos; el bloqueo sigue apagado. |
 | CA-05 | Desde «Activar», conceder los tres permisos y volver. | Bloqueo activo. |
 | CA-06 | En Permisos, tocar «Activar» en Accesibilidad. | Explicación completa; Ajustes solo tras marcar la casilla. |
@@ -256,7 +259,7 @@ No marques los criterios como superados durante la especificación. -->
 | CA-08 | Con el bloqueo activo, revocar la superposición y volver a la app. | Sigue en «Hoy», con lo que falta indicado. |
 | CA-09 | Instalar la versión anterior, quedarse en el paso 5, actualizar. | Abre en «Hoy». |
 | CA-10 | Revisar el documento. | Flujo nuevo descrito. |
-| CA-11 | Con la configuración terminada en la versión anterior y sin términos, actualizar y abrir. | Sin modal en «Hoy»; términos al pedir pausar. |
+| CA-11 | Abrir los términos desde el chat. | Sin mención a las 3 respuestas. |
 | CA-12 | Sin tocar «Activar», conceder los tres permisos desde Ajustes → Permisos. | Bloqueo apagado. |
 | CA-13 | Abrir la explicación de Accesibilidad. | Texto de la casilla nuevo. |
 
@@ -267,10 +270,11 @@ no queden pendientes funcionales ni restricciones por decidir. -->
 
 Ninguna.
 
-Resueltas con la persona (2026-12-09): el modal de términos se puede cerrar sin
-aceptar; sin aceptar, los términos se piden en cada pausa; el bloqueo se
+Resueltas con la persona (2026-12-09): los términos aparecen en el chat al
+tocar «Enviar» y, si no se aceptan, la pausa se hace tras confirmar (cambio
+posterior a la implementación; antes era un modal en «Hoy»); el bloqueo se
 enciende solo al volver con los tres permisos si se tocó «Activar»; sin
-Actividad física, «Hoy» muestra un aviso que lleva a Permisos; los usuarios que
-ya terminaron la configuración no ven el modal; al revocar un permiso la app se
+Actividad física, «Hoy» muestra un aviso que lleva a Permisos; al revocar un
+permiso la app se
 queda en «Hoy»; la casilla de Accesibilidad cambia a «He leído esta
 explicación…».

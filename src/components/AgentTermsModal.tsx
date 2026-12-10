@@ -2,22 +2,25 @@ import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AgentConsentContent } from './AgentConsentContent';
-import { Footer, PrimaryButton, TextButton } from './ui';
+import { Footer, GhostButton, PrimaryButton } from './ui';
 import { t } from '../i18n';
 import { makeStyles, spacing } from '../theme';
 
 /**
- * Términos del asistente al llegar a «Hoy» (permisos-en-contexto RF-03).
- * Aceptar es opcional: «Ahora no» o volver atrás lo cierran sin aceptar.
+ * Términos de uso de los datos, al tocar «Enviar» en el chat sin haberlos
+ * aceptado (permisos-en-contexto RF-04). Nada se envía antes de aceptar.
+ * «Atrás» lo cierra y deja el mensaje escrito.
  */
 export function AgentTermsModal({
   visible,
   onAccept,
+  onDecline,
   onClose,
   onOpenPrivacy,
 }: {
   visible: boolean;
   onAccept: () => void;
+  onDecline: () => void;
   onClose: () => void;
   onOpenPrivacy: () => void;
 }) {
@@ -60,11 +63,11 @@ export function AgentTermsModal({
         </ScrollView>
         <Footer>
           <PrimaryButton
-            label={t('agentConsent.acceptTerms')}
+            label={t('agentConsent.accept')}
             disabled={!checked}
             onPress={onAccept}
           />
-          <TextButton center label={t('common.later')} onPress={onClose} />
+          <GhostButton label={t('agentConsent.decline')} onPress={onDecline} />
         </Footer>
       </View>
     </Modal>

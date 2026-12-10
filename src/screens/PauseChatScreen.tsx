@@ -1,11 +1,21 @@
-import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import { View } from 'react-native';
 import {
+  useFocusEffect,
   useNavigation,
   useRoute,
   type RouteProp,
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { applyPauseExit } from '../application/pauseFlow';
+import { AgentTermsModal } from '../components/AgentTermsModal';
+import { ConfirmPauseSheet } from '../components/ConfirmPauseSheet';
 import {
   KeyboardScrollView,
   useKeyboardScroll,
@@ -26,6 +36,7 @@ import { t } from '../i18n';
 import { appClock } from '../infrastructure/native/clock';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import type { ChatMessage } from '../stores/pauseChatStore';
+import { useAgentConsentStore } from '../stores/agentConsentStore';
 import { usePauseStore } from '../stores/pauseStore';
 import { makeStyles, radius, spacing } from '../theme';
 import { clockPhrase } from './blockStatusCopy';
@@ -79,7 +90,8 @@ function Composer({
   messageCount,
 }: {
   canSend: boolean;
-  onSend: (text: string) => void;
+  /** Devuelve false si el envío se detuvo (términos sin aceptar): el texto queda. */
+  onSend: (text: string) => boolean;
   messageCount: number;
 }) {
   const styles = useStyles();
@@ -97,8 +109,9 @@ function Composer({
     if (!canSend || trimmed.length === 0) {
       return;
     }
-    onSend(trimmed);
-    setText('');
+    if (onSend(trimmed)) {
+      setText('');
+    }
   };
 
   return (
@@ -134,7 +147,29 @@ export function PauseChatScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'PauseChat'>>();
   const chat = usePauseChat(params.origin);
   const shortPause = usePauseStore(s => s.shortPause);
+  const consent = useAgentConsentStore(s => s.consent);
+  const setConsent = useAgentConsentStore(s => s.setConsent);
   const styles = useStyles();
+  // Mensaje retenido hasta que se acepten los términos (permisos-en-contexto RF-04).
+  const [pendingText, setPendingText] = useState<string | null>(null);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  // Los términos se ocultan mientras se lee la política de privacidad desde ellos.
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  const sendOrAskTerms = (text: string): boolean => {
+    if (consent !== 'accepted') {
+      setPendingText(text);
+      return false;
+    }
+    chat.send(text).catch(() => undefined);
+    return true;
+  };
 
   const close = () => navigation.goBack();
   const lastAgentKey = [...chat.messages]
@@ -163,6 +198,35 @@ export function PauseChatScreen() {
 
   return (
     <Screen safeTop={false} safeBottom>
+      <AgentTermsModal
+        visible={pendingText != null && focused}
+        onAccept={() => {
+          const text = pendingText;
+          setConsent('accepted');
+          setPendingText(null);
+          if (text) {
+            chat.send(text).catch(() => undefined);
+          }
+        }}
+        onDecline={() => {
+          // Se guarda el rechazo; la próxima vez que envíe, vuelve a verlos.
+          setConsent('declined');
+          setPendingText(null);
+          setConfirmVisible(true);
+        }}
+        onClose={() => setPendingText(null)}
+        onOpenPrivacy={() => navigation.navigate('Privacy')}
+      />
+      <ConfirmPauseSheet
+        visible={confirmVisible}
+        onClose={() => {
+          setConfirmVisible(false);
+          close();
+        }}
+        onConfirm={() => {
+          applyPauseExit('consent_declined').catch(() => undefined);
+        }}
+      />
       <KeyboardScrollView contentContainerStyle={styles.content}>
         {chat.messages.map(message => (
           <View
@@ -248,9 +312,7 @@ export function PauseChatScreen() {
         {!finished && !chat.limitReached ? (
           <Composer
             canSend={chat.canSend}
-            onSend={text => {
-              chat.send(text).catch(() => undefined);
-            }}
+            onSend={sendOrAskTerms}
             messageCount={chat.messages.length}
           />
         ) : null}
