@@ -192,7 +192,7 @@ dominio ni módulos nativos. -->
   aleatorio de instalación que crea Firebase, distinto del que usa el
   asistente (RF-05).
 - Datos del dispositivo: los que Firebase recoge solo (versión de Android,
-  fabricante y modelo, idioma, país y región aproximados). Google Analytics
+  fabricante y modelo, idioma, ciudad y región aproximadas, porque los datos granulares de ubicación y dispositivo quedan activados en la propiedad). Google Analytics
   no guarda la IP.
 - Eventos automáticos de Firebase que se aceptan: primer arranque, inicio de
   sesión, tiempo de uso, actualización de la app y del sistema, desinstalación

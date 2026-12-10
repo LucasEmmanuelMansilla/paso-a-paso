@@ -300,10 +300,14 @@ No se declara un FGS. El conteo de pasos no usa un servicio en primer plano. El 
 | Fitness (pasos) | Sí, en el dispositivo; se envían al asistente si se acepta, sin guardarse | No | Funcionalidad de la app | Sí (HTTPS) | Sí, borrando datos/desinstalando |
 | Mensajes en la app (chat con el asistente) | Sí, si se acepta el asistente; se guardan en el servidor | No | Funcionalidad, analítica propia y desarrollo | Sí | Sí, desde Ajustes → Privacidad del asistente |
 | Apps instaladas / actividad de apps (paquete en primer plano y lista elegida) | Sí, en el dispositivo; la lista se envía al asistente si se acepta. El paquete en primer plano nunca sale | No | Funcionalidad | Sí | Sí |
-| Actividad en la app: interacciones (pantallas, funciones, compras de Plus) | Sí, a Google Analytics para Firebase como proveedor de servicios, salvo que se apague | No | Analítica | Sí | Sí, apagándola (borra los datos locales y reinicia el id); en el servidor se borran a los 14 meses |
+| Actividad en la app: interacciones (pantallas, funciones) | Sí, a Google Analytics para Firebase como proveedor de servicios, salvo que se apague | No | Analítica | Sí | Sí, apagándola (borra los datos locales y reinicia el id); en el servidor se borran a los 14 meses |
 | Identificadores del dispositivo u otros (id aleatorio de instalación del asistente; id de instalación de Firebase) | Sí; nunca el identificador de publicidad | No | Funcionalidad (asistente) y analítica | Sí | Sí |
+| Información financiera: historial de compras (plan de Paso Plus y precio, del evento automático de Firebase) | Sí, a Google Analytics para Firebase, salvo que se apague | No | Analítica | Sí | Sí, apagándola; en el servidor se borran a los 14 meses |
+| Ubicación aproximada (Firebase la deriva de la IP enmascarada; no guarda la IP) | Sí, salvo que se apague | No | Analítica | Sí | Sí, apagándola; en el servidor se borran a los 14 meses |
 
 No hay cuenta ni publicidad. La única analítica de terceros es Google Analytics para Firebase, como se describe en §3.2 y en `web/privacidad.html` (sección «Datos de uso»).
+
+**Declaración en Play Console (cargada el 2026-12-10, pendiente de enviar a revisión con la versión 2.1):** recopila datos, cifrados en tránsito; no permite crear cuentas ni usar cuentas externas; no ofrece un método para pedir el borrado. Tipos declarados, todos **recopilados, no compartidos, no efímeros, opcionales (Ajustes → Datos de uso) y para Estadísticas**: ubicación aproximada, historial de compras, interacciones en la app y dispositivo u otros IDs. No se declaran los datos del asistente porque la build de release no tiene servidor (`PAUSE_AGENT_PRODUCTION_URL` vacío) y no envía nada; cuando se configure, hay que agregar mensajes en la app, información de actividad física y apps instaladas.
 
 ### 5.5. Política de privacidad (URL)
 
