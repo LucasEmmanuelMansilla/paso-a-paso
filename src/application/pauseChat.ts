@@ -13,6 +13,7 @@ import {
 import { getInstallationId } from '../infrastructure/installationId';
 import { nativeClock } from '../infrastructure/native/modules';
 import { usePauseChatStore } from '../stores/pauseChatStore';
+import { track } from './analytics';
 import { applyPauseExit, reportOutcome, startShortPause } from './pauseFlow';
 
 let inFlight: AbortController | null = null;
@@ -177,6 +178,10 @@ export function choosePauseChatAlternative(kind: 'minutes' | 'walk'): void {
     return;
   }
   const conversationId = finish('alternative');
+  track({
+    name: 'pause_outcome',
+    outcome: kind === 'minutes' ? 'alternative_minutes' : 'alternative_walk',
+  });
   if (conversationId) {
     reportOutcome(
       conversationId,

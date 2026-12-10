@@ -58,29 +58,29 @@ Comprobaciones de cierre de cada tarea de código: `npm test`,
   - Depends on: T-03.
   - Validation: tests del valor por defecto sin clave guardada (instalaciones existentes), de la persistencia y del tope de la cola.
   - Result: 2026-12-09. Clave `storageKeys.analytics` (`paso.analytics`) y `src/stores/analyticsStore.ts` con `loadPersistedAnalytics` tolerante a datos ausentes, corruptos o inválidos. `npx jest src/stores/__tests__/analyticsStore.test.ts`: 9 tests en verde. Cierre: `npm test` 39 suites y 287 tests en verde; `npm run typecheck` sin errores; `npx eslint` de los archivos nuevos y modificados sin problemas. `npm run lint` completo da 6 errores y 3 avisos **previos** en `jest.setup.js`, `App.tsx`, `src/components/ui.tsx` y `RootNavigator.tsx`, archivos que esta tarea no tocó.
-- [ ] **T-05 · RF-05, RF-07, D-05:** wrapper de Firebase.
+- [x] **T-05 · RF-05, RF-07, D-05:** wrapper de Firebase.
   - Scope: `src/infrastructure/analytics/firebaseAnalytics.ts`, el único que importa el SDK. No-op fuera de Android; captura todos los errores.
   - Depends on: T-01.
   - Validation: tests de no-op en iOS y de que un error del SDK no se propaga; no expone `setUserId`.
-  - Result:
-- [ ] **T-06 · RF-06, RF-07, RF-10, CA-11, CA-13:** casos de uso de analítica.
+  - Result: 2026-12-09. `src/infrastructure/analytics/firebaseAnalytics.ts`: `createFirebaseSink(os)` devuelve un `AnalyticsSink` (`logEvent`, `logScreenView`, `setCollectionEnabled`, `reset`, `setPlan`). Fuera de Android, o si el módulo no carga, es un no-op. Cada llamada pasa por `safely()`, que captura errores síncronos y promesas rechazadas (en desarrollo, `console.warn`). Usa la API modular de React Native Firebase 27 (`getAnalytics`, `logEvent`, etc.). `npx jest src/infrastructure/__tests__/firebaseAnalytics.test.ts`: 4 tests en verde (envío en Android, no-op en iOS, errores síncronos y asíncronos que no se propagan, sin forma de enviar `setUserId`).
+- [x] **T-06 · RF-06, RF-07, RF-10, CA-11, CA-13:** casos de uso de analítica.
   - Scope: `src/application/analytics.ts` (`track`, `trackScreen`, `setAnalyticsEnabled`, `syncAnalyticsCollection`, `suspendForLock`, `resumeAfterLock`); `bootstrap` en `runtime.ts` llama a `syncAnalyticsCollection`.
   - Depends on: T-04, T-05.
   - Validation: tests: apagada no envía nada; apagar llama a `reset`; en modo suspendido encola y al reanudar envía sin duplicar; un error del wrapper no corta el caso de uso.
-  - Result:
+  - Result: 2026-12-09. `src/application/analytics.ts`: `track`, `trackScreen`, `trackPlan`, `setAnalyticsEnabled` (apagar vacía la cola, apaga la recogida y llama a `reset`, que deja un id nuevo), `syncAnalyticsCollection`, `suspendForLock` y `resumeAfterLock` (envía la cola una sola vez; si se apagó mientras tanto, la descarta). `bootstrap` llama a `syncAnalyticsCollection()` antes del corte por `started`, así se aplica cada vez que Inicio arranca. Eso también corrige, hasta T-11, que `AnalyticsGate.resume` ignore el interruptor. `npx jest src/application/__tests__/analytics.test.ts`: 11 tests en verde. Que un error del servicio no corte el caso de uso lo cubre el test del wrapper (T-05), porque `track` no hace nada que pueda fallar antes de llegar al wrapper. Cierre: `npm test` 41 suites y 302 tests en verde; `typecheck` sin errores; `lint` 0 errores (3 avisos previos).
 
 ## Etapa 3 · Pantallas e hitos
 
-- [ ] **T-07 · RF-01, RF-02, CA-01, CA-02:** pantallas y pasos de la configuración.
+- [x] **T-07 · RF-01, RF-02, CA-01, CA-02:** pantallas y pasos de la configuración.
   - Scope: `RootNavigator.tsx` (`onReady`/`onStateChange`, efecto sobre `gate.step`).
   - Depends on: T-06.
   - Validation: tests de sin duplicados y de transiciones (instalación nueva y ya configurada); DebugView con Inicio → Ajustes y con una configuración completa.
-  - Result:
-- [ ] **T-08 · RF-02:** hitos de uso y pausa.
+  - Result: 2026-12-10. `createScreenTracker()` y `trackSetupStep()` en `src/application/analytics.ts`. `RootNavigator` usa `useNavigationContainerRef` con `onReady`/`onStateChange`, más un efecto sobre el paso de la configuración (los pasos no son rutas). Tests nuevos en `analytics.test.ts`: rutas sin duplicados y desconocidas omitidas; configuración nueva con 4 pantallas y 5 hitos en orden; instalación ya configurada sin nada. **Teléfono (logcat):** Ajustes → Hoy → Ajustes desde Hoy registra exactamente `screen_view` `home`, `settings`, `home`, `settings`, uno por cambio, con `ga_previous_screen` (CA-01). La configuración completa en el teléfono (CA-02) **pasa a T-17**, porque necesita una instalación limpia y borraría los datos del teléfono de prueba.
+- [x] **T-08 · RF-02:** hitos de uso y pausa.
   - Scope: `enableSystem` (`block_enabled`), `spendMinutes`/`spendEmergency` (`minutes_redeemed`), `refreshActivity` (`first_minutes_earned`), `requestPause`, `applyPauseExit`, `startShortPause`, `choosePauseChatAlternative`.
   - Depends on: T-06.
   - Validation: tests de cada caso de uso con el mock (un evento, sin duplicados; `block_enabled` solo si estaba apagado).
-  - Result:
+  - Result: 2026-12-10. `enableSystem` registra `block_enabled` solo al pasar de apagado a encendido. `spendMinutes` y `spendEmergency` registran `minutes_redeemed` (`home`/`emergency`) solo si se concedió tiempo. `refreshActivity` llama a `trackFirstMinutes`, que registra una vez por instalación. `applyPauseExit`, `startShortPause` y `choosePauseChatAlternative` registran `pause_outcome`. `pause_requested{origin}` se registra en el hook `usePauseRequest`, que es el que conoce el origen (así `requestPause` no cambia de firma). Tests nuevos: `analyticsMilestones.test.ts` (6, con los casos de uso reales y la app de ejemplo `com.instagram.android`, que no aparece en lo enviado) y `trackFirstMinutes` en `analytics.test.ts`. `pause_requested` no tiene test unitario porque es una línea en un hook con navegación; queda para el recorrido de T-17, igual que los demás hitos en el teléfono, porque pausar o canjear cambia el estado real del bloqueo de la persona. Cierre: `npm test` 42 suites y 312 tests en verde; `typecheck` sin errores; `lint` 0 errores (3 avisos previos).
 - [ ] **T-09 · RF-02:** hitos de permisos.
   - Scope: `PermissionsScreen.tsx`, `useMotionPermission.ts` (`permission_result`) y la diferencia de permisos al volver al frente (`permission_revoked`).
   - Depends on: T-06.

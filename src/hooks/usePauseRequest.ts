@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { track } from '../application/analytics';
 import { requestPause } from '../application/pauseFlow';
 import type { PauseOrigin } from '../domain/models';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -19,6 +20,7 @@ export function usePauseRequest() {
       return;
     }
     setBusy(true);
+    track({ name: 'pause_requested', origin });
     try {
       const route = await requestPause();
       if (route === 'chat') {

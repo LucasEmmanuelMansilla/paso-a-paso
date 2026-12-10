@@ -1,6 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  DarkTheme,
+  DefaultTheme,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -25,6 +30,7 @@ import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
 import type { PauseOrigin } from '../domain/models';
 import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
+import { createScreenTracker, trackSetupStep } from '../application/analytics';
 import { fonts, useTheme } from '../theme';
 import { t } from '../i18n';
 import { TabIcon } from './TabIcons';
@@ -65,11 +71,25 @@ function MainTabs() {
         },
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12 },
         tabBarIcon: ({ color, size, focused }) => (
-          <TabIcon name={route.name} color={color} size={size} focused={focused} />
+          <TabIcon
+            name={route.name}
+            color={color}
+            size={size}
+            focused={focused}
+          />
         ),
-      })}>
-      <Tabs.Screen name="Hoy" component={HomeScreen} options={{ title: t('tabs.home') }} />
-      <Tabs.Screen name="Bloqueo" component={BlockScreen} options={{ title: t('tabs.block') }} />
+      })}
+    >
+      <Tabs.Screen
+        name="Hoy"
+        component={HomeScreen}
+        options={{ title: t('tabs.home') }}
+      />
+      <Tabs.Screen
+        name="Bloqueo"
+        component={BlockScreen}
+        options={{ title: t('tabs.block') }}
+      />
       <Tabs.Screen
         name="Actividad"
         component={ActivityScreen}
@@ -84,11 +104,7 @@ function MainTabs() {
   );
 }
 
-function SetupFlow({
-  step,
-}: {
-  step: SetupStep;
-}) {
+function SetupFlow({ step }: { step: SetupStep }) {
   if (step === 'apps') {
     return <SetupAppsScreen />;
   }
@@ -104,6 +120,17 @@ function SetupFlow({
 export function RootNavigator() {
   const gate = useSetupGate();
   const { c, dark } = useTheme();
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const [trackRoute] = useState(createScreenTracker);
+  const onRouteChange = () => trackRoute(navigationRef.getCurrentRoute()?.name);
+
+  // Los pasos de la configuración no son rutas: se registran al cambiar (analitica-uso RF-02).
+  const previousStep = useRef<SetupStep | null | undefined>(undefined);
+  const step = gate.ready ? null : gate.step ?? 'welcome';
+  useEffect(() => {
+    trackSetupStep(previousStep.current, step);
+    previousStep.current = step;
+  }, [step]);
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -120,7 +147,12 @@ export function RootNavigator() {
   };
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navTheme}
+      onReady={onRouteChange}
+      onStateChange={onRouteChange}
+    >
       {gate.ready ? (
         <Stack.Navigator
           screenOptions={{
@@ -131,8 +163,13 @@ export function RootNavigator() {
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
             statusBarStyle: dark ? 'light' : 'dark',
-          }}>
-          <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
+          }}
+        >
+          <Stack.Screen
+            name="Tabs"
+            component={MainTabs}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="AppPicker"
             component={AppPickerScreen}
