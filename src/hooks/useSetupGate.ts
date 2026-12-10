@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
+import { observePermissions } from '../application/analytics';
 import { resumePendingActivation } from '../application/runtime';
 import { nextSetupStep } from '../domain/setupGate';
 import { nativeAppBlock } from '../infrastructure/native/modules';
@@ -23,7 +24,10 @@ export function useSetupGate() {
     }
     nativeAppBlock
       .getPermissionStatus()
-      .then(resumePendingActivation)
+      .then(status => {
+        observePermissions(status);
+        return resumePendingActivation(status);
+      })
       .catch(() => undefined);
   }, []);
 

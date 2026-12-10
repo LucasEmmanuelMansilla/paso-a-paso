@@ -2,7 +2,7 @@ import {
   ANALYTICS_EVENTS,
   PENDING_MILESTONES_LIMIT,
   enqueueMilestone,
-  revokedPermissionMilestones,
+  permissionMilestones,
   screenNameForRoute,
   setupScreenName,
   setupTransitionMilestones,
@@ -185,15 +185,21 @@ describe('permisos revocados', () => {
     });
   });
 
-  it('sin una lectura anterior no registra nada', () => {
-    expect(
-      revokedPermissionMilestones(null, { ...allGranted, overlay: false }),
-    ).toEqual([]);
+  const none: PermissionSnapshot = {
+    activity: false,
+    accessibility: false,
+    overlay: false,
+    notifications: false,
+    exact_alarms: false,
+  };
+
+  it('sin una lectura anterior no registra los permisos que ya había', () => {
+    expect(permissionMilestones(null, { ...allGranted, overlay: false })).toEqual([]);
   });
 
-  it('registra solo los permisos que pasaron de concedidos a quitados', () => {
+  it('registra los permisos que pasaron de concedidos a quitados', () => {
     expect(
-      revokedPermissionMilestones(
+      permissionMilestones(
         { ...allGranted, notifications: false },
         {
           ...allGranted,
@@ -208,13 +214,30 @@ describe('permisos revocados', () => {
     ]);
   });
 
-  it('conceder un permiso no cuenta como revocado', () => {
+  it('un permiso que aparece concedido cuenta como concedido, aunque se haya dado fuera de la app', () => {
+    expect(permissionMilestones({ ...allGranted, overlay: false }, allGranted)).toEqual([
+      { name: 'permission_result', permission: 'overlay', result: 'granted' },
+    ]);
+  });
+
+  it('un permiso pedido que sigue sin estar cuenta como rechazado', () => {
+    expect(permissionMilestones(none, none, ['accessibility'])).toEqual([
+      { name: 'permission_result', permission: 'accessibility', result: 'denied' },
+    ]);
+  });
+
+  it('en la primera lectura cuenta el permiso que se acaba de pedir', () => {
     expect(
-      revokedPermissionMilestones(
-        { ...allGranted, overlay: false },
-        allGranted,
-      ),
-    ).toEqual([]);
+      permissionMilestones(null, { ...none, activity: true }, ['activity', 'notifications']),
+    ).toEqual([
+      { name: 'permission_result', permission: 'activity', result: 'granted' },
+      { name: 'permission_result', permission: 'notifications', result: 'denied' },
+    ]);
+  });
+
+  it('leer dos veces el mismo estado no repite nada', () => {
+    expect(permissionMilestones(allGranted, allGranted)).toEqual([]);
+    expect(permissionMilestones(none, none)).toEqual([]);
   });
 });
 

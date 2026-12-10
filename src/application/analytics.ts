@@ -1,15 +1,20 @@
 import {
+  permissionMilestones,
   screenNameForRoute,
   setupScreenName,
   setupTransitionMilestones,
   toAnalyticsPayload,
+  toPermissionSnapshot,
   type AnalyticsMilestone,
+  type AnalyticsPermission,
+  type MeasuredPermissionStatus,
 } from '../domain/analyticsEvents';
 import type { SetupStep } from '../domain/setupGate';
 import {
   createFirebaseSink,
   type AnalyticsSink,
 } from '../infrastructure/analytics/firebaseAnalytics';
+import { nativeAppBlock } from '../infrastructure/native/modules';
 import { useAnalyticsStore } from '../stores/analyticsStore';
 
 /**
@@ -64,6 +69,7 @@ export function trackScreen(screenName: string | null): void {
 export function setAnalyticsEnabled(enabled: boolean): void {
   const store = useAnalyticsStore.getState();
   store.setEnabled(enabled);
+  rememberNativeSwitch(enabled);
   if (enabled) {
     sink.setCollectionEnabled(!suspended);
     return;
@@ -75,7 +81,36 @@ export function setAnalyticsEnabled(enabled: boolean): void {
 
 /** Aplica el interruptor guardado a Firebase; se llama al arrancar la app. */
 export function syncAnalyticsCollection(): void {
+  rememberNativeSwitch(isEnabled());
   sink.setCollectionEnabled(isEnabled() && !suspended);
+}
+
+/**
+ * El lado nativo vuelve a encender la recogida al abrir la app normal
+ * (AnalyticsGate); necesita saber si la persona la apagó (RF-06).
+ */
+function rememberNativeSwitch(enabled: boolean): void {
+  nativeAppBlock?.setAnalyticsEnabled?.(enabled).catch(() => undefined);
+}
+
+/**
+ * La app volvió a primer plano: si lo que está al frente es la pantalla de
+ * bloqueo se suspende; si es la app normal, se envía lo guardado (RF-10).
+ * Sin el dato nativo (iOS o un módulo viejo) se asume la app normal.
+ */
+export async function onAppForeground(): Promise<void> {
+  let mainInFront = true;
+  try {
+    const answer = await nativeAppBlock?.isMainActivityInFront?.();
+    mainInFront = answer ?? true;
+  } catch {
+    mainInFront = true;
+  }
+  if (mainInFront) {
+    resumeAfterLock();
+  } else {
+    suspendForLock();
+  }
 }
 
 /** La pantalla de bloqueo se muestra: nada se envía, los hitos se guardan. */
@@ -142,6 +177,40 @@ export function trackFirstMinutes(creditedMs: number): void {
   }
   store.markFirstMinutesLogged();
   track({ name: 'first_minutes_earned' });
+}
+
+/** Permisos que se acaban de pedir; la próxima lectura dice si se dieron. */
+let requestedPermissions: AnalyticsPermission[] = [];
+
+/** Se llama justo antes de abrir un diálogo o un ajuste de permiso (RF-02). */
+export function markPermissionsRequested(
+  ...permissions: AnalyticsPermission[]
+): void {
+  for (const permission of permissions) {
+    if (!requestedPermissions.includes(permission)) {
+      requestedPermissions.push(permission);
+    }
+  }
+}
+
+/**
+ * Compara los permisos leídos con los últimos guardados y registra los
+ * concedidos, rechazados y revocados (RF-02). Leer dos veces el mismo estado
+ * no repite nada.
+ */
+export function observePermissions(status: MeasuredPermissionStatus): void {
+  const store = useAnalyticsStore.getState();
+  const snapshot = toPermissionSnapshot(status);
+  const milestones = permissionMilestones(
+    store.lastPermissions,
+    snapshot,
+    requestedPermissions,
+  );
+  requestedPermissions = [];
+  store.setLastPermissions(snapshot);
+  for (const milestone of milestones) {
+    track(milestone);
+  }
 }
 
 /** Plan de la persona como propiedad de usuario, sin identificadores. */

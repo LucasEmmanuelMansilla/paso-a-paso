@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 import {
   NavigationContainer,
   DarkTheme,
@@ -30,7 +30,11 @@ import { SetupWelcomeScreen } from '../screens/setup/SetupWelcomeScreen';
 import type { PauseOrigin } from '../domain/models';
 import type { SetupStep } from '../domain/setupGate';
 import { useSetupGate } from '../hooks/useSetupGate';
-import { createScreenTracker, trackSetupStep } from '../application/analytics';
+import {
+  createScreenTracker,
+  onAppForeground,
+  trackSetupStep,
+} from '../application/analytics';
 import { fonts, useTheme } from '../theme';
 import { t } from '../i18n';
 import { TabIcon } from './TabIcons';
@@ -131,6 +135,17 @@ export function RootNavigator() {
     trackSetupStep(previousStep.current, step);
     previousStep.current = step;
   }, [step]);
+
+  // Al volver a primer plano, la analítica sabe si está al frente la app o el bloqueo (RF-10).
+  useEffect(() => {
+    onAppForeground().catch(() => undefined);
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        onAppForeground().catch(() => undefined);
+      }
+    });
+    return () => sub.remove();
+  }, []);
   const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,

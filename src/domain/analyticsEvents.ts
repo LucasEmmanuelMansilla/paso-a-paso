@@ -208,19 +208,40 @@ const MEASURED_PERMISSIONS: readonly AnalyticsPermission[] =
   ANALYTICS_EVENTS.permission_revoked.permission;
 
 /**
- * Permisos que estaban concedidos y ya no lo están (RF-02). Sin una lectura
- * anterior no hay con qué comparar y no se registra nada.
+ * Hitos de permisos al leer su estado (RF-02):
+ * - concedido: pasó de no a sí, o se había pedido y ahora está;
+ * - rechazado: se había pedido y sigue sin estar;
+ * - revocado: estaba concedido y ya no.
+ * Sin una lectura anterior solo cuentan los que se acaban de pedir, así una
+ * instalación que actualiza no registra como nuevos los permisos que ya tenía.
  */
-export function revokedPermissionMilestones(
+export function permissionMilestones(
   previous: PermissionSnapshot | null,
   next: PermissionSnapshot,
+  requested: readonly AnalyticsPermission[] = [],
 ): AnalyticsMilestone[] {
-  if (!previous) {
-    return [];
+  const milestones: AnalyticsMilestone[] = [];
+  for (const permission of MEASURED_PERMISSIONS) {
+    const wasGranted = previous?.[permission] ?? false;
+    const isGranted = next[permission];
+    const asked = requested.includes(permission);
+    if (isGranted && !wasGranted && (previous || asked)) {
+      milestones.push({
+        name: 'permission_result',
+        permission,
+        result: 'granted',
+      });
+    } else if (!isGranted && asked) {
+      milestones.push({
+        name: 'permission_result',
+        permission,
+        result: 'denied',
+      });
+    } else if (!isGranted && wasGranted) {
+      milestones.push({ name: 'permission_revoked', permission });
+    }
   }
-  return MEASURED_PERMISSIONS.filter(
-    permission => previous[permission] && !next[permission],
-  ).map(permission => ({ name: 'permission_revoked', permission }));
+  return milestones;
 }
 
 /** Tope de hitos guardados mientras se muestra la pantalla de bloqueo (RF-10). */

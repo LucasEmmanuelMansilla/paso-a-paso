@@ -4,23 +4,40 @@ import android.content.Context
 import com.google.firebase.analytics.FirebaseAnalytics
 
 /**
- * Apaga la recogida de Firebase mientras se muestra la pantalla de bloqueo
- * (analitica-uso RF-10): esa pantalla no debe abrir sesiones ni sumar tiempo
- * de uso, ni revelar cuándo hubo un bloqueo.
- *
- * PROVISIONAL (T-02): `resume` vuelve a encender siempre. En T-11 debe
- * respetar el interruptor «Datos de uso» de la persona.
+ * Controla la recogida de Firebase según quién esté al frente
+ * (analitica-uso RF-06, RF-10):
+ * - la pantalla de bloqueo la apaga, así no abre sesiones ni suma tiempo de
+ *   uso ni revela cuándo hubo un bloqueo;
+ * - la app normal la vuelve a encender solo si la persona no la apagó en
+ *   Ajustes → Datos de uso. Ese interruptor lo manda JS con `setUserEnabled`.
  */
 object AnalyticsGate {
+  private const val PREFS = "paso_analytics"
+  private const val KEY_ENABLED = "enabled"
+
   fun suspend(context: Context) {
-    setEnabled(context, false)
+    setCollection(context, false)
   }
 
   fun resume(context: Context) {
-    setEnabled(context, true)
+    setCollection(context, isUserEnabled(context))
   }
 
-  private fun setEnabled(context: Context, enabled: Boolean) {
+  /** Guarda el interruptor de la persona; por defecto está encendido (D-02). */
+  fun setUserEnabled(context: Context, enabled: Boolean) {
+    context.applicationContext
+      .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .edit()
+      .putBoolean(KEY_ENABLED, enabled)
+      .apply()
+  }
+
+  private fun isUserEnabled(context: Context): Boolean =
+    context.applicationContext
+      .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getBoolean(KEY_ENABLED, true)
+
+  private fun setCollection(context: Context, enabled: Boolean) {
     try {
       FirebaseAnalytics.getInstance(context.applicationContext)
         .setAnalyticsCollectionEnabled(enabled)

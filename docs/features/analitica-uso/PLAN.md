@@ -218,9 +218,17 @@ Señala impacto sobre modelos, contratos o componentes compartidos. -->
 - **Compatibilidad y migraciones de datos existentes:** sin clave guardada,
   `loadJson` devuelve el valor por defecto (`enabled: true`, cola vacía). No
   cambia ninguna clave existente. Hay que cubrirlo con un test.
-- **Contratos con el código nativo:** no se agregan métodos a los módulos
-  `Paso*`. `LockActivity` usa la API de Firebase directamente para apagar la
-  recogida antes de `onResume`.
+- **Contratos con el código nativo:** `AnalyticsGate` (Kotlin) usa la API de
+  Firebase directamente: `LockActivity` apaga la recogida antes de
+  `super.onCreate` y `MainActivity` la vuelve a encender en `onResume` si el
+  interruptor lo permite. **Cambiado en la implementación (T-11,
+  2026-12-10):** se agregan dos métodos a `PasoAppBlockModule`, tipados como
+  opcionales en `modules.ts`. `setAnalyticsEnabled(enabled)` guarda el
+  interruptor en SharedPreferences para `AnalyticsGate`, e
+  `isMainActivityInFront()` le dice a JS si al frente está la app normal o la
+  pantalla de bloqueo. El plan original no alcanzaba: `LockActivity` puede
+  quedar viva en segundo plano y solo el lado nativo sabe qué Activity está al
+  frente.
 
 ## Estado, operaciones y errores
 

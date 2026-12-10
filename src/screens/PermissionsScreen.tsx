@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import {
+  useNavigation,
+  useRoute,
+  type RouteProp,
+} from '@react-navigation/native';
+import { markPermissionsRequested } from '../application/analytics';
 import { AccessibilityDisclosureModal } from '../components/AccessibilityDisclosure';
 import { PermissionRow } from '../components/PermissionRow';
 import { SamsungAccessibilityHint } from '../components/SamsungAccessibilityHint';
@@ -53,7 +58,10 @@ export function PermissionsScreen() {
       <AppModal
         visible={overlayOpen}
         onClose={() => setOverlayOpen(false)}
-        onAction={() => nativeAppBlock?.openOverlaySettings()}
+        onAction={() => {
+          markPermissionsRequested('overlay');
+          nativeAppBlock?.openOverlaySettings();
+        }}
         title={t('permissions.overlay')}
         body={t('disclosure.overlayBody')}
         actionLabel={t('setup.openSettings')}
@@ -82,10 +90,14 @@ export function PermissionsScreen() {
         onDecline={() => setA11yOpen(false)}
         onAccept={() => {
           setA11yOpen(false);
+          markPermissionsRequested('accessibility');
           nativeAppBlock?.openAccessibilitySettings();
         }}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <RowGroup>
           <PermissionRow
             title={t('permissions.accessibility')}
@@ -109,7 +121,10 @@ export function PermissionsScreen() {
             title={t('permissions.alarms')}
             body={t('permissions.alarmsShort')}
             granted={Boolean(status?.exactAlarms)}
-            onPress={() => nativeAppBlock?.openExactAlarmSettings()}
+            onPress={() => {
+              markPermissionsRequested('exact_alarms');
+              nativeAppBlock?.openExactAlarmSettings();
+            }}
           />
         </RowGroup>
         {status && !status.accessibility ? <SamsungAccessibilityHint /> : null}

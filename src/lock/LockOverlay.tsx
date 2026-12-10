@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StatusBar, View } from 'react-native';
-import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+} from 'react-native-safe-area-context';
 import {
   AppModal,
   AppText,
@@ -17,10 +20,15 @@ import { formatClock } from '../domain/format';
 import { clampLockMinutes, lockCreditAction } from '../domain/lockCreditAction';
 import { previewNextUnlock } from '../domain/lockPolicy';
 import { restoreSessions, sessionRemainingMs } from '../domain/unlockSession';
-import { canAffordUnlock, startUnlock, availableUnlockMinutes } from '../application/startUnlock';
+import {
+  canAffordUnlock,
+  startUnlock,
+  availableUnlockMinutes,
+} from '../application/startUnlock';
 import { appClock } from '../infrastructure/native/clock';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import { pushNativePolicy, refreshActivity } from '../application/runtime';
+import { suspendForLock, track } from '../application/analytics';
 import { useAppsStore } from '../stores/appsStore';
 import { useCreditsStore } from '../stores/creditsStore';
 import { useSessionStore } from '../stores/sessionStore';
@@ -73,7 +81,9 @@ export function LockOverlay({
   const current = live.find(item => item.packageName === targetPackage);
   const sessionMs = current ? sessionRemainingMs(current, appClock) : 0;
   const [remaining, setRemaining] = useState(sessionMs);
-  const [creditsModal, setCreditsModal] = useState<'none' | 'empty' | 'insufficient'>('none');
+  const [creditsModal, setCreditsModal] = useState<
+    'none' | 'empty' | 'insufficient'
+  >('none');
   const [phase, setPhase] = useState<Phase>(() => {
     if (sessionMs > 0) {
       return 'resuming';
@@ -87,7 +97,10 @@ export function LockOverlay({
     clock: appClock,
     rules: settings.conversion,
   });
-  const action = lockCreditAction(ledger.balanceMs, app?.sessionCostMinutes ?? 0);
+  const action = lockCreditAction(
+    ledger.balanceMs,
+    app?.sessionCostMinutes ?? 0,
+  );
   const [minutes, setMinutes] = useState(() =>
     clampLockMinutes(
       parsePositiveInt(minutesProp) ?? action.costMinutes,
@@ -132,6 +145,8 @@ export function LockOverlay({
     useSessionStore.getState().setSessions(result.sessions);
     await pushNativePolicy();
     if (result.grantedMs > 0) {
+      // Queda en la cola: se envía al volver a abrir la app (analitica-uso RF-10).
+      track({ name: 'minutes_redeemed', origin: 'lock' });
       await closeLock();
       return;
     }
@@ -156,6 +171,8 @@ export function LockOverlay({
       return;
     }
     bootstrapped.current = true;
+    // Mientras se ve la pantalla de bloqueo, la analítica solo guarda (RF-10).
+    suspendForLock();
     if (sessionMs > 0) {
       closeLock().catch(() => undefined);
       return;
@@ -205,7 +222,9 @@ export function LockOverlay({
           <View style={styles.center}>
             <AppBadge name={name} size={56} />
             <Display style={styles.centerText}>
-              {phase === 'redeeming' ? t('lock.redeemingTitle') : t('lock.resumingTitle', { app: name })}
+              {phase === 'redeeming'
+                ? t('lock.redeemingTitle')
+                : t('lock.resumingTitle', { app: name })}
             </Display>
             <ActivityIndicator color={c.ink} style={styles.spinner} />
             <PrimaryButton
@@ -217,11 +236,14 @@ export function LockOverlay({
         ) : unlocked ? (
           <View style={styles.center}>
             <AppBadge name={name} size={56} />
-            <Display style={styles.centerText}>{t('lock.unlockedTitle', { app: name })}</Display>
+            <Display style={styles.centerText}>
+              {t('lock.unlockedTitle', { app: name })}
+            </Display>
             <Dial
               value={(Math.min(remainingMinutes, 60) / 60) * 100}
               size={200}
-              accessibilityLabel={t('lock.remaining')}>
+              accessibilityLabel={t('lock.remaining')}
+            >
               <AppText variant="hero" style={styles.timer}>
                 {formatClock(remaining)}
               </AppText>
@@ -236,16 +258,23 @@ export function LockOverlay({
           <View style={styles.blocked}>
             <View style={styles.top}>
               <AppBadge name={name} size={56} />
-              <Display style={styles.centerText}>{t('lock.blockedTitle', { app: name })}</Display>
+              <Display style={styles.centerText}>
+                {t('lock.blockedTitle', { app: name })}
+              </Display>
               <Dial
                 value={(Math.min(action.availableMinutes, 60) / 60) * 100}
                 size={200}
-                accessibilityLabel={t('minutes.available', { minutes: action.availableMinutes })}>
+                accessibilityLabel={t('minutes.available', {
+                  minutes: action.availableMinutes,
+                })}
+              >
                 <AppText variant="hero">{action.availableMinutes}</AppText>
                 <Muted>{t('minutes.unitShort')}</Muted>
               </Dial>
               {action.kind === 'empty' && preview.stepsForNextMinute > 0 ? (
-                <Muted style={styles.centerText}>{stepsLeftLabel(preview.stepsForNextMinute)}</Muted>
+                <Muted style={styles.centerText}>
+                  {stepsLeftLabel(preview.stepsForNextMinute)}
+                </Muted>
               ) : null}
             </View>
             <View style={styles.actions}>
@@ -255,7 +284,9 @@ export function LockOverlay({
                     value={minutes}
                     max={action.availableMinutes}
                     onChange={value =>
-                      setMinutes(clampLockMinutes(value, action.availableMinutes))
+                      setMinutes(
+                        clampLockMinutes(value, action.availableMinutes),
+                      )
                     }
                   />
                   <PrimaryButton

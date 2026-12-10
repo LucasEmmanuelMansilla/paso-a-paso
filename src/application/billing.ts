@@ -17,6 +17,7 @@ import {
 } from '../domain/plans';
 import { enforceEnabledAppLimit } from '../domain/featureGates';
 import { useAppsStore } from '../stores/appsStore';
+import { track, trackPlan } from './analytics';
 import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
 
@@ -76,6 +77,7 @@ export async function refreshBilling(): Promise<Entitlement> {
   }
   const entitlement = currentEntitlement();
   applyEntitlementLimits(entitlement.plus);
+  trackPlan(entitlement.plus);
   return entitlement;
 }
 
@@ -92,13 +94,26 @@ export async function purchasePlan(productId: string): Promise<Entitlement> {
     return currentEntitlement();
   }
   store.setStatus({ purchasing: true, error: null });
+  const plan = CATALOG_PLANS.find(item => item.productId === productId)?.id;
+  if (plan) {
+    track({ name: 'plus_purchase_start', plan });
+  }
   try {
     await nativeBilling.purchase(productId);
-    await refreshBilling();
+    const entitlement = await refreshBilling();
+    // Una compra pendiente todavía no da Plus: no se registra como hecha.
+    if (plan && entitlement.plus) {
+      track({ name: 'plus_purchase_complete', plan });
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const code = (error as { code?: string }).code ?? '';
-    if (!/cancel/i.test(`${message} ${code}`)) {
+    const cancelled = /cancel/i.test(`${message} ${code}`);
+    track({
+      name: 'plus_purchase_fail',
+      reason: cancelled ? 'cancelled' : 'error',
+    });
+    if (!cancelled) {
       store.setStatus({ error: t('plus.errorPurchase') });
     }
   } finally {
