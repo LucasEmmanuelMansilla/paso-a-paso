@@ -50,7 +50,6 @@ export const storageKeys = {
   billing: 'paso.billing',
   pause: 'paso.pause',
   agentConsent: 'paso.agentConsent',
-  agentTermsOffer: 'paso.agentTermsOffer',
   pendingActivation: 'paso.pendingActivation',
   installationId: 'paso.installationId',
 } as const;

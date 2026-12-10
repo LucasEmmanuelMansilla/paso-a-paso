@@ -261,7 +261,7 @@ Orden actual (desde el 2026-12-09):
 3. **Horario** — cuándo se aplica el bloqueo a esa lista.
 4. **Pasos** — el usuario decide cuántos pasos valen 1 minuto y cuál es su objetivo diario. No hay un umbral impuesto.
 
-Al terminar se abre «Hoy» con el bloqueo apagado y, una sola vez, los términos del asistente de pausa (opcionales). Los permisos se piden al activar el bloqueo (§4.12); al volver con Accesibilidad, superposición y Actividad física concedidas, el bloqueo se enciende solo.
+Al terminar se abre «Hoy» con el bloqueo apagado. Los términos de uso de los datos del asistente de pausa no se muestran aquí: aparecen en el chat al tocar «Enviar» por primera vez, antes de enviar nada; si no se aceptan, la pausa se hace tras confirmar. Los permisos se piden al activar el bloqueo (§4.12); al volver con Accesibilidad, superposición y Actividad física concedidas, el bloqueo se enciende solo.
 
 Pedir el horario antes que las apps no viola una cláusula concreta, pero debilita el relato de “solo miramos lo que tú elegiste”. Por eso se invirtió.
 
@@ -275,7 +275,7 @@ El código no puede enviar el formulario. Al crear la ficha, usar **exactamente*
 
 - ¿Por qué usáis el API? **App functionality**.
 - ¿Recogéis o compartís datos personales con Accessibility? **No** (solo se usa el package name en el dispositivo para aplicar la lista del usuario; no se envía).
-- Vídeo obligatorio: abrir la app → pantalla de propósito → elegir apps → horario → **elegir cuántos pasos valen un minuto y el objetivo diario** → «Hoy» (términos del asistente: «Ahora no») → «Activar» → Permisos: Actividad física y superposición (cada explicación) → «Activar» en Accesibilidad → **pantalla completa de Accessibility** (scroll lento de todo el texto) → casilla → «Aceptar y abrir ajustes» → activar el servicio en Ajustes → volver → bloqueo activo. Incluir «Ahora no» en Accessibility y reabrir la explicación. Hay que volver a grabarlo: el vídeo anterior mostraba la explicación en la configuración inicial.
+- Vídeo obligatorio: abrir la app → pantalla de propósito → elegir apps → horario → **elegir cuántos pasos valen un minuto y el objetivo diario** → «Hoy» → «Activar» → Permisos: Actividad física y superposición (cada explicación) → «Activar» en Accesibilidad → **pantalla completa de Accessibility** (scroll lento de todo el texto) → casilla → «Aceptar y abrir ajustes» → activar el servicio en Ajustes → volver → bloqueo activo. Incluir «Ahora no» en Accessibility y reabrir la explicación. Hay que volver a grabarlo: el vídeo anterior mostraba la explicación en la configuración inicial.
 
 Texto corto para “feature que requiere Accessibility”:
 
@@ -325,7 +325,7 @@ Categoría recomendada: **Productividad** o **Salud y bienestar**, siendo honest
 3. El usuario elige las apps a limitar.
 4. El usuario elige el horario.
 5. El usuario elige cuántos pasos valen 1 minuto y su objetivo diario.
-6. «Hoy» con el bloqueo apagado y los términos del asistente (aceptar o «Ahora no»).
+6. «Hoy» con el bloqueo apagado.
 7. «Activar» → pantalla de Permisos: Actividad física y superposición, cada uno con su texto y consentimiento.
 8. «Activar» en Accesibilidad → explicación exclusiva a pantalla completa, casilla, activación en el sistema. Si rechaza, el bloqueo sigue apagado y puede repetir la explicación.
 9. Al volver con los tres permisos, el bloqueo se enciende solo.

@@ -8,7 +8,6 @@ import {
 import { getInstallationId } from '../infrastructure/installationId';
 import { appClock } from '../infrastructure/native/clock';
 import { nativeAppBlock } from '../infrastructure/native/modules';
-import { useAgentConsentStore } from '../stores/agentConsentStore';
 import { usePauseStore } from '../stores/pauseStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { enableSystem, pushNativePolicy } from './runtime';
@@ -25,7 +24,6 @@ export async function requestPause(): Promise<PauseRoute> {
     systemEnabled: useSettingsStore.getState().settings.systemEnabled,
     permissions: status,
     nativeAvailable: Boolean(nativeAppBlock),
-    consent: useAgentConsentStore.getState().consent,
   });
   if (route === 'immediate') {
     await enableSystem(false);

@@ -92,15 +92,15 @@ beforeEach(() => {
 });
 
 describe('pedido de pausa', () => {
-  it('la primera vez pide la aceptación y no envía nada', async () => {
+  it('sin términos aceptados abre el chat y no envía nada todavía', async () => {
     useAgentConsentStore.getState().setConsent('unknown');
-    expect(await requestPause()).toBe('consent');
+    expect(await requestPause()).toBe('chat');
     expect(calls).toHaveLength(0);
   });
 
-  it('con el rechazo recordado vuelve a pedir los términos', async () => {
+  it('con el rechazo recordado abre igual el chat; los términos se piden al enviar', async () => {
     useAgentConsentStore.getState().setConsent('declined');
-    expect(await requestPause()).toBe('consent');
+    expect(await requestPause()).toBe('chat');
   });
 
   it('con la aceptación dada abre el chat y el sistema sigue activo', async () => {
