@@ -113,16 +113,16 @@ Comprobaciones de cierre de cada tarea de código: `npm test`,
 
 ## Etapa 5 · Documentos y Play
 
-- [ ] **T-14 · RF-08, CA-08:** documentos del proyecto.
+- [x] **T-14 · RF-08, CA-08:** documentos del proyecto.
   - Scope: `web/privacidad.html` (sección de analítica y tabla de Data safety), `docs/DECISIONES-PUBLICACION-ANDROID.md` (§3.2 y §5.4), `AGENTS.md` (línea 36).
   - Depends on: T-13.
   - Validation: revisión contra los eventos vistos en DebugView en T-07 a T-11.
-  - Result:
-- [ ] **T-15 · CA-09:** subir la versión.
+  - Result: 2026-12-10. **`web/privacidad.html`:** fecha de la política al 10 de diciembre de 2026 (los términos no cambian); «Datos de uso» en el índice y sección nueva `#analitica` con qué se envía, qué agrega Firebase, qué nunca se envía (sin `AD_ID`), la pantalla de bloqueo, 14 meses y cómo apagarla; «Datos que trata la app», «Compartir y vender datos» (ya no dice «analítica de terceros»; el permiso de Internet también cubre los datos de uso) y «Conservación» corregidos; dos filas nuevas en la tabla de Data safety (actividad en la app e identificadores de Firebase, recogidos y no compartidos, para analítica). Revisada en el navegador con el servidor `web` de `.claude/launch.json`: la sección y la tabla se ven bien. **`DECISIONES-PUBLICACION-ANDROID.md`:** §3.2 describe la analítica y los ajustes de la propiedad; la tabla de §5.4 se alineó con la web, y de paso se corrigieron las filas de pasos y apps, que estaban desactualizadas desde el asistente (decían que los pasos no salen del teléfono). **`AGENTS.md`:** la línea de red ya no dice «no backend, no third-party analytics»; nombra Billing, el asistente y la analítica con sus límites. Fila nueva en la tabla de arquitectura para la analítica. **Revisión contra lo visto en el teléfono (T-07 a T-13):** `screen_view`, `permission_result`, `permission_revoked`, `first_minutes_earned`, `minutes_redeemed`, la propiedad `plan` y los eventos automáticos (`session_start`, `user_engagement`) están todos declarados, y nada de lo que la política dice que no se envía apareció en los registros. No cambian, porque siguen siendo ciertas, las frases sobre el **sitio web** sin cookies ni analítica (`README.md:87`, `DECISIONES` §5.5).
+- [x] **T-15 · CA-09:** subir la versión.
   - Scope: `versionCode` y `versionName` en `android/app/build.gradle` y `version` en `package.json`.
   - Depends on: T-14.
   - Validation: `./gradlew :app:processReleaseMainManifest`; el manifiesto combinado de release no tiene `AD_ID` ni `ACCESS_ADSERVICES_*`, y el único permiso nuevo es `BIND_GET_INSTALL_REFERRER_SERVICE`.
-  - Result:
+  - Result: 2026-12-10. `versionCode` 11 → 12 y `versionName` "2.0" → "2.1" en `android/app/build.gradle`; `version` 2.1.0 en `package.json` y `package-lock.json` (`npm version 2.1.0 --no-git-tag-version`). `./gradlew :app:processReleaseMainManifest`: sin errores. Manifiesto combinado de release: `versionCode="12"`, `versionName="2.1"`, 0 apariciones de `AD_ID` y `ACCESS_ADSERVICES_*`. El informe del combinador confirma que el único permiso nuevo es `BIND_GET_INSTALL_REFERRER_SERVICE` (de `play-services-measurement`); `ACCESS_NETWORK_STATE`, `WAKE_LOCK` y `FOREGROUND_SERVICE` también los trae `androidx.work:work-runtime:2.8.0`, que ya era dependencia de notifee (CA-09). El archivo de mapeo de R8 (`store/mapping-2.1.txt`) se guarda cuando se haga `bundleRelease` para publicar, que necesita `keystore.properties`. `npm test` 44 suites y 330 tests en verde; `typecheck` sin errores; `lint` 0 errores (3 avisos previos).
 - [ ] **T-16 · (acción tuya) · RF-08, D-07:** configuración de consolas. **Bloquea la publicación.**
   - Scope: propiedad de Google Analytics: conservación en 14 meses, uso compartido de datos apagado, señales de Google apagadas. Play Console: Data safety actualizado con lo que define T-14.
   - Depends on: T-14.

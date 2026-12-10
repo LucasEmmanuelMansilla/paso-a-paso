@@ -33,8 +33,13 @@ minutes earned from real physical activity measured by the phone's step sensor.
   branding, first mentions, and every "search for us" call to action. Current
   version lives in
   `android/app/build.gradle` (`versionCode`, `versionName`) and `package.json`.
-- Offline, no backend, no accounts, no third-party analytics. The only network
-  dependency is Google Play Billing (Paso Plus). See `docs/PLAY-BILLING.md`.
+- Works offline and without accounts. Network use is limited to Google Play
+  Billing (Paso Plus, `docs/PLAY-BILLING.md`), the opt-in pause assistant
+  (`docs/features/agent`), and usage analytics with Google Analytics for
+  Firebase (Android only, on by default, can be turned off in Ajustes → Datos
+  de uso; `docs/features/analitica-uso`). Analytics never receives package
+  names, chat text, steps, minutes, or the advertising ID, and the lock screen
+  generates no analytics.
 - UI copy, product docs, and feature documents are in Spanish, addressing the
   user as "tú". Code identifiers, comments, and commit messages are in English.
 - Visual identity: "Esfera" (graphite and stone neutrals, a single amber
@@ -191,6 +196,7 @@ screens, components, lock          (UI)
 | `src/application/*.ts` | Use cases that combine domain rules with stores and infrastructure (`startUnlock`, `spendMinutes`, `syncActivity`, `billing`) and app runtime (`runtime.ts`: bootstrap, refresh, native policy sync). |
 | `src/stores/*Store.ts` | One Zustand store per concern. State loads with `loadJson(storageKeys.x, DEFAULT)` and every mutation persists with `persistJson`. |
 | `src/infrastructure/persistence.ts` | Key-value abstraction (`KeyValueStore`), `storageKeys`, JSON load/persist. MMKV is wired in `mmkvBootstrap.ts`; tests use the in-memory store. |
+| `src/domain/analyticsEvents.ts`, `src/application/analytics.ts`, `src/infrastructure/analytics/` | Usage analytics: closed event catalog with enumerated parameters (no free text), `track()` that sends, queues while the lock screen is shown, or drops when the switch is off, and the only module that imports Firebase. Add events to the catalog; never call the SDK directly. |
 | `src/infrastructure/native/*.ts` | Typed wrappers over `NativeModules` (`PasoClock`, `PasoActivity`, `PasoAppBlock`, `PasoSchedule`, `PasoBilling`). The only place that touches native modules. |
 | `src/infrastructure/activity/` | `ActivityProvider` per platform (Android sensor, iOS Core Motion). Health Connect/HealthKit would plug in here without touching the domain. |
 | `src/hooks/use*.ts` | Screen-level view models that read stores and call application functions. |
