@@ -4,7 +4,9 @@ export type KeyValueStore = {
   delete(key: string): void;
 };
 
-export function createMemoryStore(initial: Record<string, string> = {}): KeyValueStore {
+export function createMemoryStore(
+  initial: Record<string, string> = {},
+): KeyValueStore {
   const data = { ...initial };
   return {
     getString: key => data[key],
@@ -52,4 +54,5 @@ export const storageKeys = {
   agentConsent: 'paso.agentConsent',
   pendingActivation: 'paso.pendingActivation',
   installationId: 'paso.installationId',
+  analytics: 'paso.analytics',
 } as const;

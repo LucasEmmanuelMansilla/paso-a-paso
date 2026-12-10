@@ -6,6 +6,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.saludapp.activity.StepTracker
+import com.saludapp.analytics.AnalyticsGate
 
 class MainActivity : ReactActivity() {
   override fun getMainComponentName(): String = "Paso"
@@ -16,6 +17,8 @@ class MainActivity : ReactActivity() {
   }
 
   override fun onResume() {
+    // La app normal vuelve a medir después de la pantalla de bloqueo (analitica-uso RF-10).
+    AnalyticsGate.resume(this)
     super.onResume()
     StepTracker.start(this)
   }

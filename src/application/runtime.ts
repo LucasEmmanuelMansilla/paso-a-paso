@@ -3,14 +3,30 @@ import { areRequiredPermissionsGranted } from '../domain/setupGate';
 import { evaluateSchedule } from '../domain/schedule';
 import { restoreSessions } from '../domain/unlockSession';
 import { buildNativeLockPolicy } from '../domain/lockPolicy';
-import { isShortPauseActive, shortPauseEndElapsedMs } from '../domain/shortPause';
+import {
+  isShortPauseActive,
+  shortPauseEndElapsedMs,
+} from '../domain/shortPause';
 import { syncActivity } from '../application/syncActivity';
 import { createActivityProvider } from '../infrastructure/activity';
 import type { PermissionStatus } from '../infrastructure/activity/types';
 import { appClock } from '../infrastructure/native/clock';
-import { nativeAppBlock, nativeSchedule, syncNativePolicy } from '../infrastructure/native/modules';
-import { refreshBilling, currentEntitlement, subscribeBillingUpdates } from './billing';
-import { appsForPlan, conversionModeForPlan, scheduleForPlan } from '../domain/featureGates';
+import {
+  nativeAppBlock,
+  nativeSchedule,
+  syncNativePolicy,
+} from '../infrastructure/native/modules';
+import {
+  refreshBilling,
+  currentEntitlement,
+  subscribeBillingUpdates,
+} from './billing';
+import { syncAnalyticsCollection, track, trackFirstMinutes } from './analytics';
+import {
+  appsForPlan,
+  conversionModeForPlan,
+  scheduleForPlan,
+} from '../domain/featureGates';
 import { useActivityStore } from '../stores/activityStore';
 import { useAppsStore } from '../stores/appsStore';
 import { useCreditsStore } from '../stores/creditsStore';
@@ -60,6 +76,7 @@ export async function refreshActivity(): Promise<number> {
     lastElapsedMs: snapshot.elapsedMs,
     today: result.today,
   });
+  trackFirstMinutes(result.creditedMs);
   await pushNativePolicy();
   return result.creditedMs;
 }
@@ -84,7 +101,10 @@ export async function pushNativePolicy(): Promise<void> {
     schedule,
     clock: appClock,
   });
-  const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
+  const sessions = restoreSessions(
+    useSessionStore.getState().sessions,
+    appClock,
+  );
   useSessionStore.getState().setSessions(sessions);
   const shortPause = currentShortPause();
   const policy = buildNativeLockPolicy({
@@ -117,6 +137,8 @@ export function applySchedule(schedule: ScheduleConfig): void {
 }
 
 export async function bootstrap(): Promise<void> {
+  // El interruptor «Datos de uso» manda sobre lo que haya quedado en Firebase.
+  syncAnalyticsCollection();
   if (!billingUnsub) {
     billingUnsub = subscribeBillingUpdates();
   }
@@ -128,7 +150,10 @@ export async function bootstrap(): Promise<void> {
   started = true;
   await appClock.refresh();
   await refreshBilling();
-  const sessions = restoreSessions(useSessionStore.getState().sessions, appClock);
+  const sessions = restoreSessions(
+    useSessionStore.getState().sessions,
+    appClock,
+  );
   useSessionStore.getState().setSessions(sessions);
   try {
     // Los permisos se piden en Permisos, con su explicación, al activar el bloqueo.
@@ -140,7 +165,8 @@ export async function bootstrap(): Promise<void> {
     await refreshActivity();
   } catch (error) {
     useActivityStore.getState().setStatus({
-      error: error instanceof Error ? error.message : 'No se pudo leer la actividad',
+      error:
+        error instanceof Error ? error.message : 'No se pudo leer la actividad',
     });
   }
   await pushNativePolicy();
@@ -148,7 +174,9 @@ export async function bootstrap(): Promise<void> {
 }
 
 /** Nombres de los permisos sin los que el bloqueo no funciona. */
-export function missingBlockingPermissions(status: PermissionStatus | null): string[] {
+export function missingBlockingPermissions(
+  status: PermissionStatus | null,
+): string[] {
   if (!status) {
     return [];
   }
@@ -179,7 +207,11 @@ export async function enableSystem(enabled: boolean): Promise<EnableResult> {
     }
   }
   useActivationStore.getState().setPending(false);
+  const wasEnabled = useSettingsStore.getState().settings.systemEnabled;
   useSettingsStore.getState().patch({ systemEnabled: enabled });
+  if (enabled && !wasEnabled) {
+    track({ name: 'block_enabled' });
+  }
   await pushNativePolicy();
   try {
     await createActivityProvider().startTracking();

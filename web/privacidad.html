@@ -322,7 +322,7 @@
       <div class="hero">
         <p class="kicker">Google Play</p>
         <h1>Privacidad y términos de uso</h1>
-        <p class="meta">Última actualización: 9 de diciembre de 2026.</p>
+        <p class="meta">Última actualización: 10 de diciembre de 2026.</p>
         <p>
           Paso a Paso - Limita tu Scroll es una app de bienestar digital. Convierte actividad física
           —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges
@@ -337,6 +337,7 @@
         <ol>
           <li><a href="#datos">Datos que trata la app</a></li>
           <li><a href="#asistente">Asistente antes de pausar</a></li>
+          <li><a href="#analitica">Datos de uso</a></li>
           <li><a href="#accesibilidad">Servicio de accesibilidad</a></li>
           <li><a href="#superposicion">Superposición</a></li>
           <li><a href="#salud">Actividad física</a></li>
@@ -360,7 +361,8 @@
             desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones
             temporales, el estado de los permisos y el historial de tus pausas.
             No se crea una cuenta. Lo que se envía al asistente antes de
-            pausar se describe en la sección siguiente.
+            pausar y los datos de uso que se envían a Google Analytics para
+            Firebase se describen en las secciones siguientes.
           </p>
         </section>
 
@@ -414,6 +416,53 @@
               Los datos viajan cifrados (HTTPS). Cada respuesta del asistente
               se puede denunciar desde el chat; la denuncia queda marcada para
               revisión.
+            </li>
+          </ul>
+        </section>
+
+        <section id="analitica">
+          <h2>Datos de uso</h2>
+          <p>
+            Para saber qué funciones se usan y mejorar la app, Paso a Paso
+            envía datos de uso a Google Analytics para Firebase, que los trata
+            por cuenta de Paso a Paso. Puedes dejar de enviarlos en Ajustes →
+            Datos de uso.
+          </p>
+          <ul>
+            <li>
+              <strong>Qué se envía:</strong> las pantallas que abres, los
+              pasos de la configuración, los permisos que das, rechazas o
+              quitas, cuándo activas el bloqueo, cuándo canjeas minutos (solo
+              desde dónde: Hoy, emergencia o la pantalla de bloqueo), cuándo
+              pides pausar y cómo termina la pausa, y las compras de Paso Plus
+              (qué plan, sin datos de pago).
+            </li>
+            <li>
+              <strong>Qué agrega Firebase:</strong> el tiempo de uso y si
+              vuelves otros días, datos del teléfono (modelo, versión de
+              Android, idioma y país aproximado) y un identificador aleatorio
+              de esta instalación, distinto del que usa el asistente. Google
+              Analytics no guarda tu dirección IP.
+            </li>
+            <li>
+              <strong>Qué nunca se envía:</strong> las apps que limitas o
+              abres, lo que escribes en el chat, tus pasos ni tus minutos, ni
+              el identificador de publicidad. La app no declara el permiso
+              <code>AD_ID</code>.
+            </li>
+            <li>
+              <strong>Pantalla de bloqueo:</strong> no genera datos de uso. Los
+              canjes que haces ahí se registran cuando vuelves a abrir la app,
+              sin la hora real ni la app bloqueada.
+            </li>
+            <li>
+              <strong>Cuánto tiempo:</strong> los datos se conservan 14 meses
+              en Google Analytics.
+            </li>
+            <li>
+              <strong>Apagarlo:</strong> al desactivarlo deja de enviarse todo
+              y se borran los datos de uso que esperaban en el teléfono. Si lo
+              vuelves a activar, se empieza con un identificador nuevo.
             </li>
           </ul>
         </section>
@@ -483,13 +532,17 @@
           <h2>Compartir y vender datos</h2>
           <p>
             Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni
-            identificadores de primer plano con anunciantes, analítica de
-            terceros ni redes sociales. Las compras in-app las procesa Google
-            Play; la app no recibe tu tarjeta ni el número de cuenta de Google.
+            identificadores de primer plano con anunciantes, servicios de
+            analítica ni redes sociales. Los datos de uso que sí se envían a
+            Google Analytics para Firebase se describen en
+            <a href="#analitica">Datos de uso</a>. Las compras in-app las
+            procesa Google Play; la app no recibe tu tarjeta ni el número de
+            cuenta de Google.
           </p>
           <p>
             El manifiesto incluye el permiso de Internet porque lo usa el
-            runtime de React Native y el asistente antes de pausar. Nunca se
+            runtime de React Native, el asistente antes de pausar y los datos
+            de uso. Nunca se
             envía el paquete en primer plano. Pasos, minutos, apps bloqueadas y
             horario solo se envían al asistente si lo aceptas, y no se
             guardan.
@@ -516,7 +569,8 @@
             desinstalas la app o borras sus datos en Ajustes del sistema, se
             eliminan. Las conversaciones con el asistente se guardan en el
             servidor hasta que las borres en Ajustes → Privacidad del
-            asistente. Puedes desactivar accesibilidad, superposición y
+            asistente. Los datos de uso se conservan 14 meses en Google
+            Analytics. Puedes desactivar accesibilidad, superposición y
             actividad física en cualquier momento; la app dejará de poder
             bloquear o contar pasos.
           </p>
@@ -571,6 +625,27 @@
                 <td>Sí, si aceptas el asistente</td>
                 <td>No</td>
                 <td>Funcionalidad (borrar tus conversaciones)</td>
+              </tr>
+              <tr>
+                <td>
+                  Actividad en la app: interacciones (pantallas vistas,
+                  funciones usadas, compras de Paso Plus)
+                </td>
+                <td>
+                  Sí, salvo que lo apagues en Ajustes → Datos de uso. Lo recibe
+                  Google Analytics para Firebase como proveedor de servicios
+                </td>
+                <td>No</td>
+                <td>Analítica</td>
+              </tr>
+              <tr>
+                <td>
+                  Identificadores del dispositivo u otros (identificador de
+                  instalación de Firebase; nunca el de publicidad)
+                </td>
+                <td>Sí, salvo que lo apagues en Ajustes → Datos de uso</td>
+                <td>No</td>
+                <td>Analítica</td>
               </tr>
             </tbody>
           </table>

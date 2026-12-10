@@ -39,6 +39,10 @@ type NativeMap = {
     dismissLock: (packageName: string) => Promise<void>;
     openPaso: () => Promise<void>;
     goHome: () => Promise<void>;
+    /** Interruptor «Datos de uso» para AnalyticsGate (analitica-uso RF-06). Solo Android. */
+    setAnalyticsEnabled?: (enabled: boolean) => Promise<void>;
+    /** true si al frente está la app normal y no la pantalla de bloqueo (RF-10). Solo Android. */
+    isMainActivityInFront?: () => Promise<boolean>;
     getBlockingCapability: () => Promise<{
       supported: boolean;
       reason: string;
@@ -126,7 +130,9 @@ export function activityEvents(): NativeEventEmitter | null {
   return new NativeEventEmitter(native.PasoActivity as never);
 }
 
-export async function syncNativePolicy(policy: NativeLockPolicy): Promise<void> {
+export async function syncNativePolicy(
+  policy: NativeLockPolicy,
+): Promise<void> {
   if (!native.PasoAppBlock) {
     return;
   }

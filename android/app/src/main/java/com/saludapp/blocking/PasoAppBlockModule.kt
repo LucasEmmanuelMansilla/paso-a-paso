@@ -18,6 +18,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.saludapp.MainActivity
+import com.saludapp.analytics.AnalyticsGate
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -196,6 +197,22 @@ class PasoAppBlockModule(private val reactContext: ReactApplicationContext) :
       activity.finish()
     }
     promise.resolve(true)
+  }
+
+  /** Interruptor «Datos de uso» (analitica-uso RF-06); lo lee AnalyticsGate al abrir la app. */
+  @ReactMethod
+  fun setAnalyticsEnabled(enabled: Boolean, promise: Promise) {
+    AnalyticsGate.setUserEnabled(reactContext, enabled)
+    if (reactContext.currentActivity is MainActivity) {
+      AnalyticsGate.resume(reactContext)
+    }
+    promise.resolve(true)
+  }
+
+  /** true si al frente está la app normal y no la pantalla de bloqueo (analitica-uso RF-10). */
+  @ReactMethod
+  fun isMainActivityInFront(promise: Promise) {
+    promise.resolve(reactContext.currentActivity is MainActivity)
   }
 
   @ReactMethod

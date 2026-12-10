@@ -84,9 +84,11 @@ Reglas aplicadas:
 Todo dato obtenido con permisos restringidos es personal/sensible. La app:
 
 - no vende datos;
-- no los comparte con terceros;
-- los guarda en el dispositivo;
+- no comparte con terceros los datos de permisos restringidos (pasos, apps, paquete en primer plano);
+- los guarda en el dispositivo, salvo lo que se envía al asistente si la persona lo acepta (ver `docs/features/agent`);
 - explica cada permiso en contexto.
+
+Desde la analítica de uso (`docs/features/analitica-uso`), la app envía a Google Analytics para Firebase pantallas e hitos de un catálogo cerrado, sin nombres de paquetes, sin pasos ni minutos, sin identificador de publicidad (`AD_ID` y `ACCESS_ADSERVICES_*` se quitan del manifiesto) y nunca desde la pantalla de bloqueo. Google actúa como proveedor de servicios: en la propiedad de Analytics hay que apagar el uso compartido de datos con Google y las señales de Google, y poner la conservación en 14 meses. La persona puede apagarla en Ajustes → Datos de uso.
 
 Hay que publicar una URL de política de privacidad (HTML público, no PDF). El texto in-app de `PrivacyScreen` es la fuente de esa URL.
 
@@ -295,11 +297,13 @@ No se declara un FGS. El conteo de pasos no usa un servicio en primer plano. El 
 
 | Tipo | Recogido | Compartido | Uso | Cifrado en tránsito | Usuarios pueden borrar |
 | --- | --- | --- | --- | --- | --- |
-| Fitness (pasos) | Sí, en el dispositivo | No | Funcionalidad de la app | N/A (no sale del teléfono) | Sí, borrando datos/desinstalando |
-| Apps instaladas / actividad de apps (paquete en primer plano y lista elegida) | Sí, en el dispositivo | No | Funcionalidad | N/A | Sí |
-| Identificadores del dispositivo | No más allá de lo que el SO usa para permisos | No | — | — | — |
+| Fitness (pasos) | Sí, en el dispositivo; se envían al asistente si se acepta, sin guardarse | No | Funcionalidad de la app | Sí (HTTPS) | Sí, borrando datos/desinstalando |
+| Mensajes en la app (chat con el asistente) | Sí, si se acepta el asistente; se guardan en el servidor | No | Funcionalidad, analítica propia y desarrollo | Sí | Sí, desde Ajustes → Privacidad del asistente |
+| Apps instaladas / actividad de apps (paquete en primer plano y lista elegida) | Sí, en el dispositivo; la lista se envía al asistente si se acepta. El paquete en primer plano nunca sale | No | Funcionalidad | Sí | Sí |
+| Actividad en la app: interacciones (pantallas, funciones, compras de Plus) | Sí, a Google Analytics para Firebase como proveedor de servicios, salvo que se apague | No | Analítica | Sí | Sí, apagándola (borra los datos locales y reinicia el id); en el servidor se borran a los 14 meses |
+| Identificadores del dispositivo u otros (id aleatorio de instalación del asistente; id de instalación de Firebase) | Sí; nunca el identificador de publicidad | No | Funcionalidad (asistente) y analítica | Sí | Sí |
 
-No hay cuenta, no hay publicidad, no hay analítica de terceros.
+No hay cuenta ni publicidad. La única analítica de terceros es Google Analytics para Firebase, como se describe en §3.2 y en `web/privacidad.html` (sección «Datos de uso»).
 
 ### 5.5. Política de privacidad (URL)
 

@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "com.google.gms.google-services"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -89,8 +90,8 @@ android {
         applicationId "com.saludapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 11
-        versionName "2.0"
+        versionCode 12
+        versionName "2.1"
     }
     signingConfigs {
         debug {
@@ -127,10 +128,20 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation("com.android.billingclient:billing:8.3.0")
+    // La misma BoM que usa React Native Firebase 27; AnalyticsGate usa FirebaseAnalytics.
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-analytics")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
     }
+}
+
+// Google Play Services 24 (dependencia de Firebase Analytics) trae metadatos de
+// Kotlin 2.4 y el proyecto compila con Kotlin 2.2. Desde el módulo app solo se
+// usa FirebaseAnalytics, una clase Java, en AnalyticsGate (analitica-uso T-02).
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions.freeCompilerArgs.add("-Xskip-metadata-version-check")
 }

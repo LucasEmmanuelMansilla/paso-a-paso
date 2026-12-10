@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
+import { markPermissionsRequested } from '../application/analytics';
 import { requestMotionPermission } from '../infrastructure/native/modules';
 
 /** Qué aviso de Actividad física está abierto. */
@@ -20,6 +21,8 @@ export function useMotionPermission(onSettled: () => void) {
 
   const request = useCallback(async () => {
     setStep(null);
+    // El diálogo pide Actividad física y, en Android 13+, notificaciones (RF-02).
+    markPermissionsRequested('activity', 'notifications');
     const result = await requestMotionPermission().catch(() => null);
     onSettled();
     if (result === 'blocked') {

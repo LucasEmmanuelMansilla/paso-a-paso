@@ -10,6 +10,7 @@ import { appClock } from '../infrastructure/native/clock';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 import { usePauseStore } from '../stores/pauseStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { track } from './analytics';
 import { enableSystem, pushNativePolicy } from './runtime';
 
 /**
@@ -65,6 +66,7 @@ export async function applyPauseExit(
 ): Promise<void> {
   usePauseStore.getState().setShortPause(null);
   usePauseStore.getState().addHistory(exit, appClock.wallMs());
+  track({ name: 'pause_outcome', outcome: exit });
   await enableSystem(false);
   if (conversationId && (exit === 'urgent' || exit === 'pause_anyway')) {
     reportOutcome(conversationId, exit);
@@ -81,6 +83,7 @@ export async function startShortPause(
   // Una pausa corta nueva reemplaza a la anterior; no se suman.
   usePauseStore.getState().setShortPause(createShortPause(minutes, appClock));
   usePauseStore.getState().addHistory(outcome, appClock.wallMs());
+  track({ name: 'pause_outcome', outcome });
   await pushNativePolicy();
   if (conversationId) {
     reportOutcome(conversationId, outcome);

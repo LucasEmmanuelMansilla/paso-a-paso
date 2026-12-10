@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "123565790437",
+    "project_id": "paso-a-paso-4f3e0",
+    "storage_bucket": "paso-a-paso-4f3e0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:123565790437:android:92740ef524506a77e1b00c",
+        "android_client_info": {
+          "package_name": "com.saludapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANr09BCwCoFgZsqPWcIjaHrpT4Cb70Bmo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

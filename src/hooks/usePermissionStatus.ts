@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { observePermissions } from '../application/analytics';
 import type { PermissionStatus } from '../infrastructure/activity/types';
 import { nativeAppBlock } from '../infrastructure/native/modules';
 
@@ -11,7 +12,10 @@ export function usePermissionStatus() {
   const reload = useCallback(() => {
     nativeAppBlock
       ?.getPermissionStatus()
-      .then(setStatus)
+      .then(next => {
+        observePermissions(next);
+        setStatus(next);
+      })
       .catch(() => undefined);
   }, []);
 

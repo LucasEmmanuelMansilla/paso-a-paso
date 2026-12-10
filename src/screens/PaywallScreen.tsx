@@ -1,8 +1,21 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AppText, Display, Footer, Icon, Muted, PrimaryButton, Screen } from '../components/ui';
-import { catalogWithPrices, purchasePlan, refreshBilling } from '../application/billing';
+import {
+  AppText,
+  Display,
+  Footer,
+  Icon,
+  Muted,
+  PrimaryButton,
+  Screen,
+} from '../components/ui';
+import {
+  catalogWithPrices,
+  purchasePlan,
+  refreshBilling,
+} from '../application/billing';
+import { track } from '../application/analytics';
 import { useEntitlement } from '../hooks/useEntitlement';
 import { useBillingStore } from '../stores/billingStore';
 import { t } from '../i18n';
@@ -33,15 +46,27 @@ export function PaywallScreen() {
     }, []),
   );
 
+  // El origen sale de la pantalla anterior del screen_view (analitica-uso RF-02).
+  useEffect(() => {
+    track({ name: 'paywall_view' });
+  }, []);
+
   const busy = loading || purchasing;
   const hasPlus =
-    plusActive || entitlement.source === 'plus' || entitlement.source === 'unmanaged';
+    plusActive ||
+    entitlement.source === 'plus' ||
+    entitlement.source === 'unmanaged';
   const selected =
-    plans.find(plan => plan.id === selectedId) ?? plans.find(plan => plan.featured) ?? plans[0];
+    plans.find(plan => plan.id === selectedId) ??
+    plans.find(plan => plan.featured) ??
+    plans[0];
 
   return (
     <Screen safeTop={false} safeBottom>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.intro}>
           <Display>{hasPlus ? t('plus.activeTitle') : t('plus.title')}</Display>
           <View style={styles.benefits}>
@@ -70,7 +95,8 @@ export function PaywallScreen() {
                     styles.plan,
                     isSelected ? styles.planSelected : null,
                     pressed ? styles.pressed : null,
-                  ]}>
+                  ]}
+                >
                   <View style={styles.grow}>
                     <AppText variant="subtitle">{plan.title}</AppText>
                     {plan.featured ? (
