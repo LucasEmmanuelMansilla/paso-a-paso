@@ -139,6 +139,7 @@ export const es = {
     emergency: 'Desbloqueo de emergencia',
     pauseHistory: 'Historial de pausas',
     agentPrivacy: 'Privacidad del asistente',
+    usageData: 'Datos de uso',
     legal: 'Privacidad y términos',
     legalBody: 'La política de privacidad y los términos de uso de Paso a Paso.',
     openPrivacy: 'Política de privacidad',
@@ -216,15 +217,18 @@ export const es = {
   },
   privacy: {
     title: 'Privacidad',
-    updated: 'Última actualización: 9 de diciembre de 2026.',
+    updated: 'Última actualización: 10 de diciembre de 2026.',
     intro:
       'Paso a Paso - Limita tu Scroll es una app de bienestar digital. Convierte actividad física —sobre todo pasos— en tiempo de uso de las aplicaciones que tú eliges limitar. Esta política describe qué datos se usan y para qué.',
     dataTitle: 'Datos que trata la app',
     data:
-      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos, el historial de tus pausas y el estado local de Paso Plus. No se crea una cuenta. Lo que se envía al asistente antes de pausar se describe en la sección siguiente.',
+      'En el dispositivo se guardan: pasos del sensor, créditos de desbloqueo, la lista de apps que tú seleccionas, horarios, sesiones temporales, el estado de los permisos, el historial de tus pausas y el estado local de Paso Plus. No se crea una cuenta. Lo que se envía al asistente antes de pausar y los datos de uso que se envían a Google Analytics para Firebase se describen en las secciones siguientes.',
     agentTitle: 'Asistente antes de pausar',
     agent:
       'Si lo aceptas, al pedir pausar el bloqueo se envían el texto que escribes, desde dónde pediste pausar, tus minutos disponibles, tus pasos de hoy, los pasos para el próximo minuto, tu lista de apps bloqueadas y tu horario. Nunca se envía la app que tienes abierta ni nada del servicio de accesibilidad. Los recibe el servicio de Paso a Paso, que guarda las conversaciones en Supabase, y Anthropic, que provee el modelo de lenguaje; ambos los tratan por cuenta de Paso a Paso. Se guardan tus mensajes, las respuestas y cómo terminó cada conversación, asociados a un identificador aleatorio de esta instalación, sin fecha de borrado automático, para revisar denuncias, detectar fallos, mejorar el asistente y hacer estadísticas propias. Pasos, minutos, apps y horario no se guardan. Los datos viajan cifrados. Puedes borrar tus conversaciones o retirar la aceptación en Ajustes → Privacidad del asistente; si desinstalas sin borrarlas, quedan en el servidor y ya no puedes borrarlas desde la app.',
+    analyticsTitle: 'Datos de uso',
+    analytics:
+      'Para saber qué funciones se usan y mejorar la app, Paso a Paso envía datos de uso a Google Analytics para Firebase, que los trata por cuenta de Paso a Paso. Se envían las pantallas que abres, los pasos de la configuración, los permisos que das, rechazas o quitas, cuándo activas el bloqueo, cuándo canjeas minutos (solo desde dónde), cuándo pides pausar y cómo termina la pausa, y las compras de Paso Plus. Firebase agrega el tiempo de uso, datos del teléfono (modelo, versión de Android, idioma y país aproximado) y un identificador aleatorio de esta instalación, distinto del que usa el asistente. Nunca se envían las apps que limitas o abres, lo que escribes en el chat, tus pasos ni tus minutos, ni el identificador de publicidad. La pantalla de bloqueo no genera datos de uso: los canjes que haces ahí se registran cuando vuelves a abrir la app, sin la hora real. Google Analytics no guarda tu dirección IP. Los datos se conservan 14 meses. Puedes dejar de enviarlos en Ajustes → Datos de uso; al hacerlo se borran los datos de uso que esperaban en el teléfono y, si lo vuelves a activar, se empieza con un identificador nuevo.',
     a11yTitle: 'Servicio de accesibilidad',
     a11y:
       'Se usa solo para leer el paquete de la app en primer plano y compararlo con tu lista. Eso cubre el momento en que abres una app y también el momento en que una app de tu lista sigue en pantalla cuando se acaba el tiempo canjeado o llega el horario de bloqueo. canRetrieveWindowContent está desactivado: la app no puede recuperar el contenido de las ventanas de terceros. No se declara isAccessibilityTool porque Paso a Paso no es una herramienta para personas con discapacidad.',
@@ -236,13 +240,13 @@ export const es = {
       'ACTIVITY_RECOGNITION y el sensor de pasos generan créditos de tiempo. El conteo sigue durante todo el día, aunque el sistema de bloqueo esté en pausa o estés fuera del horario, y se reinicia a medianoche. Puede aparecer un aviso de seguimiento; no queda fijo y puedes ocultarlo o deslizarlo, el conteo continúa. Si aceptas el asistente antes de pausar, tus pasos de hoy se envían al servicio de Paso a Paso y a Anthropic solo para responderte; no se guardan ni se usan para publicidad o perfiles. La actividad marcada como manual puede verse en el diario, pero no genera créditos.',
     shareTitle: 'Compartir y vender datos',
     share:
-      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, analítica de terceros ni redes sociales. Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
+      'Paso a Paso no vende datos. No comparte pasos, apps bloqueadas ni identificadores de primer plano con anunciantes, servicios de analítica ni redes sociales. Los datos de uso que sí se envían a Google Analytics para Firebase se describen en «Datos de uso». Las compras in-app las procesa Google Play; la app no recibe tu tarjeta ni el número de cuenta de Google.',
     billingTitle: 'Compras en Google Play',
     billing:
       'Paso Plus se vende con Google Play Billing. Hay un plan mensual, un plan anual y un pago único de por vida. Google Play guarda el comprobante de la compra en tu cuenta de Google. Paso a Paso consulta en el teléfono si la suscripción o el pago único sigue activo, para desbloquear funciones. No se envían pasos, listas de apps ni el paquete en primer plano a Google ni a un servidor propio para cobrar.',
     retentionTitle: 'Conservación y borrado',
     retention:
-      'Los datos del teléfono viven en su almacenamiento local. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Las conversaciones con el asistente se guardan en el servidor hasta que las borres en Ajustes → Privacidad del asistente. Puedes desactivar accesibilidad, superposición y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
+      'Los datos del teléfono viven en su almacenamiento local. Si desinstalas la app o borras sus datos en Ajustes del sistema, se eliminan. Las conversaciones con el asistente se guardan en el servidor hasta que las borres en Ajustes → Privacidad del asistente. Los datos de uso se conservan 14 meses en Google Analytics. Puedes desactivar accesibilidad, superposición y actividad física en cualquier momento; la app dejará de poder bloquear o contar pasos.',
   },
   terms: {
     title: 'Términos de uso',
@@ -408,6 +412,20 @@ export const es = {
     deletedOne: 'Borramos 1 conversación.',
     deletedMany: 'Borramos {count} conversaciones.',
     deleteFailed: 'No se pudieron borrar. Revisa tu conexión e inténtalo de nuevo.',
+    privacyLink: 'Política de privacidad',
+  },
+  usageData: {
+    title: 'Datos de uso',
+    use: 'Compartir datos de uso',
+    useOn:
+      'Se envía a Google Analytics para Firebase qué pantallas abres y qué funciones usas, sin datos que te identifiquen.',
+    useOff: 'No se envía nada. Si lo vuelves a activar, se empieza de cero.',
+    whatTitle: 'Qué se mide',
+    what:
+      'Las pantallas y funciones que usas, los permisos y las compras de Paso Plus. También cuánto usas la app y si vuelves.',
+    neverTitle: 'Qué nunca se mide',
+    never:
+      'Las apps que limitas o abres, tus mensajes del chat, tus pasos ni tus minutos. La pantalla de bloqueo no cuenta.',
     privacyLink: 'Política de privacidad',
   },
   weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],

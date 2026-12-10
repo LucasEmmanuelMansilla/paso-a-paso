@@ -81,6 +81,11 @@ export function SettingsScreen() {
             onPress={open('AgentPrivacy')}
           />
           <ListRow
+            title={t('settings.usageData')}
+            chevron
+            onPress={open('UsageData')}
+          />
+          <ListRow
             title={t('settings.emergency')}
             chevron
             onPress={() => setEmergencyOpen(true)}

@@ -23,6 +23,7 @@ import { PaywallScreen } from '../screens/PaywallScreen';
 import { PauseChatScreen } from '../screens/PauseChatScreen';
 import { PauseHistoryScreen } from '../screens/PauseHistoryScreen';
 import { AgentPrivacyScreen } from '../screens/AgentPrivacyScreen';
+import { UsageDataScreen } from '../screens/UsageDataScreen';
 import { SetupAppsScreen } from '../screens/setup/SetupAppsScreen';
 import { SetupConversionScreen } from '../screens/setup/SetupConversionScreen';
 import { SetupScheduleScreen } from '../screens/setup/SetupScheduleScreen';
@@ -53,6 +54,7 @@ export type RootStackParamList = {
   PauseChat: { origin: PauseOrigin };
   PauseHistory: undefined;
   AgentPrivacy: undefined;
+  UsageData: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -239,6 +241,11 @@ export function RootNavigator() {
             name="AgentPrivacy"
             component={AgentPrivacyScreen}
             options={{ title: t('agentPrivacy.title') }}
+          />
+          <Stack.Screen
+            name="UsageData"
+            component={UsageDataScreen}
+            options={{ title: t('usageData.title') }}
           />
         </Stack.Navigator>
       ) : (

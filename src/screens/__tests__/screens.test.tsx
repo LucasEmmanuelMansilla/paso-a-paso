@@ -126,6 +126,12 @@ import { BlockScreen } from '../BlockScreen';
 import { ConversionScreen } from '../ConversionScreen';
 import { HomeScreen } from '../HomeScreen';
 import { LegalScreen } from '../LegalScreen';
+import { PrivacyScreen } from '../PrivacyScreen';
+import { UsageDataScreen } from '../UsageDataScreen';
+import {
+  DEFAULT_ANALYTICS,
+  useAnalyticsStore,
+} from '../../stores/analyticsStore';
 import { PaywallScreen } from '../PaywallScreen';
 import { PermissionsScreen } from '../PermissionsScreen';
 import { ScheduleScreen } from '../ScheduleScreen';
@@ -547,6 +553,7 @@ describe('Ajustes', () => {
       'Gratis',
       'Historial de pausas',
       'Privacidad del asistente',
+      'Datos de uso',
       'Desbloqueo de emergencia',
       'Privacidad y términos',
     ]);
@@ -746,6 +753,46 @@ describe('Ajustes', () => {
     expect(shown).toEqual(
       expect.arrayContaining(['Sin límites', 'Apps ilimitadas', 'Anual']),
     );
+  });
+});
+
+describe('Datos de uso', () => {
+  beforeEach(() => {
+    useAnalyticsStore.setState({ ...DEFAULT_ANALYTICS, pending: [] });
+  });
+
+  it('dice qué se mide y qué nunca se mide', async () => {
+    const shown = texts(await render(<UsageDataScreen />));
+    expect(shown).toEqual(
+      expect.arrayContaining([
+        'Compartir datos de uso',
+        'Qué se mide',
+        'Qué nunca se mide',
+      ]),
+    );
+  });
+
+  it('apagar el interruptor deja de enviar y se conserva', async () => {
+    const tree = await render(<UsageDataScreen />);
+    const toggle = tree.root.findAll(
+      node =>
+        node.props.accessibilityLabel === 'Compartir datos de uso' &&
+        typeof node.props.onValueChange === 'function',
+    )[0];
+    await act(async () => {
+      toggle.props.onValueChange(false);
+    });
+    expect(useAnalyticsStore.getState().enabled).toBe(false);
+    expect(texts(tree)).toContain(
+      'No se envía nada. Si lo vuelves a activar, se empieza de cero.',
+    );
+  });
+
+  it('la política de privacidad nombra a Google Analytics para Firebase', async () => {
+    const shown = texts(await render(<PrivacyScreen />)).join(' ');
+    expect(shown).toContain('Datos de uso');
+    expect(shown).toContain('Google Analytics para Firebase');
+    expect(shown).toContain('14 meses');
   });
 });
 

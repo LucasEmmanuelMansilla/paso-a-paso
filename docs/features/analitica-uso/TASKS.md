@@ -100,16 +100,16 @@ Comprobaciones de cierre de cada tarea de código: `npm test`,
 
 ## Etapa 4 · Interruptor y textos
 
-- [ ] **T-12 · RF-06, CA-06, CA-11:** pantalla «Datos de uso».
+- [x] **T-12 · RF-06, CA-06, CA-11:** pantalla «Datos de uso».
   - Scope: `src/screens/UsageDataScreen.tsx`, ruta `UsageData`, fila en `SettingsScreen.tsx`, textos en `es.ts`.
   - Depends on: T-06.
   - Validation: test de la pantalla (el interruptor cambia el store); teléfono real: apagar, cerrar, reabrir y actualizar encima sin que vuelvan eventos; al encender, id nuevo en DebugView.
-  - Result:
-- [ ] **T-13 · RF-08:** política in-app.
+  - Result: 2026-12-10. `src/screens/UsageDataScreen.tsx` (ruta `UsageData`, título «Datos de uso») con un `SwitchRow` que llama a `setAnalyticsEnabled`, más «Qué se mide», «Qué nunca se mide» y el enlace a la política. Fila «Datos de uso» en Ajustes, después de «Privacidad del asistente». Textos en `es.ts` (`settings.usageData`, `usageData.*`), ajustados a las reglas de `i18n.test.ts`: ≤ 140 caracteres y sin «canje». Tests en `screens.test.tsx`: la lista de Ajustes incluye la fila, la pantalla muestra sus secciones y apagar el interruptor cambia el store y el texto. **Teléfono (logcat, CA-06 y CA-11):** al apagar, `Setting app measurement enabled (FE): false` y `Resetting analytics data (FE)`; el `user_engagement` siguiente quedó en «Event not sent since app measurement is disabled». Al salir y reabrir la app, `MainActivity` aplicó el interruptor guardado: «enabled (FE): false», y cambiar de pestaña no registró ninguna vista. Esto cierra la prueba de `AnalyticsGate` que había quedado pendiente en T-11. Al volver a encender: «enabled (FE): true» y `screen_view` `usage_data` → `settings` → `home`. El interruptor quedó encendido. Captura de la pantalla revisada (`usage-data.png`, en el scratchpad de la sesión). La actualización encima de una versión con el interruptor apagado (parte de CA-06) queda para T-17.
+- [x] **T-13 · RF-08:** política in-app.
   - Scope: sección `analytics` en `PrivacyScreen.tsx` y `es.ts`: Google Analytics para Firebase, qué se mide, qué nunca, 14 meses, cómo apagarla.
   - Depends on: T-12.
   - Validation: test de que la sección existe; lectura en el teléfono.
-  - Result:
+  - Result: 2026-12-10. `PrivacyScreen` agrega la sección `analytics` («Datos de uso») después de la del asistente. Nombra a Google Analytics para Firebase como encargado, dice qué se envía, qué nunca se envía, que la pantalla de bloqueo no genera datos (los canjes de ahí se registran al volver a la app, sin la hora real), que no se guarda la IP, la conservación de 14 meses y cómo apagarla. Se corrigieron `privacy.data`, `privacy.share` (antes decía «analítica de terceros»), `privacy.retention` y la fecha (10 de diciembre de 2026). Test: la política muestra «Datos de uso», «Google Analytics para Firebase» y «14 meses». Cierre de T-12 y T-13: `npm test` 44 suites y 330 tests en verde; `typecheck` sin errores; `lint` 0 errores (3 avisos previos). La revisión cruzada con `web/privacidad.html` es T-14.
 
 ## Etapa 5 · Documentos y Play
 
